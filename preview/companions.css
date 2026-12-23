@@ -10,3 +10,9 @@
 .portrait-art.profile-noah{background:radial-gradient(ellipse at 50% 30%,#c79b78 0,#79533d 22%,transparent 42%),linear-gradient(135deg,#1d211c,#394033 55%,#111)}
 .other-card span{display:block;color:#d7b27c;font-size:10px;margin-top:12px}
 .profile-disclaimer{max-width:460px;line-height:1.7}
+
+/* Keep portrait treatment readable and ensure non-Sophie profiles are clearly marked as illustrated placeholders */
+.portrait-art:not(.show-sophie) .portrait-monogram{color:rgba(245,224,195,.72);font-size:clamp(120px,15vw,190px)}
+.portrait-art:not(.show-sophie):after{border-color:rgba(220,185,137,.09)}
+.profile-intro h1{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.profile-intro h1 .profile-age{font-size:24px;color:#d1b58d}
