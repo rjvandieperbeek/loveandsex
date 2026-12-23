@@ -1,26 +1,90 @@
 <!doctype html>
 <html lang="nl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171312"><meta name="description" content="Ontdek de persoonlijkheid, interesses en het verhaal van jouw AI-companion bij LoveAndSex.nl.">
-<title>Ontmoet jouw AI-companion — LoveAndSex.nl</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="companions.css"><script src="companions.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#140d0e">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Lees het verhaal, karakter en de interesses van deze fictieve AI-companion.">
+  <title>AI-companion: LoveAndSex.nl</title>
+  <link rel="preload" href="fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20261223c">
 </head>
 <body class="profile-page">
-<div class="topline"><span>18+ ONLY</span><span>Een nieuwe vorm van digitale connectie</span><span>Jouw wereld, jouw tempo</span></div>
-<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">♡</span><span class="brand-name">LoveAndSex.nl<small>AI COMPANIONS</small></span></a><nav class="main-nav"><a href="index.html">Home</a><a class="active" href="index.html#ontdek">AI Companions</a><a href="index.html#lidmaatschap">Abonnementen</a></nav><div class="header-actions"><a class="login-link" href="#inloggen">Inloggen</a><a class="button button-small" href="#kennismaken">Maak kennis</a></div></header>
-<main>
-<section class="profile-hero">
-<div class="profile-visual"><div class="portrait-art" id="portrait-art"><img class="portrait-photo" id="profile-photo" src="images/sophie-reference.jpg" alt="Sophie, blonde AI-companion met blauwe ogen"><span class="portrait-monogram" id="portrait-monogram">S</span><span class="portrait-edition">LOVEANDSEX · ORIGINAL CHARACTER</span></div><div class="portrait-caption"><span class="caption-dot"></span><span id="portrait-caption">Een eigen persoonlijkheid. Een eigen verhaal.</span></div></div>
-<div class="profile-intro"><a class="back-link" href="index.html#ontdek">← Alle companions</a><p class="eyebrow"><span></span> ONTMOET JOUW AI COMPANION</p><p class="profile-number" id="profile-number">01 / 06</p><h1><span id="profile-name">Sophie</span><span class="profile-age" id="profile-age">, 27</span></h1><p class="profile-tagline" id="profile-tagline"></p><p class="profile-bio" id="profile-bio"></p><div class="profile-tags" id="profile-tags"></div><a class="button profile-cta" href="#kennismaken">Ontdek haar verhaal <span>→</span></a><p class="profile-disclaimer">Fictief, volwassen AI-personage · Gesprekken zijn AI-gegenereerd</p></div>
-</section>
-<section class="profile-details">
-<div class="detail-main"><p class="section-kicker">MEER OVER DE PERSOON</p><h2 id="detail-heading">Een karakter met diepgang.</h2><p id="detail-copy"></p><div class="trait-grid" id="trait-grid"></div></div>
-<aside class="first-message" id="kennismaken"><span class="message-label">EEN EERSTE INDRUK</span><div class="message-mark">“</div><p id="opening-line"></p><span class="message-signature" id="message-signature"></span><div class="message-note">Voorbeeld van haar gespreksstijl. De live AI-chat wordt nog ontwikkeld.</div></aside>
-</section>
-<section class="other-companions"><div class="other-heading"><div><p class="section-kicker">ONTDEK MEER</p><h2>Misschien klikt het met...</h2></div><a href="index.html#ontdek" class="under-link">Alle companions <span>→</span></a></div><div class="other-grid" id="other-grid"></div></section>
-</main>
-<footer class="site-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark">L<span>♥</span></span><span class="brand-name">LOVE<span>AND</span>SEX<small>.NL</small></span></a><p>Een persoonlijke wereld. Een eigen connectie.</p><div class="footer-links"><a href="#privacy">Privacy</a><a href="#voorwaarden">Voorwaarden</a><a href="mailto:contact@loveandsex.nl">Contact</a></div><small>© <span id="year"></span> LoveAndSex.nl · 18+ · AI-companions zijn fictieve digitale personages.</small></footer>
-</body></html>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  <header class="site-header">
+    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11-8.5 11Z"/></svg>LoveAndSex.nl</a>
+    <button class="menu-toggle" type="button" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    <div class="menu" id="menu">
+      <nav aria-label="Hoofdnavigatie">
+        <a href="index.html">Home</a>
+        <a href="index.html#companions" aria-current="page">AI-companions</a>
+        <a href="index.html#hoe-werkt-het">Hoe werkt het?</a>
+        <a href="index.html#lidmaatschappen">Lidmaatschappen</a>
+      </nav>
+      <div class="menu-account">
+        <a href="account.html">Inloggen</a>
+        <a class="btn btn-gold btn-small" href="account.html#registreren">Registreren</a>
+      </div>
+    </div>
+  </header>
+  <main id="inhoud">
+    <section class="profile-hero wrap">
+      <div class="profile-media" id="profile-media"></div>
+      <div class="profile-intro">
+        <a class="back" href="index.html#companions">Terug naar alle companions</a>
+        <h1 id="profile-name"></h1>
+        <p class="profile-role" id="profile-role"></p>
+        <p class="profile-quote" id="profile-intro"></p>
+        <div class="actions"><a class="btn btn-gold" href="#gesprek" id="profile-cta">Start een voorbeeldgesprek</a><span id="profile-fav"></span></div>
+        <p class="fineprint">Fictief, volwassen AI-personage.</p>
+      </div>
+    </section>
+
+    <section class="section wrap profile-story">
+      <div class="story-text">
+        <h2 id="bio-heading"></h2>
+        <div id="bio"></div>
+        <h3 id="interests-title">Interesses</h3>
+        <ul class="tags" id="interests"></ul>
+      </div>
+      <dl class="character" id="character"></dl>
+    </section>
+
+    <section class="talk-band" id="gesprek" aria-labelledby="talk-title">
+      <div class="wrap section talk">
+        <div class="section-head">
+          <h2 id="talk-title"></h2>
+          <p>Kies een antwoord en proef de gespreksstijl. Dit voorbeeld is vooraf geschreven, de live AI-chat is nog in ontwikkeling.</p>
+        </div>
+        <div class="thread">
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="replies" id="replies"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="others-title">
+      <div class="section-head"><h2 id="others-title">Ontmoet ook de anderen</h2></div>
+      <div class="card-grid card-grid-5" id="others"></div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-top">
+      <a class="brand" href="index.html">LoveAndSex.nl</a>
+      <nav aria-label="Voettekst">
+        <a href="voorwaarden.html#privacy">Privacy</a>
+        <a href="voorwaarden.html">Algemene voorwaarden</a>
+        <a href="mailto:contact@loveandsex.nl">Contact</a>
+      </nav>
+    </div>
+    <div class="wrap footer-note">
+      <p><strong>18+</strong> Alle companions zijn fictieve AI-personages. Er zit geen echte persoon achter een profiel of gesprek.</p>
+      <p>© <span data-year>2026</span> LoveAndSex.nl</p>
+    </div>
+  </footer>
+  <script src="companions-data.js?v=20261223c"></script>
+  <script src="app.js?v=20261223c"></script>
+  <script src="companions.js?v=20261223c"></script>
+</body>
+</html>

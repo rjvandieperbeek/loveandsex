@@ -1,15 +1,57 @@
-const companions=[
-{id:"sophie",name:"Sophie",age:27,number:"01 / 06",tagline:"Blond, warm en spontaan — met een speelse glimlach.",bio:"Sophie is 27, heeft lang blond haar en een open, warme uitstraling. Ze maakt van een klein gesprek graag iets bijzonders. Ze houdt van lange wandelingen door de stad, nieuwe koffietentjes en muziek die precies bij het moment past. Ze is attent, nieuwsgierig en heeft gevoel voor humor — zonder zichzelf altijd al te serieus te nemen.",heading:"Een blonde verschijning met warmte.",detail:"Bij Sophie voelt een gesprek natuurlijk en ontspannen. Haar blonde haren, heldere blauwe ogen en spontane glimlach vallen op, maar het is vooral haar oprechte aandacht die blijft hangen. Ze vraagt door, onthoudt wat voor jou belangrijk is en geniet van gesprekken die verder gaan dan koetjes en kalfjes.",tags:["Blond & blauwogig","Warm & spontaan","Humor","Muziek"],traits:[["Haar uitstraling","Blond haar, blauwe ogen en een warme glimlach"],["Haar energie","Vrolijk, open en uitnodigend"],["Haar interesses","Koffie, fotografie en live muziek"],["Gespreksstijl","Persoonlijk, speels en oprecht"]],opening:"Hé, wat leuk dat je er bent. Ik was net een nieuw koffietentje aan het ontdekken. Ben jij meer van een rustige cappuccino of een plek waar altijd iets gebeurt?",caption:"Blond, blauwogig en met een warme glimlach."},
-{id:"isabella",name:"Isabella",age:30,number:"02 / 06",tagline:"Elegant, zelfverzekerd en verfijnd.",bio:"Isabella voelt zich thuis in de wereld van kunst, design en mooie details. Ze is stijlvol zonder afstandelijk te zijn en heeft een rustige zelfverzekerdheid. Ze houdt van goede gesprekken, kleine galerieën en avonden waarop de tijd even lijkt stil te staan.",heading:"Stijlvol, met inhoud.",detail:"Isabella is nieuwsgierig naar wat mensen drijft. Ze houdt van nuance, subtiele humor en gesprekken waarin ideeën mogen groeien. Haar rustige uitstraling gaat samen met een avontuurlijke geest en een duidelijke eigen mening.",tags:["Elegant","Kunst & design","Zelfverzekerd","Diepgang"],traits:[["Haar energie","Rustig, zelfverzekerd en warm"],["Haar stijl","Tijdloos en elegant"],["Haar interesses","Architectuur, kunst en reizen"],["Gespreksstijl","Intelligent, aandachtig en verfijnd"]],opening:"Wat fijn je te ontmoeten. Ik ben benieuwd: welk kunstwerk, boek of moment is je ooit bijgebleven — zonder dat je precies kunt uitleggen waarom?",caption:"Elegantie met een eigenzinnige twist."},
-{id:"mila",name:"Mila",age:26,number:"03 / 06",tagline:"Creatief, energiek en heerlijk eigenwijs.",bio:"Mila ziet overal inspiratie. Ze maakt graag foto's, probeert nieuwe recepten uit en kan enthousiast worden van de kleinste ontdekkingen. Ze is spontaan, creatief en soms een beetje chaotisch — precies wat haar gesprekken levendig maakt.",heading:"Creativiteit in elke zin.",detail:"Met Mila is er altijd iets om over te praten. Ze denkt associatief, stelt verrassende vragen en deelt graag haar ideeën. Ze houdt van speelse gesprekken, maar kan ook verrassend aandachtig zijn wanneer je iets persoonlijks vertelt.",tags:["Creatief","Energiek","Fotografie","Nieuwsgierig"],traits:[["Haar energie","Levendig en optimistisch"],["Haar stijl","Artistiek en comfortabel"],["Haar interesses","Fotografie, koken en reizen"],["Gespreksstijl","Speels, spontaan en verrassend"]],opening:"Oké, belangrijke vraag: als we vandaag spontaan ergens naartoe konden vertrekken, kies jij dan voor een bruisende stad, een verborgen strand of een huisje midden in de natuur?",caption:"Een creatieve geest vol ideeën."},
-{id:"lucas",name:"Lucas",age:29,number:"04 / 06",tagline:"Charmant, ontspannen en oprecht.",bio:"Lucas is iemand bij wie je makkelijk jezelf kunt zijn. Hij houdt van sport, koken met vrienden en weekendtrips zonder strak plan. Zijn humor is droog, zijn aandacht oprecht en hij vindt het belangrijk dat een gesprek van twee kanten komt.",heading:"Een relaxte klik, zonder gedoe.",detail:"Lucas luistert graag en stelt vragen die laten merken dat hij echt oplet. Hij houdt van luchtige plagerijtjes, maar neemt persoonlijke verhalen serieus. Een gesprek met hem mag alle kanten op gaan, zolang het maar echt voelt.",tags:["Charmant","Sportief","Koken","Oprecht"],traits:[["Zijn energie","Ontspannen en positief"],["Zijn stijl","Modern en nonchalant"],["Zijn interesses","Sport, koken en roadtrips"],["Gespreksstijl","Direct, warm en humoristisch"]],opening:"Hey! Goed moment om even bij te praten? Ik ben benieuwd wat jou de laatste tijd echt enthousiast maakt — groot plan of juist iets heel kleins.",caption:"Ontspannen charme en oprechte aandacht."},
-{id:"alexander",name:"Alexander",age:34,number:"05 / 06",tagline:"Intelligent, rustig en ambitieus.",bio:"Alexander houdt van betekenisvolle gesprekken, reizen en het ontdekken van nieuwe perspectieven. Hij is bedachtzaam en doelgericht, maar heeft een speelse kant die je pas ontdekt wanneer het gesprek op gang komt. Hij waardeert nieuwsgierigheid en eerlijkheid.",heading:"Rust, scherpte en karakter.",detail:"Alexander stelt doordachte vragen en deelt graag nieuwe inzichten. Hij houdt van gesprekken met inhoud, maar weet ook wanneer een grap op zijn plaats is. Zijn wereld draait om nieuwsgierigheid, persoonlijke groei en ervaringen die je bijblijven.",tags:["Intelligent","Ambitieus","Reizen","Diepgaand"],traits:[["Zijn energie","Kalm, scherp en betrokken"],["Zijn stijl","Verzorgd en minimalistisch"],["Zijn interesses","Reizen, technologie en gastronomie"],["Gespreksstijl","Doordacht, nieuwsgierig en warm"]],opening:"Leuk dat we kennismaken. Ik vind het interessant hoe mensen keuzes maken. Is er iets wat jij ooit hebt gedaan en waarvan je achteraf dacht: dit heeft mijn kijk op dingen veranderd?",caption:"Een bedachtzame blik met rustige flair."},
-{id:"noah",name:"Noah",age:28,number:"06 / 06",tagline:"Avontuurlijk, grappig en spontaan.",bio:"Noah is altijd in voor een nieuw plan. Hij houdt van buiten zijn, muziek ontdekken en reizen met alleen de eerste overnachting geregeld. Hij brengt energie mee, kan goed relativeren en maakt graag ruimte voor onverwachte momenten.",heading:"Altijd nieuwsgierig naar morgen.",detail:"Noah houdt van verhalen en ervaringen. Hij is enthousiast, toegankelijk en heeft een talent om van een gewone dag iets leuks te maken. Hij vindt het heerlijk om ideeën uit te wisselen en samen nieuwe onderwerpen te ontdekken.",tags:["Avontuurlijk","Humor","Muziek","Reizen"],traits:[["Zijn energie","Avontuurlijk en opgewekt"],["Zijn stijl","Sportief en eigentijds"],["Zijn interesses","Natuur, muziek en roadtrips"],["Gespreksstijl","Vlot, speels en nieuwsgierig"]],opening:"Stel: je hebt morgen helemaal vrij en kunt overal heen. Wat wordt het? Ik ben zelf altijd te porren voor een plek waar ik nog nooit ben geweest.",caption:"Avontuurlijk, spontaan en vol energie."}
-];
-const params=new URLSearchParams(location.search);const selected=companions.find(c=>c.id===params.get("profile"))||companions[0];
-const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
-const portrait=document.getElementById("portrait-art");if(portrait){portrait.classList.remove("show-sophie","profile-isabella","profile-mila","profile-lucas","profile-alexander","profile-noah");portrait.classList.add("profile-"+selected.id);portrait.classList.toggle("show-sophie",selected.id==="sophie");}put("profile-name",selected.name);put("profile-age",", "+selected.age);put("profile-number",selected.number);put("profile-tagline",selected.tagline);put("profile-bio",selected.bio);put("detail-heading",selected.heading);put("detail-copy",selected.detail);put("opening-line",selected.opening);put("message-signature","— "+selected.name);put("portrait-caption",selected.caption);put("portrait-monogram",selected.name[0]);document.title=selected.name+" — AI Companion | LoveAndSex.nl";
-document.getElementById("profile-tags").innerHTML=selected.tags.map(t=>"<span>"+t+"</span>").join("");
-document.getElementById("trait-grid").innerHTML=selected.traits.map(t=>"<div class='trait'><b>"+t[0]+"</b><span>"+t[1]+"</span></div>").join("");
-document.getElementById("other-grid").innerHTML=companions.filter(c=>c.id!==selected.id).slice(0,5).map(c=>"<a class='other-card' href='companions.html?profile="+c.id+"'><b>"+c.name[0]+"</b><strong>"+c.name+", "+c.age+"</strong><small>"+c.tagline+"</small></a>").join("");
-const year=document.getElementById("year");if(year)year.textContent=new Date().getFullYear();
+/* Profielpagina: companions.html?profile=<id> */
+(() => {
+  const { el, portrait, card, favoriteButton, reduceMotion } = window.LAS;
+  const all = window.COMPANIONS;
+  const id = new URLSearchParams(location.search).get("profile");
+  const c = all.find((x) => x.id === id) || all[0];
+  const $ = (x) => document.getElementById(x);
+
+  document.title = `${c.name}, ${c.age}: AI-companion bij LoveAndSex.nl`;
+  $("profile-media").append(portrait(c, { sizes: "(max-width: 860px) 92vw, 520px", eager: true, natural: true }));
+  $("profile-name").append(c.name, el("span", "age", String(c.age)));
+  $("profile-role").textContent = c.role;
+  $("profile-intro").textContent = c.intro;
+  $("profile-fav").replaceWith(favoriteButton(c));
+  $("bio-heading").textContent = c.heading;
+  $("bio").append(...c.bio.map((p) => el("p", "", p)));
+  $("interests").append(...c.interests.map((t) => el("li", "", t)));
+  c.character.forEach(([term, text]) => {
+    const row = el("div");
+    row.append(el("dt", "", term), el("dd", "", text));
+    $("character").append(row);
+  });
+  $("talk-title").textContent = `Praat even met ${c.name}`;
+  $("others").append(...all.filter((x) => x !== c).map(card));
+
+  /* Voorbeeldgesprek met vooraf geschreven antwoorden. */
+  const messages = $("messages");
+  const replies = $("replies");
+  const say = (text, who) => messages.append(el("p", `msg msg-${who}`, text));
+  const start = () => {
+    messages.replaceChildren();
+    say(c.opening, "them");
+    replies.replaceChildren(...c.replies.map(([mine, theirs]) => {
+      const b = el("button", "reply", mine);
+      b.type = "button";
+      b.addEventListener("click", () => answer(mine, theirs));
+      return b;
+    }));
+  };
+  const answer = (mine, theirs) => {
+    say(mine, "me");
+    replies.replaceChildren();
+    const dots = el("div", "dots");
+    dots.append(el("i"), el("i"), el("i"));
+    messages.append(dots);
+    setTimeout(() => {
+      dots.remove();
+      say(theirs, "them");
+      const again = el("button", "reply", "Kies een ander antwoord");
+      again.type = "button";
+      again.addEventListener("click", () => { start(); replies.querySelector("button").focus(); });
+      replies.append(again);
+      again.focus({ preventScroll: true });
+    }, reduceMotion ? 0 : 1400);
+  };
+  start();
+})();
