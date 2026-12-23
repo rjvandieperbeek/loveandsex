@@ -30,14 +30,16 @@ const say=async(text,id)=>{
   if(!still)for(let i=1;i<=ch.length;i++){on.textContent=ch.slice(0,i).join('');rest.textContent=ch.slice(i).join('');await wait(ch[i-1]==='\n'?260:24+Math.random()*24);if(id!==run)return}
   on.textContent=text;rest.textContent='';
 };
+const link=(x,href)=>{const a=el('a','',x);a.href=href;return a};
+const offer=(...n)=>{rep.replaceChildren(...n);down()};
+/* Na het eerste antwoord loopt het gesprek door met LAS_SOPHIE_HOME uit gesprekken.js */
 const start=async slot=>{
-  const id=++run;log.replaceChildren();rep.replaceChildren();
+  const id=++run,more=window.LAS_SOPHIE_HOME[slot];log.replaceChildren();rep.replaceChildren();
+  const step=(pairs,next)=>offer(...pairs.map(([q,a],i)=>btn('',q,async()=>{
+    rep.replaceChildren();log.append(el('p','m me',q));down();await say(a,id);if(id!==run)return;await next(i);if(id===run)rep.firstChild?.focus({preventScroll:true})})));
+  const end=()=>offer(link('Ga vanavond met haar mee','#verhaal'),link('Praat verder met Sophie','companions.html?profile=sophie#gesprek'));
   await say(talk[slot].hi,id);if(id!==run)return;
-  rep.replaceChildren(...talk[slot].a.map(([q,a])=>btn('',q,async()=>{
-    rep.replaceChildren();log.append(el('p','m me',q));down();await say(a,id);if(id!==run)return;
-    const go=el('a','','Ga vanavond met haar mee');go.href='#verhaal';
-    rep.append(go,btn('','Geef een ander antwoord',()=>start(slot)));down();
-  })));down();
+  step(talk[slot].a,i=>step(more.after[i],async()=>{await wait(2600);if(id!==run)return;await say(more.say,id);if(id===run)step(more.a,end)}));
 };
 const h=new Date().getHours();const slot=h>=5&&h<12?'ochtend':h>=12&&h<22?'avond':'nacht';
 if($('.age-gate'))document.addEventListener('las:entered',()=>start(slot),{once:true});else start(slot);
@@ -78,17 +80,16 @@ const ask=(i,score)=>{
 };
 ask(0,{});
 
-/* 4. Kort kiesverhaal */
-const scenes={
- a:['De laatste tram is weg. Sophie kijkt naar de lege halte, dan naar jou. “Lopen dan maar,” zegt ze. “Of had jij een slechter idee?”',['Loop met haar mee','b'],['Stel een slechter idee voor','c']],
- b:['Drie straten verder brandt nog licht boven een platenzaak. Ze trekt aan je mouw. “Eén nummer. Als jij kiest, mag ik daarna een vraag stellen.”',['Kies iets om op te dansen','d'],['Kies iets langzaams','e']],
- c:['“Taart om middernacht? Dat is geen slecht idee, dat is het beste idee van de avond.” De bakker kent haar. Natuurlijk kent de bakker haar.',['Deel één punt met twee vorken','e'],['Bestel er twee en geef niets weg','d']],
- d:['Ze lacht zo hard dat iemand boven een raam opent. “Goed,” zegt ze, buiten adem. “Nu mijn vraag: wanneer zie ik je weer?”',['Begin opnieuw','a']],
- e:['Het wordt stil, op de goede manier. Ze leunt tegen de deurpost. “Je mag best nog even blijven,” zegt ze. “Ik zeg het maar één keer.”',['Begin opnieuw','a']]
+/* 4. Acht avonden, uit verhalen.js */
+const who=$('#avond-wie'),night=$('#avond-foto');
+const evening=c=>{
+  [...who.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===c.id));
+  $('#avond-titel').textContent='Vanavond met '+c.name;$('#avond-plek').textContent=window.LAS_STORIES[c.id].place;
+  night.src=pic(c);night.alt=c.alt;
+  window.LAS.playStory($('#scene'),c.id,{gold:'btn gold',line:'btn line',ends:()=>{const a=link('Praat met '+c.name,`companions.html?profile=${c.id}#gesprek`);a.className='btn gold';return [a]}});
 };
-const scene=$('#scene');
-const show=(k,focus)=>{const [t,...o]=scenes[k],a=el('div','acts');o.forEach(([x,to],i)=>a.append(btn('btn '+(i?'line':'gold'),x,()=>show(to,true))));scene.replaceChildren(el('p','',t),a);if(focus)a.firstChild.focus({preventScroll:true})};
-show('a');
+cast.forEach(c=>{const b=btn('',null,()=>evening(c)),im=el('img');b.dataset.id=c.id;im.src=`images/companions/${c.id}-640.webp`;im.alt='';im.loading='lazy';im.style.objectPosition=c.focus+' 12%';b.append(im,el('span','',c.name));who.append(b)});
+evening(cast[0]);
 
 const nav=$('#menu'),bg=$('.burger');bg.onclick=()=>{const o=nav.classList.toggle('open');bg.setAttribute('aria-expanded',o);bg.textContent=o?'Sluiten':'Menu'};
 nav.onclick=e=>{if(e.target.closest('a')&&nav.classList.contains('open'))bg.click()};

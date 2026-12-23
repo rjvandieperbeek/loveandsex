@@ -8,7 +8,7 @@
   <meta name="description" content="Lees het verhaal, karakter en de interesses van deze fictieve AI-companion.">
   <title>AI-companion: LoveAndSex.nl</title>
   <link rel="preload" href="fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261223e">
+  <link rel="stylesheet" href="styles.css?v=20261223f">
 </head>
 <body class="profile-page">
   <a class="skip" href="#inhoud">Naar de inhoud</a>
@@ -59,9 +59,18 @@
           <p>Kies een antwoord en proef de gespreksstijl. Dit voorbeeld is vooraf geschreven, de live AI-chat is nog in ontwikkeling.</p>
         </div>
         <div class="thread">
-          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="messages" id="messages" role="log" tabindex="0" aria-label="Voorbeeldgesprek"></div>
           <div class="replies" id="replies"></div>
         </div>
+      </div>
+    </section>
+
+    <section class="evening" id="avond" aria-labelledby="evening-title">
+      <div class="wrap section">
+        <h2 id="evening-title"></h2>
+        <p class="evening-place" id="evening-place"></p>
+        <div id="scene" aria-live="polite"></div>
+        <p class="fineprint">Vooraf geschreven verhaal. Jij kiest hoe het afloopt.</p>
       </div>
     </section>
 
@@ -84,8 +93,10 @@
       <p>© <span data-year>2026</span> LoveAndSex.nl</p>
     </div>
   </footer>
-  <script src="companions-data.js?v=20261223e"></script>
-  <script src="app.js?v=20261223e"></script>
-  <script src="companions.js?v=20261223e"></script>
+  <script src="companions-data.js?v=20261223f"></script>
+  <script src="gesprekken.js?v=20261223f"></script>
+  <script src="verhalen.js?v=20261223f"></script>
+  <script src="app.js?v=20261223f"></script>
+  <script src="companions.js?v=20261223f"></script>
 </body>
 </html>
