@@ -7,7 +7,7 @@
   const $ = (x) => document.getElementById(x);
 
   document.title = `${c.name}, ${c.age}: AI-companion bij LoveAndSex.nl`;
-  $("profile-media").append(portrait(c, { sizes: "(max-width: 860px) 92vw, 520px", eager: true }));
+  $("profile-media").append(portrait(c, { sizes: "(max-width: 860px) 92vw, 520px", eager: true, natural: true }));
   $("profile-name").append(c.name, el("span", "age", String(c.age)));
   $("profile-role").textContent = c.role;
   $("profile-intro").textContent = c.intro;

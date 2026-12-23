@@ -32,17 +32,19 @@
   };
 
   /* Portret, of zolang dat er niet is een citaat van het personage. */
-  const portrait = (c, { sizes, eager = false } = {}) => {
+  const portrait = (c, { sizes, eager = false, natural = false } = {}) => {
     const box = el("div", c.photo ? "portrait" : "portrait portrait-pending");
     if (c.photo) {
+      if (natural) box.style.aspectRatio = `${c.photo.width} / ${c.photo.height}`;
       const base = `images/companions/${c.id}`;
       const img = el("img");
       img.alt = c.alt;
-      img.width = 1086;
-      img.height = 1448;
+      img.width = c.photo.width;
+      img.height = c.photo.height;
+      img.style.objectPosition = c.photo.position;
       img.loading = eager ? "eager" : "lazy";
       img.sizes = sizes;
-      img.srcset = `${base}-640.webp 640w, ${base}-1086.webp 1086w`;
+      img.srcset = c.photo.srcset.split(", ").map((x) => `images/companions/${x}`).join(", ");
       img.src = `${base}.jpg`;
       box.append(img);
     } else {

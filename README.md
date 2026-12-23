@@ -14,7 +14,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 ## Important
 - AI companions are fictional adult characters.
 - Never commit API keys, passwords, database credentials, private user data, or chat logs.
-- Only Sophie has an approved portrait. The other five show a quote and "Portret volgt" until theirs is added.
+- The five portraits other than Sophie are about 600 x 600 px, cropped from screenshots. Replace them with the original files when available.
 - Age confirmation is a lightweight front-end notice, not robust age assurance or legal compliance.
 - No payment or AI provider is connected.
 
@@ -28,4 +28,4 @@ Profiles: `preview/companions.html?profile=<slug>` with `sophie`, `isabella`, `m
 - `companions.js`: the profile page and its scripted sample conversation.
 - `styles.css`: all styling.
 
-To add a portrait (3:4), put `<slug>.jpg`, `<slug>-640.webp` and `<slug>-1086.webp` in `preview/images/companions/` and set `photo: true` in `companions-data.js`.
+To replace a portrait, put the files in `preview/images/companions/` and update `photo` in `companions-data.js` (size, crop position and srcset).

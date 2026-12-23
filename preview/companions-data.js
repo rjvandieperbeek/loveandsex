@@ -1,9 +1,9 @@
 /* Eén bron voor de zes companions. Gebruikt door de homepage en de profielpagina's.
-   Nieuw portret toevoegen: zet <id>.jpg, <id>-640.webp en <id>-1086.webp in images/companions/
-   en zet hieronder photo op true. */
+   Nieuw portret: zet <id>.jpg en een webp-versie in images/companions/ en vul hieronder photo in
+   (afmetingen, uitsnede voor de kaart en srcset). Met photo: null staat er "Portret volgt". */
 window.COMPANIONS = [
   {
-    id: "sophie", name: "Sophie", age: 27, photo: true,
+    id: "sophie", name: "Sophie", age: 27, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "sophie-640.webp 640w, sophie-1086.webp 1086w" },
     alt: "Sophie, een vrouw met lang blond haar, blauwe ogen en sproetjes, glimlacht bij warm kaarslicht",
     role: "De warme, spontane en speelse vrouw",
     short: "Maakt van een klein gesprek graag iets bijzonders.",
@@ -29,7 +29,7 @@ window.COMPANIONS = [
     ]
   },
   {
-    id: "isabella", name: "Isabella", age: 30, photo: false,
+    id: "isabella", name: "Isabella", age: 30, photo: { width: 605, height: 609, position: "55% 0", srcset: "isabella.webp 605w" },
     alt: "Isabella, een vrouw met lang, donkerbruin golvend haar en hazelgroene ogen",
     role: "Elegant, zelfverzekerd en verfijnd",
     short: "Heeft oog voor details die anderen voorbijlopen.",
@@ -55,8 +55,8 @@ window.COMPANIONS = [
     ]
   },
   {
-    id: "mila", name: "Mila", age: 26, photo: false,
-    alt: "Mila, een vrouw met bruin haar met lichte highlights en expressieve ogen",
+    id: "mila", name: "Mila", age: 26, photo: { width: 599, height: 600, position: "62% 0", srcset: "mila.webp 599w" },
+    alt: "Mila, een vrouw met bruin haar, lichte highlights en sproetjes, lacht breeduit",
     role: "Creatief, energiek en een tikkeltje eigenzinnig",
     short: "Heeft vijf ideeën voordat de koffie op is.",
     traits: ["Creatief", "Nieuwsgierig", "Energiek"],
@@ -81,7 +81,7 @@ window.COMPANIONS = [
     ]
   },
   {
-    id: "lucas", name: "Lucas", age: 29, photo: false,
+    id: "lucas", name: "Lucas", age: 29, photo: { width: 593, height: 600, position: "60% 0", srcset: "lucas.webp 593w" },
     alt: "Lucas, een man met donker haar, een lichte stoppelbaard en een ontspannen glimlach",
     role: "Charmant, ontspannen en oprecht",
     short: "Bij hem hoeft het niet ingewikkeld te zijn.",
@@ -107,7 +107,7 @@ window.COMPANIONS = [
     ]
   },
   {
-    id: "alexander", name: "Alexander", age: 34, photo: false,
+    id: "alexander", name: "Alexander", age: 34, photo: { width: 608, height: 609, position: "52% 0", srcset: "alexander.webp 608w" },
     alt: "Alexander, een man met naar achteren gekamd donker haar en lichte baardstoppels, in donkere kleding",
     role: "Intelligent, rustig en ambitieus",
     short: "Denkt eerst na en zegt dan iets wat blijft hangen.",
@@ -133,7 +133,7 @@ window.COMPANIONS = [
     ]
   },
   {
-    id: "noah", name: "Noah", age: 28, photo: false,
+    id: "noah", name: "Noah", age: 28, photo: { width: 599, height: 600, position: "48% 0", srcset: "noah.webp 599w" },
     alt: "Noah, een man met donker haar, een lichte snor en baardstoppels en een vriendelijke glimlach",
     role: "Avontuurlijk, grappig en spontaan",
     short: "Regelt de eerste nacht, de rest wijst zich vanzelf.",
