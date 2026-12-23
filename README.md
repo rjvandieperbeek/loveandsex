@@ -23,9 +23,10 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 
 Profiles: `preview/companions.html?profile=<slug>` with `sophie`, `isabella`, `mila`, `lucas`, `alexander` and `noah`.
 
-- `companions-data.js`: all companion texts, used by the homepage and the profiles.
-- `app.js`: menu, age notice, favourites, cards and the hero chat animation.
+- `companions-data.js`: all companion texts, used by the homepage and the profiles. `color`, `focus` (horizontal crop) and `hello` (first line) are used by the homepage panels.
+- `home.css` and `home.js`: the homepage only (hero chat with Sophie, portrait panels, three-question test, choice story). All replies are prewritten.
+- `app.js`: shared menu, age notice, favourites and cards.
 - `companions.js`: the profile page and its scripted sample conversation.
-- `styles.css`: all styling.
+- `styles.css`: styling of the profile, account and terms pages.
 
 To replace a portrait, put the files in `preview/images/companions/` and update `photo` in `companions-data.js` (size, crop position and srcset).
