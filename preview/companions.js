@@ -23,6 +23,97 @@
   $("talk-title").textContent = `Praat even met ${c.name}`;
   $("others").append(...all.filter((x) => x !== c).map(card));
 
+  /* Fotogalerij uit galerijen.js. Zonder foto's blijft het hele blok verborgen. */
+  const gallery = window.LAS_GALLERIES[c.id];
+  if (gallery) {
+    const { photos } = gallery;
+    const picture = (p, sizes, lazy) => {
+      const img = el("img");
+      const base = `images/galerij/${c.id}-${p.file}`;
+      img.alt = p.alt;
+      img.width = 1086;
+      img.height = 1448;
+      if (lazy) img.loading = "lazy";
+      img.sizes = sizes;
+      img.srcset = `${base}-640.webp 640w, ${base}-1086.webp 1086w`;
+      img.src = `${base}-1086.webp`;
+      return img;
+    };
+
+    const viewer = el("dialog", "viewer");
+    viewer.setAttribute("aria-label", `Foto's van ${c.name}`);
+    const frame = el("div", "viewer-photo");
+    const place = el("p", "viewer-place");
+    const say = el("p", "msg msg-them");
+    const count = el("p", "viewer-count");
+    const control = (cls, label, d, action) => {
+      const b = el("button", `viewer-btn ${cls}`);
+      b.type = "button";
+      b.setAttribute("aria-label", label);
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+      b.addEventListener("click", action);
+      return b;
+    };
+    let now = 0;
+    const show = (i) => {
+      now = (i + photos.length) % photos.length;
+      const p = photos[now];
+      frame.replaceChildren(picture(p, "(max-width: 860px) 100vw, 720px"));
+      place.textContent = p.place;
+      say.textContent = p.say;
+      count.textContent = `${now + 1} van ${photos.length}`;
+    };
+    const talk = el("a", "btn btn-gold", `Praat met ${c.name}`);
+    talk.href = "#gesprek";
+    talk.addEventListener("click", () => viewer.close());
+    const nav = el("div", "viewer-nav");
+    nav.append(
+      control("prev", "Vorige foto", "M15 5l-7 7 7 7", () => show(now - 1)),
+      count,
+      control("next", "Volgende foto", "M9 5l7 7-7 7", () => show(now + 1))
+    );
+    const text = el("div", "viewer-text");
+    text.setAttribute("aria-live", "polite");
+    text.append(place, say);
+    const side = el("div", "viewer-side");
+    side.append(text, nav, talk);
+    viewer.append(frame, side, control("close", "Sluiten", "M6 6l12 12M18 6L6 18", () => viewer.close()));
+    viewer.addEventListener("click", (e) => { if (e.target === viewer) viewer.close(); });
+    viewer.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") show(now - 1);
+      if (e.key === "ArrowRight") show(now + 1);
+    });
+    /* Vegen op een telefoon */
+    let from = null;
+    frame.addEventListener("touchstart", (e) => {
+      from = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+    }, { passive: true });
+    frame.addEventListener("touchend", (e) => {
+      if (!from) return;
+      const dx = e.changedTouches[0].clientX - from[0];
+      const dy = e.changedTouches[0].clientY - from[1];
+      from = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(now + (dx < 0 ? 1 : -1));
+    });
+    document.body.append(viewer);
+
+    $("gallery-title").textContent = gallery.title;
+    $("gallery-sub").textContent = `${c.name} stuurde er steeds een berichtje bij. Open een foto om hem groot te bekijken.`;
+    $("gallery").append(...photos.map((p, i) => {
+      const li = el("li");
+      const open = el("button", "shot");
+      open.type = "button";
+      open.append(picture(p, "(max-width: 700px) 78vw, (max-width: 1180px) 44vw, 320px", true));
+      open.setAttribute("aria-label", `Bekijk groot: ${p.alt}`);
+      open.addEventListener("click", () => { show(i); viewer.showModal(); });
+      li.append(open, el("p", "shot-place", p.place), el("p", "shot-say", p.say));
+      return li;
+    }));
+    $("fotos").hidden = false;
+    $("to-gallery").textContent = `Bekijk de foto's van ${c.name}`;
+    $("to-gallery").hidden = false;
+  }
+
   /* Voorbeeldgesprek met vooraf geschreven antwoorden: eerst opening en replies, daarna LAS_TALKS uit gesprekken.js. */
   const messages = $("messages");
   const replies = $("replies");
