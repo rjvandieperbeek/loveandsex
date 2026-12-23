@@ -26,6 +26,8 @@ Profiles: `preview/companions.html?profile=<slug>` with `sophie`, `malik`, `amar
 - `home.css` and `home.js`: the homepage only (hero chat with Sophie, portrait panels, three-question test, choice story). All replies are prewritten.
 - `app.js`: shared menu, age notice, favourites and cards.
 - `companions.js`: the profile page and its scripted sample conversation.
+- `gesprekken.js`: the longer scripted conversations, continuing from `opening` and `replies` in `companions-data.js`, and the follow-up of the homepage chat with Sophie.
+- `verhalen.js`: one choose-your-path evening per companion, used on the homepage and the profiles.
 - `styles.css`: styling of the profile, account and terms pages.
 
 To replace a portrait, put the files in `preview/images/companions/` and update `photo` in `companions-data.js` (size, crop position and srcset).

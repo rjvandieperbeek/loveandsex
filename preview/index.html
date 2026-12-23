@@ -9,7 +9,7 @@
 <meta name="description" content="Ontmoet acht fictieve AI-companions, elk met een eigen karakter. Voor volwassenen, 18+.">
 <link rel="preload" as="image" type="image/webp" href="images/companions/sophie-1086.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-<link rel="stylesheet" href="home.css?v=20261223e">
+<link rel="stylesheet" href="home.css?v=20261223f">
 </head>
 <body>
 <div class="page">
@@ -34,7 +34,7 @@
       <p class="fine">Alleen voor volwassenen. Alle personages zijn fictief.</p>
     </div>
     <div class="chat" id="chat">
-      <div class="who"><img src="images/companions/sophie-avatar.webp" width="44" height="44" alt=""><p><strong>Sophie</strong><span>AI-companion, 27</span></p></div>
+      <div class="who"><img src="images/companions/sophie-avatar.webp" width="44" height="44" alt=""><p><strong>Sophie</strong><span>AI-companion, 27. Voorbeeldgesprek</span></p></div>
       <div class="log" id="log" aria-live="polite"></div>
       <div class="replies" id="replies"></div>
     </div>
@@ -62,8 +62,14 @@
 
 <section class="story" id="verhaal">
   <div class="wrap story-in">
-    <h2>Vanavond met Sophie</h2>
-    <div id="scene" aria-live="polite"></div>
+    <div class="who-tonight" id="avond-wie" role="group" aria-label="Kies met wie je de avond doorbrengt"></div>
+    <div class="tale">
+      <h2 id="avond-titel">Vanavond met Sophie</h2>
+      <p class="place" id="avond-plek"></p>
+      <div id="scene" aria-live="polite"></div>
+      <p class="written">Elk verhaal is vooraf geschreven. Jij kiest hoe het afloopt.</p>
+    </div>
+    <img class="tale-photo" id="avond-foto" width="1086" height="1448" alt="" loading="lazy">
   </div>
 </section>
 
@@ -94,9 +100,11 @@
 
 
 </div>
-<script src="companions-data.js?v=20261223e"></script>
-<script src="app.js?v=20261223e"></script>
-<script src="home.js?v=20261223e"></script>
+<script src="companions-data.js?v=20261223f"></script>
+<script src="gesprekken.js?v=20261223f"></script>
+<script src="verhalen.js?v=20261223f"></script>
+<script src="app.js?v=20261223f"></script>
+<script src="home.js?v=20261223f"></script>
 
 </body>
 </html>

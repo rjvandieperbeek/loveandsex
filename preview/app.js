@@ -70,7 +70,31 @@
     return article;
   };
 
-  window.LAS = { el, portrait, card, favoriteButton, reduceMotion };
+  /* Kiesverhaal uit verhalen.js. ends geeft de knoppen onder een einde, naast "Begin opnieuw". */
+  const playStory = (box, id, { gold, line, ends }) => {
+    const { scenes } = window.LAS_STORIES[id];
+    const show = (key, focus) => {
+      const [text, ...choices] = scenes[key];
+      const acts = el("div", "acts");
+      choices.forEach(([label, next], i) => {
+        const b = el("button", i ? line : gold, label);
+        b.type = "button";
+        b.addEventListener("click", () => show(next, true));
+        acts.append(b);
+      });
+      if (!choices.length) {
+        const again = el("button", line, "Begin opnieuw");
+        again.type = "button";
+        again.addEventListener("click", () => show("a", true));
+        acts.append(...ends(), again);
+      }
+      box.replaceChildren(el("p", "", text), acts);
+      if (focus) acts.firstChild.focus({ preventScroll: true });
+    };
+    show("a");
+  };
+
+  window.LAS = { el, portrait, card, favoriteButton, playStory, reduceMotion };
 
   document.querySelectorAll("[data-year]").forEach((n) => { n.textContent = new Date().getFullYear(); });
 
