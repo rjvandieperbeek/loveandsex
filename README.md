@@ -3,22 +3,29 @@
 Premium Dutch-language AI companion platform for adults (18+).
 
 ## Current stage
-Initial public homepage concept. The site currently contains static marketing sections and a session-only age confirmation. No AI chat, accounts, payment processing, or user data storage is implemented.
+The root (`index.html`) is a Coming Soon page. The site itself is a static preview in `/preview/`, protected by a login on the server. There is no live AI chat, account system, payment processing or server-side storage. The age notice is kept in sessionStorage and favourites in localStorage.
 
 ## Design direction
 Deep espresso / aubergine / near-black, champagne gold, ivory, editorial typography and cinematic photography. Avoid neon, vulgar styling and generic adult-site visuals.
 
 ## Run locally
-Open `index.html` in a browser. The page uses Google Fonts and otherwise has no build step.
+Run `python3 -m http.server` in the repository root and open `/preview/`. There is no build step. Preview fonts are self-hosted in `preview/fonts/` (Playfair Display and DM Sans, SIL Open Font License).
 
 ## Important
 - AI companions are fictional adult characters.
 - Never commit API keys, passwords, database credentials, private user data, or chat logs.
-- The hero and character portrait areas are currently visual placeholders. Replace them with approved original/licensed image assets before launch.
+- Only Sophie has an approved portrait. The other five show a quote and "Portret volgt" until theirs is added.
 - Age confirmation is a lightweight front-end notice, not robust age assurance or legal compliance.
 - No payment or AI provider is connected.
 
 
 ## Companion preview
 
-The owner preview is served from `/preview/`. The six fictional adult companion profiles are available through `preview/companions.html?profile=<slug>` using the slugs `sophie`, `isabella`, `mila`, `lucas`, `alexander`, and `noah`. Profile content is maintained in `preview/companions.js`; profile layout is in `preview/companions.html` and `preview/companions.css`; discovery cards are in `preview/index.html` and `preview/styles.css`.
+Profiles: `preview/companions.html?profile=<slug>` with `sophie`, `isabella`, `mila`, `lucas`, `alexander` and `noah`.
+
+- `companions-data.js`: all companion texts, used by the homepage and the profiles.
+- `app.js`: menu, age notice, favourites, cards and the hero chat animation.
+- `companions.js`: the profile page and its scripted sample conversation.
+- `styles.css`: all styling.
+
+To add a portrait (3:4), put `<slug>.jpg`, `<slug>-640.webp` and `<slug>-1086.webp` in `preview/images/companions/` and set `photo: true` in `companions-data.js`.
