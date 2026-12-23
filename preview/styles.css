@@ -24,20 +24,20 @@
 .companions-heading-action{display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:390px}.companions-heading-action p{margin:0;color:#b9aea2;font-size:12px;line-height:1.75;text-align:right}.companions-heading-action .text-link{color:#e0d7cb}.companion-profile-link{display:block;height:100%;outline-offset:4px}.profile-link-label{display:block;padding:10px 0 0;color:var(--gold-light);font-size:11px;letter-spacing:.04em}.companion-card:hover .profile-link-label{text-decoration:underline}@media(max-width:600px){.companions-heading-action{align-items:flex-start;margin-top:16px}.companions-heading-action p{text-align:left}}
 
 /* Sophie lead portrait */
-.portrait-one:before{background:linear-gradient(0deg,rgba(15,12,11,.42),transparent 55%),url('images/sophie.jpg') center 28%/cover no-repeat!important}.portrait-one:after{background:linear-gradient(0deg,rgba(15,12,11,.72),transparent 58%)}.portrait-one .portrait-initial{display:none}
+.portrait-one:before{background:linear-gradient(0deg,rgba(15,12,11,.42),transparent 55%),url('images/sophie-reference.jpg') center 28%/cover no-repeat!important}.portrait-one:after{background:linear-gradient(0deg,rgba(15,12,11,.72),transparent 58%)}.portrait-one .portrait-initial{display:none}
 
 /* Companion portraits: use the approved Sophie portrait instead of a placeholder */
-.portrait-one:before{background-image:linear-gradient(0deg,rgba(15,12,11,.76),rgba(15,12,11,.03) 62%),url("images/sophie.jpg");background-size:cover;background-position:center 25%}
+.portrait-one:before{background-image:linear-gradient(0deg,rgba(15,12,11,.76),rgba(15,12,11,.03) 62%),url("images/sophie-reference.jpg");background-size:cover;background-position:center 25%}
 .portrait-one .portrait-initial{display:none}
 .companion-profile-link{display:block;height:100%}
 .profile-link-label{display:block;color:var(--gold-light);font-size:10px;letter-spacing:.08em;padding:11px 2px}
 
 /* Live visual pass: show the actual Sophie portrait in the hero and card */
-.hero-image{background-image:linear-gradient(90deg,rgba(18,13,14,.82) 0%,rgba(18,13,14,.25) 48%,rgba(18,13,14,.05) 100%),linear-gradient(0deg,rgba(18,13,14,.22),transparent 40%),url("images/sophie.jpg");background-size:cover;background-position:center 24%;background-repeat:no-repeat}
+.hero-image{background-image:linear-gradient(90deg,rgba(18,13,14,.82) 0%,rgba(18,13,14,.25) 48%,rgba(18,13,14,.05) 100%),linear-gradient(0deg,rgba(18,13,14,.22),transparent 40%),url("images/sophie-reference.jpg");background-size:cover;background-position:center 24%;background-repeat:no-repeat}
 .hero-shade{background:linear-gradient(90deg,#120d0e 0%,rgba(18,13,14,.94) 27%,rgba(18,13,14,.45) 52%,rgba(18,13,14,.10) 100%)}
-.portrait-one:before{background-image:linear-gradient(0deg,rgba(13,10,10,.88),rgba(13,10,10,.02) 58%),url("images/sophie.jpg");background-size:cover;background-position:center 24%}
+.portrait-one:before{background-image:linear-gradient(0deg,rgba(13,10,10,.88),rgba(13,10,10,.02) 58%),url("images/sophie-reference.jpg");background-size:cover;background-position:center 24%}
 .portrait-one .portrait-initial{display:none}
-@media(max-width:600px){.hero-image{inset:0;background-image:linear-gradient(0deg,#171312 4%,rgba(23,19,18,.62) 52%,rgba(23,19,18,.08) 100%),url("images/sophie.jpg");background-position:center 18%}.hero-chat{right:7%;top:8%;width:180px}.hero-chat .chat-bubble{font-size:13px;min-height:84px}}
+@media(max-width:600px){.hero-image{inset:0;background-image:linear-gradient(0deg,#171312 4%,rgba(23,19,18,.62) 52%,rgba(23,19,18,.08) 100%),url("images/sophie-reference.jpg");background-position:center 18%}.hero-chat{right:7%;top:8%;width:180px}.hero-chat .chat-bubble{font-size:13px;min-height:84px}}
 
 
 /* Reference-led homepage composition: spacious hero, readable title, stronger portrait stage */
