@@ -14,14 +14,13 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 ## Important
 - AI companions are fictional adult characters.
 - Never commit API keys, passwords, database credentials, private user data, or chat logs.
-- The five portraits other than Sophie are about 600 x 600 px, cropped from screenshots. Replace them with the original files when available.
 - Age confirmation is a lightweight front-end notice, not robust age assurance or legal compliance.
 - No payment or AI provider is connected.
 
 
 ## Companion preview
 
-Profiles: `preview/companions.html?profile=<slug>` with `sophie`, `isabella`, `mila`, `lucas`, `alexander` and `noah`.
+Profiles: `preview/companions.html?profile=<slug>` with `sophie`, `malik`, `amara`, `ravi`, `yuna`, `mateo`, `samira` and `romy`.
 
 - `companions-data.js`: all companion texts, used by the homepage and the profiles. `color`, `focus` (horizontal crop) and `hello` (first line) are used by the homepage panels.
 - `home.css` and `home.js`: the homepage only (hero chat with Sophie, portrait panels, three-question test, choice story). All replies are prewritten.
