@@ -21,23 +21,11 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@v5
 
-      # Eerdere deploys kwamen in /loveandsex/ terecht, buiten de beveiliging van /preview.
-      # Deze stap sluit die map af. Kan weg zodra de map op de server is verwijderd.
-      # De eigen state-name zorgt dat er niets in die map wordt gewist.
-      - name: Block the misplaced public copy
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./.github/blocked-folder/
-          server-dir: /loveandsex/
-          state-name: .ftp-block-state.json
-          dangerous-clean-slate: false
-
+      # De FTPS-server verbreekt soms een verbinding (ECONNRESET), daarom maximaal vier pogingen.
+      # Mislukken ze allemaal, dan faalt de deploy zichtbaar.
       - name: Deploy via FTPS
+        id: try1
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -46,6 +34,69 @@ jobs:
           protocol: ftps
           port: 21
           local-dir: ./
+          # De FTP-login komt uit in de webroot. Een submap hier zet de site op de verkeerde plek.
+          server-dir: /
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/README.md
+
+      - name: Deploy via FTPS (poging 2)
+        if: steps.try1.outcome == 'failure'
+        id: try2
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./
+          # De FTP-login komt uit in de webroot. Een submap hier zet de site op de verkeerde plek.
+          server-dir: /
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/README.md
+
+      - name: Deploy via FTPS (poging 3)
+        if: steps.try2.outcome == 'failure'
+        id: try3
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./
+          # De FTP-login komt uit in de webroot. Een submap hier zet de site op de verkeerde plek.
+          server-dir: /
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/README.md
+
+      - name: Deploy via FTPS (poging 4)
+        if: steps.try3.outcome == 'failure'
+        id: try4
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./
+          # De FTP-login komt uit in de webroot. Een submap hier zet de site op de verkeerde plek.
           server-dir: /
           dangerous-clean-slate: false
           exclude: |
