@@ -17,3 +17,8 @@ Open `index.html` in a browser. The page uses Google Fonts and otherwise has no 
 - The hero and character portrait areas are currently visual placeholders. Replace them with approved original/licensed image assets before launch.
 - Age confirmation is a lightweight front-end notice, not robust age assurance or legal compliance.
 - No payment or AI provider is connected.
+
+
+## Companion preview
+
+The owner preview is served from `/preview/`. The six fictional adult companion profiles are available through `preview/companions.html?profile=<slug>` using the slugs `sophie`, `isabella`, `mila`, `lucas`, `alexander`, and `noah`. Profile content is maintained in `preview/companions.js`; profile layout is in `preview/companions.html` and `preview/companions.css`; discovery cards are in `preview/index.html` and `preview/styles.css`.
