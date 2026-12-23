@@ -56,7 +56,7 @@
   const card = (c) => {
     const article = el("article", "card");
     const media = el("div", "card-media");
-    media.append(portrait(c, { sizes: "(max-width: 700px) 46vw, (max-width: 1180px) 30vw, 220px" }), favoriteButton(c));
+    media.append(portrait(c, { sizes: "(max-width: 700px) 46vw, (max-width: 1180px) 30vw, 310px" }), favoriteButton(c));
     const body = el("div", "card-body");
     const h = el("h3", "", c.name);
     h.append(el("span", "age", String(c.age)));

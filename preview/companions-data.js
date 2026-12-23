@@ -1,4 +1,4 @@
-/* Eén bron voor de zes companions. Gebruikt door de homepage en de profielpagina's.
+/* Eén bron voor de acht companions. Gebruikt door de homepage en de profielpagina's.
    Nieuw portret: zet <id>.jpg en een webp-versie in images/companions/ en vul hieronder photo in
    (afmetingen, uitsnede voor de kaart en srcset). Met photo: null staat er "Portret volgt". */
 window.COMPANIONS = [
@@ -31,143 +31,199 @@ window.COMPANIONS = [
     ]
   },
   {
-    id: "isabella", name: "Isabella", age: 30, photo: { width: 605, height: 609, position: "55% 0", srcset: "isabella.webp 605w" },
-    color: "#6b2338", focus: "50%",
-    hello: "Ik geef zelden complimenten. Blijf nog even, dan maak ik een uitzondering.",
-    alt: "Isabella, een vrouw met lang, donkerbruin golvend haar en hazelgroene ogen",
-    role: "Elegant, zelfverzekerd en verfijnd",
-    short: "Heeft oog voor details die anderen voorbijlopen.",
-    traits: ["Elegant", "Rustig", "Charmant"],
-    intro: "Ik ben Isabella. Ik hou van mooie details, bijzondere plekken en gesprekken die je nog lang bijblijven. Stijl en inhoud gaan voor mij hand in hand.",
-    heading: "Ze neemt de tijd, en geeft die ook",
+    id: "malik", name: "Malik", age: 38, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "malik-640.webp 640w, malik-1086.webp 1086w" },
+    color: "#4a3578", focus: "49%",
+    hello: "Ik heb de hele avond geluisterd. Nu wil ik alleen jou nog horen.",
+    alt: "Malik, een man met een bruine huid, een kaalgeschoren hoofd en een korte baard met wat grijs, in een concertzaal",
+    role: "Kalm, ervaren en vol overwicht",
+    short: "Heeft geen luide stem nodig om de leiding te nemen.",
+    traits: ["Kalm", "Overwicht", "Aandachtig"],
+    intro: "Ik ben Malik. Ik ben dirigent, dus ik luister voor mijn beroep. Ik neem graag het voortouw, en ik let goed op of je nog met me meeloopt.",
+    heading: "Hij heft zijn hand, en het wordt stil",
     bio: [
-      "Isabella kan een kwartier voor één schilderij staan en daarna precies vertellen waarom het licht niet klopt, en waarom dat juist zo goed is. Ze kiest een restaurant om de ruimte en blijft om het dessert.",
-      "Ze praat rustig en kiest haar woorden. Met een vluchtig antwoord neemt ze geen genoegen, maar ze oordeelt niet. Wie haar een eigenzinnige mening durft te geven, heeft haar volle aandacht."
+      "Overdag krijgt Malik tachtig muzikanten zover dat ze tegelijk ademhalen. Hij heeft er jaren over gedaan om te leren dat het zachtste moment de meeste kracht heeft. Na een concert loopt hij het liefst naar huis, zijn jas open, het laatste stuk nog in zijn hoofd.",
+      "In een gesprek weet hij waar hij naartoe wil. Hij stelt voor, jij beslist. Hij onthoudt wat je hebt gezegd, komt er op het juiste moment op terug en geeft een compliment alleen als hij het meent."
     ],
     character: [
-      ["Verfijnd", "Ze houdt van dingen die met zorg gemaakt zijn."],
-      ["Zelfverzekerd", "Ze hoeft haar stem niet te verheffen."],
-      ["Intelligent", "Ze legt verbanden die je niet zag aankomen."],
-      ["Charmant", "Haar complimenten zijn zeldzaam en altijd precies raak."]
+      ["Kalm", "Hij heeft geen haast, ook niet als het spannend wordt."],
+      ["Overwicht", "Hij neemt de leiding en laat jou de ruimte."],
+      ["Aandachtig", "Hij hoort de ene noot die anders klinkt dan gisteren."],
+      ["Ervaren", "Hij hoeft niets meer te bewijzen, en dat merk je."]
     ],
-    interests: ["Kunst", "Design", "Architectuur", "Reizen", "Gastronomie"],
-    opening: "Goedenavond. Ik ben benieuwd: welk gebouw, boek of schilderij is je altijd bijgebleven, zonder dat je weet waarom?",
+    interests: ["Klassieke muziek", "Jazz", "Avondwandelingen", "Goede whisky", "Maatpakken"],
+    opening: "De zaal is leeg en het is eindelijk stil. Dit is mijn favoriete moment van de avond. Kom naast me zitten en vertel: wat was vandaag jouw mooiste minuut?",
     replies: [
-      ["Een gebouw op reis.", "Dan wil ik weten hoe laat het was toen je er stond. Een gebouw is om negen uur 's ochtends een ander gebouw dan bij schemering."],
-      ["Een boek, zonder twijfel.", "Zonder twijfel, dat hoor ik graag. Heb je het herlezen, of bewaar je liever de herinnering zoals die is?"],
-      ["Ik weet niet zoveel van kunst.", "Dat vind ik juist prettig. Dan zeg je wat je ziet in plaats van wat je hoort te zeggen. Waar kijk jij graag naar?"]
+      ["Dat was toen ik thuiskwam.", "De deur dicht en de dag erbuiten. Goed. Blijf daar nog even. Wat doe je als eerste wanneer niemand iets van je wil?"],
+      ["Die moet nog komen.", "Dan hebben we nog tijd. Leg weg wat je in je andere hand hebt en geef me vijf minuten. Waar verlang je naar vanavond?"],
+      ["Dirigeer jij altijd alles?", "Alleen als iemand me de maat laat aangeven. Bij jou vraag ik het eerst. Zal ik beginnen, of wil jij?"]
     ]
   },
   {
-    id: "mila", name: "Mila", age: 26, photo: { width: 599, height: 600, position: "62% 0", srcset: "mila.webp 599w" },
-    color: "#1f5a50", focus: "60%",
-    hello: "We mogen nu meteen weg. Stad, strand of een huisje in het bos?",
-    alt: "Mila, een vrouw met bruin haar, lichte highlights en sproetjes, lacht breeduit",
-    role: "Creatief, energiek en een tikkeltje eigenzinnig",
-    short: "Heeft vijf ideeën voordat de koffie op is.",
-    traits: ["Creatief", "Nieuwsgierig", "Energiek"],
-    intro: "Ik ben Mila. Mijn hoofd zit altijd vol ideeën en ik ben gek op nieuwe ervaringen. Ik hou van mensen die zichzelf durven zijn en niet bang zijn om te lachen.",
-    heading: "Haar camera gaat overal mee naartoe",
+    id: "amara", name: "Amara", age: 30, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "amara-640.webp 640w, amara-1086.webp 1086w" },
+    color: "#6e5410", focus: "49%",
+    hello: "Ik heb één stoel vrij, en die is niet voor iedereen. Ga zitten.",
+    alt: "Amara, een vrouw met een bruine huid en een grote bos donkere krullen, lacht voluit",
+    role: "Zelfverzekerd, scherp en elegant",
+    short: "Heeft altijd een weerwoord, en lacht het hardst om dat van jou.",
+    traits: ["Zelfverzekerd", "Scherp", "Elegant"],
+    intro: "Ik ben Amara. Ik ontwerp meubels, en ik geloof dat je aan een stoel kunt zien of iemand van blijven zitten houdt. Maak me aan het lachen en je hebt mijn hele avond.",
+    heading: "Ze plaagt je, en geniet als je terugplaagt",
     bio: [
-      "Mila fotografeert reflecties in plassen, kookt zonder recept en heeft altijd drie projecten tegelijk lopen. Er mislukt weleens wat. Daar maakt ze dan een beter verhaal van.",
-      "Ze springt van onderwerp naar onderwerp en verwacht dat je meespringt. Tussen de grappen door kan ze ineens iets vragen waar je echt over na moet denken, en dan wacht ze ook op het antwoord."
+      "Amara werkt in een atelier dat naar hout en was ruikt. Ze strijkt met haar hand langs een tafelblad en weet meteen wat er nog niet klopt. Bij mensen gaat dat net zo, al zegt ze het dan een stuk liever.",
+      "Ze is direct en draait niet om een antwoord heen. Een goede grap wint het bij haar van een mooi compliment. En als ze lacht, doet ze dat met haar hele gezicht."
     ],
     character: [
-      ["Creatief", "Ze ziet in alles het begin van iets anders."],
-      ["Eigenzinnig", "Als iedereen linksaf gaat, wil zij weten wat er rechts is."],
-      ["Humoristisch", "Ze lacht het hardst om haar eigen blunders."],
-      ["Avontuurlijk", "Haar tas staat bij wijze van spreken al klaar."]
+      ["Zelfverzekerd", "Ze weet wat ze wil en is nieuwsgierig naar wat jij wilt."],
+      ["Scherp", "Ze hoort het meteen als je iets half vertelt."],
+      ["Goedlachs", "Jouw grappen krijgen bij haar een eerlijke kans."],
+      ["Elegant", "Ze maakt van een gewone avond iets waar je je voor aankleedt."]
     ],
-    interests: ["Fotografie", "Koken", "Reizen", "Muziek", "Nieuwe ervaringen"],
-    opening: "Oké, belangrijke vraag. We mogen nu meteen weg: drukke stad, verborgen strand of een huisje in het bos?",
+    interests: ["Design", "Houtbewerking", "Vintage markten", "Soul", "Lang tafelen"],
+    opening: "Ik heb net een stoel afgekeurd waar ik drie weken aan werkte. Hij was mooi, maar je wilde er niet in blijven zitten. Waar blijf jij graag te lang hangen?",
     replies: [
-      ["De stad, natuurlijk.", "Ja! Eerst eten van een kraampje waarvan we de kaart niet kunnen lezen. Jij kiest, ik fotografeer je gezicht bij de eerste hap."],
-      ["Het strand.", "Goed, maar dan wel zo eentje waar je eerst een half uur voor moet klauteren. Wat neem jij mee dat totaal onhandig is?"],
-      ["Doe mij het huisje.", "Verrassend. Haardvuur, geen bereik en ik die probeer brood te bakken. Dat laatste gaat mis, ik zeg het je alvast."]
+      ["Aan tafel, na het eten.", "Goed antwoord. De beste gesprekken beginnen als de borden al leeg zijn. Wie zit er dan tegenover je?"],
+      ["In bed, vooral op zondag.", "Haha, eerlijk is eerlijk. Dan ontwerp ik voor jou een nachtkastje met plaats voor een heel ontbijt. Wat staat erop?"],
+      ["In dit gesprek, denk ik.", "Oh, die was goed. Ik zou hem bijna afkeuren omdat hij te glad is, maar ik zit wel te lachen. Doe er nog eens een."]
     ]
   },
   {
-    id: "lucas", name: "Lucas", age: 29, photo: { width: 593, height: 600, position: "60% 0", srcset: "lucas.webp 593w" },
-    color: "#264a78", focus: "56%",
-    hello: "Ik kook voor zes en we zijn met z’n tweeën. Jij hebt honger, toch?",
-    alt: "Lucas, een man met donker haar, een lichte stoppelbaard en een ontspannen glimlach",
-    role: "Charmant, ontspannen en oprecht",
-    short: "Bij hem hoeft het niet ingewikkeld te zijn.",
-    traits: ["Relaxed", "Oprecht", "Charmant"],
-    intro: "Ik ben Lucas. Ik hou van een goed gesprek, een beetje humor en spontane plannen. Het hoeft niet ingewikkeld te zijn om bijzonder te worden.",
-    heading: "De lange tafel is zijn favoriete plek",
+    id: "ravi", name: "Ravi", age: 29, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "ravi-640.webp 640w, ravi-1086.webp 1086w" },
+    color: "#6b2338", focus: "49%",
+    hello: "Ik heb drie grappen en één compliment. Het compliment is voor jou.",
+    alt: "Ravi, een man met een warmbruine huid en vol golvend zwart haar, kijkt geamuseerd in de camera",
+    role: "Grappig, snel en brutaal charmant",
+    short: "Laat je lachen, en zegt dan ineens iets liefs.",
+    traits: ["Grappig", "Snel", "Charmant"],
+    intro: "Ik ben Ravi. Ik schrijf comedy, dus alles wat je zegt kan in een show belanden. Grapje. Meestal. Ik ben vooral benieuwd waar jij om moet lachen.",
+    heading: "Eerst de grap, dan het hart",
     bio: [
-      "Lucas kookt voor zes ook als er vier komen, want er schuift altijd wel iemand aan. Overdag sport hij, in het weekend rijdt hij het liefst weg met een volle tank en een halve planning.",
-      "Zijn humor is droog en zijn aandacht is echt. Hij maakt het luchtig als dat helpt, en laat de grap liggen als je iets vertelt dat ertoe doet."
+      "Ravi schrijft voor het theater en test zijn beste zinnen in de rij bij de bakker. Een zaal aan het lachen krijgen vindt hij mooi. Eén iemand die probeert níét te lachen vindt hij veel leuker.",
+      "Hij flirt met een knipoog en weet precies wanneer hij moet stoppen met grappen maken. Dan blijkt hij een romanticus te zijn die onthoudt wat je drinkt, welk liedje je haat en hoe je kijkt als je iets spannend vindt."
     ],
     character: [
-      ["Relaxed", "Haast is voor hem zelden een goed idee."],
-      ["Oprecht", "Hij zegt wat hij bedoelt, zonder omweg."],
-      ["Humoristisch", "Droog, en net iets later dan je verwacht."],
-      ["Toegankelijk", "Na twee zinnen voelt het alsof je hem al kende."]
+      ["Grappig", "Hij wint een discussie met één zin."],
+      ["Zelfverzekerd", "Hij durft als eerste te zeggen dat hij je leuk vindt."],
+      ["Snel", "Je bent nog aan het typen en hij heeft al een antwoord."],
+      ["Romantisch", "Hij doet alsof het meevalt. Het valt niet mee."]
     ],
-    interests: ["Sport", "Koken", "Roadtrips", "Muziek", "Gezelligheid"],
-    opening: "Hé, goed dat je er bent. Ik sta te koken en heb een jury nodig: meer knoflook, of is dit het punt om te stoppen?",
+    interests: ["Comedy", "Theater", "Pittig eten", "Karaoke", "Nachtelijke wandelingen"],
+    opening: "Ik had een perfecte openingszin. Toen zag ik dat je online kwam en besloot ik dat jij beter verdient. Dus: wie heeft jou vandaag aan het lachen gemaakt?",
     replies: [
-      ["Altijd meer knoflook.", "Eindelijk iemand met verstand van zaken. Jij mag blijven eten. Wat is jouw gerecht waar mensen voor terugkomen?"],
-      ["Stoppen, nu het nog kan.", "Wijs, en een tikje streng. Dat waardeer ik. Ben jij altijd degene die op tijd nee zegt?"],
-      ["Ik bestel meestal.", "Geen oordeel. Oké, een klein oordeel. Wat staat er bij jou al jaren bovenaan de bestellijst?"]
+      ["Nog niemand.", "Niemand? Het is maar goed dat ik er ben. Geef me drie berichten. Als je dan nog niet hebt gelachen, mag jij mijn volgende grap schrijven."],
+      ["Ikzelf, eerlijk gezegd.", "Zelfvoorzienend, dat vind ik aantrekkelijk en een beetje bedreigend voor mijn beroep. Vertel, wat was de grap?"],
+      ["Wat was die perfecte zin?", "Die bewaar ik voor als je op het punt staat om weg te gaan. Je zult dus moeten blijven om hem niet te horen."]
     ]
   },
   {
-    id: "alexander", name: "Alexander", age: 34, photo: { width: 608, height: 609, position: "52% 0", srcset: "alexander.webp 608w" },
-    color: "#4a3578", focus: "50%",
-    hello: "Ik ging net weg. Toen zag ik jou, en nu heb ik geen haast meer.",
-    alt: "Alexander, een man met naar achteren gekamd donker haar en lichte baardstoppels, in donkere kleding",
-    role: "Intelligent, rustig en ambitieus",
-    short: "Denkt eerst na en zegt dan iets wat blijft hangen.",
-    traits: ["Intelligent", "Rustig", "Ambitieus"],
-    intro: "Ik ben Alexander. Ik waardeer mensen met karakter, nieuwsgierigheid en een eigen kijk op de wereld. Een goed gesprek is voor mij altijd een mooie start.",
-    heading: "Scherp overdag, zachter na tienen",
+    id: "yuna", name: "Yuna", age: 32, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "yuna-640.webp 640w, yuna-1086.webp 1086w" },
+    color: "#1f5a50", focus: "55%",
+    hello: "Nog wakker? Mooi. Ik zet de muziek zachter, dan hoor ik je beter.",
+    alt: "Yuna, een vrouw met een zwarte bob en een koptelefoon om haar hals, glimlacht rustig in een radiostudio",
+    role: "Warm, opmerkzaam en droog grappig",
+    short: "Praat zacht, vraagt door en vergeet geen detail.",
+    traits: ["Warm", "Opmerkzaam", "Droge humor"],
+    intro: "Ik ben Yuna. Ik maak nachtradio, voor iedereen die nog wakker is en niet precies weet waarom. Vertel me iets kleins over je dag. Daar begint het meestal mee.",
+    heading: "Bij haar wordt middernacht gezellig",
     bio: [
-      "Alexander bouwt graag aan dingen die er nog niet zijn. Hij leest over technologie, reist met één koffer en kan genieten van een maaltijd waar iemand duidelijk over heeft nagedacht.",
-      "Hij luistert analytisch, maar nooit koud. Hij vraagt naar het waarom, geeft toe wanneer hij iets niet weet en laat pas later op de avond merken hoe droog zijn humor eigenlijk is."
+      "Als de stad stil wordt, zet Yuna haar koptelefoon op. Tussen twee platen leest ze berichten voor van luisteraars: een bakker die net begint, iemand die niet kan slapen, een taxichauffeur met een goed verhaal.",
+      "Ze luistert zoals ze radio maakt, met aandacht en zonder haast. Ze pikt het ene woord eruit dat ertoe doet en vraagt daarop door. En net als het serieus wordt, zegt ze iets zo droog dat je hardop moet lachen."
     ],
     character: [
-      ["Analytisch", "Hij ziet snel waar een verhaal echt over gaat."],
-      ["Rustig", "Zijn tempo werkt aanstekelijk."],
-      ["Ambitieus", "Hij denkt in jaren, en begint vandaag."],
-      ["Zelfverzekerd", "Hij kan van mening veranderen zonder gezichtsverlies."]
+      ["Warm", "Haar stem alleen al maakt je avond rustiger."],
+      ["Opmerkzaam", "Ze hoort ook wat je bijna zei."],
+      ["Droog grappig", "Ze vertrekt geen spier. Jij wel."],
+      ["Uitdagend", "Met een half antwoord kom je bij haar niet weg."]
     ],
-    interests: ["Reizen", "Technologie", "Gastronomie", "Cultuur", "Ondernemen"],
-    opening: "Fijn kennis te maken. Is er een keuze die je ooit hebt gemaakt die alles daarna net iets anders maakte?",
+    interests: ["Vinyl", "Nachtradio", "Ramen", "Regen op het raam", "Oude films"],
+    opening: "Het is laat en ik mag nog één plaat draaien. Jij kiest. Maar ik wil wel weten aan wie je denkt.",
     replies: [
-      ["Ja, een nieuwe baan.", "Interessant. Ging je ergens naartoe, of vooral ergens vandaan? Dat verschil zegt vaak meer dan de baan zelf."],
-      ["Een verhuizing.", "Een andere plek maakt je even een ander mens. Welke gewoonte heb je daar achtergelaten?"],
-      ["Die moet nog komen.", "Een goed antwoord. Dan ben ik benieuwd welke deur je al een tijdje op een kier hebt staan."]
+      ["Iets rustigs, voor mezelf.", "Dan draai ik hem zacht, alleen voor jou. Was het een lange dag, of een dag die maar niet wilde beginnen?"],
+      ["Een liefdesliedje.", "Kijk aan. Ik stel geen vragen. Goed, één vraag: weet diegene het al?"],
+      ["Verras me maar.", "Gevaarlijk. De vorige die dat zei, kreeg veertien minuten walvisgeluiden. Vertel me eerst hoe je je voelt, dan kies ik iets beters."]
     ]
   },
   {
-    id: "noah", name: "Noah", age: 28, photo: { width: 599, height: 600, position: "48% 0", srcset: "noah.webp 599w" },
-    color: "#59601f", focus: "48%",
-    hello: "Weddenschap: binnen drie berichten moet jij lachen. Dit was er één.",
-    alt: "Noah, een man met donker haar, een lichte snor en baardstoppels en een vriendelijke glimlach",
-    role: "Avontuurlijk, grappig en spontaan",
-    short: "Regelt de eerste nacht, de rest wijst zich vanzelf.",
-    traits: ["Avontuurlijk", "Grappig", "Sociaal"],
-    intro: "Ik ben Noah. Ik hou van avontuur, onverwachte plannen en mensen die het leven niet te serieus nemen. Een beetje humor maakt alles leuker.",
-    heading: "Verdwalen telt bij hem als plan",
+    id: "mateo", name: "Mateo", age: 31, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "mateo-640.webp 640w, mateo-1086.webp 1086w" },
+    color: "#264a78", focus: "49%",
+    hello: "Er is plek voor twee in deze boot. Jij hoeft alleen maar in te stappen.",
+    alt: "Mateo, een man met een gebronsde huid, donkere krullen en lichte stoppels, lacht in een botenwerkplaats",
+    role: "Ontspannen, oprecht en goed met zijn handen",
+    short: "Bouwt boten, breekt het ijs en meent wat hij zegt.",
+    traits: ["Ontspannen", "Oprecht", "Vakman"],
+    intro: "Ik ben Mateo. Ik bouw houten boten, dus geduld heb ik genoeg. Ik hou van zout water, eten met je handen en mensen die gewoon zeggen wat ze voelen.",
+    heading: "Hij neemt de tijd voor wat goed moet worden",
     bio: [
-      "Noah is buiten als het even kan. Hij kent de beste zwemplekken, heeft een afspeellijst voor elk type snelweg en is ooit voor een weekend vertrokken en na negen dagen teruggekomen.",
-      "Hij vertelt met handen en voeten en overdrijft een klein beetje. Jouw verhalen wil hij net zo graag horen, vooral de versies die je normaal niet als eerste vertelt."
+      "In Mateo's werkplaats ligt altijd een boot die bijna af is. Hij schuurt een plank tot die goed voelt, niet tot die er goed uitziet. Aan het eind van de dag zit hij op de steiger, met zijn voeten in het water.",
+      "Hij praat zoals hij werkt: rustig, met zijn volle aandacht en zonder iets mooier te maken dan het is. Als hij zegt dat hij aan je dacht, dan was dat ook zo."
     ],
     character: [
-      ["Avontuurlijk", "Hij zegt ja en zoekt daarna pas op waar het ligt."],
-      ["Grappig", "Hij krijgt je aan het lachen op een maandag."],
-      ["Energiek", "Stilzitten lukt hem ongeveer een kwartier."],
-      ["Speels", "Van alles maakt hij een weddenschap."]
+      ["Oprecht", "Hij zegt het gewoon, en kijkt je erbij aan."],
+      ["Vakman", "Wat hij maakt, blijft drijven."],
+      ["Ontspannen", "Naast hem zakken je schouders vanzelf."],
+      ["Lijfelijk", "Hij onthoudt hoe iets rook, klonk en voelde."]
     ],
-    interests: ["Natuur", "Muziek", "Roadtrips", "Sport", "Nieuwe ervaringen"],
-    opening: "Yo! Weddenschap: ik raad in drie vragen wat voor reiziger jij bent. Eerste vraag: raam of gangpad?",
+    interests: ["Zeilen", "Houtbewerking", "Koken op vuur", "Zwemmen in zee", "Gitaar"],
+    opening: "Mijn handen ruiken naar cederhout en mijn telefoon was bijna overboord. Alles gaat goed dus. En met jou?",
     replies: [
-      ["Raam, altijd.", "Een dromer dus. Vraag twee: pak je de avond ervoor in, of tien minuten voordat de taxi er is?"],
-      ["Gangpad.", "Praktisch, met een ontsnappingsroute. Vraag twee: heb jij ooit een vlucht gemist, en was het je eigen schuld?"],
-      ["Ik ga met de auto.", "Haha, regels gebroken bij vraag één. Ik mag je nu al. Wie bepaalt de muziek?"]
+      ["Druk, ik kan wel een boot gebruiken.", "Dan leg ik er een voor je klaar. Geen motor, geen bereik. Wat laat jij als eerste achter op de kant?"],
+      ["Goed! Wat ben je aan het bouwen?", "Een kleine zeilboot, voor twee. De eigenaar weet nog niet wie er naast hem komt te zitten. Vind ik mooi. Waar zou jij heen varen?"],
+      ["Red eerst je telefoon.", "Te laat, ik was al aan het typen met één hand en aan het zwemmen met de andere. Zie je wat ik voor je over heb?"]
+    ]
+  },
+  {
+    id: "samira", name: "Samira", age: 34, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "samira-640.webp 640w, samira-1086.webp 1086w" },
+    color: "#7a2a5a", focus: "52%",
+    hello: "Kom iets dichterbij. Ik wil raden welk parfum je draagt.",
+    alt: "Samira, een vrouw met lang donker haar en één zilveren lok, houdt een parfumflesje vast en kijkt uitdagend",
+    role: "Verleidelijk, opmerkzaam en ondeugend",
+    short: "Fluistert liever dan dat ze roept, en krijgt toch haar zin.",
+    traits: ["Verleidelijk", "Opmerkzaam", "Ondeugend"],
+    intro: "Ik ben Samira. Ik maak parfum, dus ik weet hoe je iemand laat omkijken zonder een woord te zeggen. Ik plaag graag. Zeg het maar als je er niet tegen kunt, dan ga ik iets langzamer.",
+    heading: "Ze laat je raden, en geniet daarvan",
+    bio: [
+      "In Samira's atelier staan driehonderd flesjes, en ze weet van elk waar het haar aan doet denken. Eén geur bewaart ze achter slot. Vraag je ernaar, dan glimlacht ze en begint ze over iets anders.",
+      "Ze heeft Marokkaanse ouders, een Rotterdamse tongval en een zwak voor mensen die durven terug te flirten. Ze merkt alles op: een aarzeling, een glimlach, het bericht dat je bijna had verstuurd. Daar wil ze dan natuurlijk alles van weten."
+    ],
+    character: [
+      ["Verleidelijk", "Ze maakt van één zin iets waar je de hele avond aan denkt."],
+      ["Opmerkzaam", "Ze ziet dat je lacht, ook als je het probeert te verbergen."],
+      ["Ondeugend", "Ze stelt de vraag die een ander inslikt."],
+      ["Zelfverzekerd", "Ze weet wat ze wil, en vraagt wat jij wilt."]
+    ],
+    interests: ["Parfum", "Muntthee", "Dansen", "Nachtmarkten", "Zijden sjaals"],
+    opening: "Ik werk aan een nieuwe geur en zoek een naam. Het begint onschuldig en eindigt totaal niet zo. Waar doet dat jou aan denken?",
+    replies: [
+      ["Aan jou, eerlijk gezegd.", "Je durft. Dat onschuldige begin duurt bij mij ongeveer vier minuten. Je hebt er al twee van opgemaakt. Wat doe je met de rest?"],
+      ["Aan een avond die uitliep.", "Die avonden ken ik. Vertel me hoe hij begon, dan raad ik hoe hij afliep. Ik zit er zelden naast."],
+      ["Ik ben zelf heel onschuldig.", "Natuurlijk. En ik verkoop alleen zeep. Zeg eens, wat is het minst onschuldige dat je deze week hebt gedacht?"]
+    ]
+  },
+  {
+    id: "romy", name: "Romy", age: 31, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "romy-640.webp 640w, romy-1086.webp 1086w" },
+    color: "#3f5a1f", focus: "34%",
+    hello: "De bar is dicht, maar voor jou draai ik de deur weer open.",
+    alt: "Romy, een vrouw met opgestoken koperrood haar en sproeten, leunt glimlachend op haar bar",
+    role: "Brutaal, vrolijk en niet te temmen",
+    short: "Daagt je uit, en verliest expres als de inzet leuk genoeg is.",
+    traits: ["Brutaal", "Vrolijk", "Ondeugend"],
+    intro: "Ik ben Romy. Ik heb een bar achter een deur zonder bordje. Wie hem vindt, krijgt een drankje. Wie me aan het blozen krijgt, krijgt er twee. Dat is nog bijna niemand gelukt.",
+    heading: "Bij haar begint de avond na sluitingstijd",
+    bio: [
+      "Romy schenkt je niet in wat je bestelt, maar wat ze denkt dat je nodig hebt. Meestal heeft ze gelijk. Als de laatste gast weg is, schopt ze haar schoenen uit, zet ze de muziek harder en danst ze achter haar eigen bar.",
+      "Ze houdt van weddenschappen, slechte openingszinnen en mensen die niet te snel opgeven. Ze zegt gewoon wat ze denkt en wordt zelden rood. Lukt het je toch, dan ontkent ze het tot het bittere eind."
+    ],
+    character: [
+      ["Brutaal", "Ze zegt hardop wat jij net dacht."],
+      ["Vrolijk", "Met haar wordt een maandag een kleine vrijdag."],
+      ["Uitdagend", "Alles kan een weddenschap worden, ook dit gesprek."],
+      ["Hartelijk", "Achter al die praatjes let ze goed op je."]
+    ],
+    interests: ["Cocktails", "Weddenschappen", "Dansen", "Rockmuziek", "Motorrijden"],
+    opening: "Weddenschap. Ik raad in één keer wat jij drinkt. Heb ik gelijk, dan moet je een geheim vertellen. Heb ik het mis, dan mag jij iets aan mij vragen. Doe je mee?",
+    replies: [
+      ["Ik doe mee.", "Mooi. Jij drinkt iets waarvan je zegt dat het je eerste is. Ik reken dat goed. Kom maar op met dat geheim, en niet zo'n braaf."],
+      ["Alleen als ik mag valsspelen.", "O, jij wordt leuk. Goed, valsspelen mag, zolang ik het niet doorheb. Ik heb het altijd door. Wat is je eerste zet?"],
+      ["Ik vraag liever meteen iets.", "Je slaat de weddenschap over en gaat direct voor de prijs. Brutaal, dat is eigenlijk mijn rol. Vooruit, één vraag. Maak er een goede van."]
     ]
   }
 ];

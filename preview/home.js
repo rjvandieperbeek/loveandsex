@@ -1,4 +1,4 @@
-/* Homepage: gesprek met Sophie, zes portretten, test en kiesverhaal. Alle teksten zijn vooraf geschreven. */
+/* Homepage: gesprek met Sophie, acht portretten, test en kiesverhaal. Alle teksten zijn vooraf geschreven. */
 {
 const $=(s,r=document)=>r.querySelector(s);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,14 +42,14 @@ const start=async slot=>{
 const h=new Date().getHours();const slot=h>=5&&h<12?'ochtend':h>=12&&h<22?'avond':'nacht';
 if($('.age-gate'))document.addEventListener('las:entered',()=>start(slot),{once:true});else start(slot);
 
-/* 2. Zes portretten, uit companions-data.js */
+/* 2. Acht portretten, uit companions-data.js */
 const cast=window.COMPANIONS;
 const pic=c=>`images/companions/${c.photo.srcset.split(', ').pop().split(' ')[0]}`;
 const stage=$('#stage');
 const pick=id=>[...stage.children].forEach(p=>p.classList.toggle('on',p.dataset.id===id));
 cast.forEach(c=>{
   const p=el('article','p');p.dataset.id=c.id;p.style.setProperty('--x',c.focus);p.style.setProperty('--c',c.color);
-  const im=el('img');im.src=pic(c);im.alt=c.alt;im.loading='lazy';
+  const im=el('img');im.alt=c.alt;im.loading='lazy';im.sizes='640px';im.srcset=c.photo.srcset.split(', ').map(x=>'images/companions/'+x).join(', ');im.src=pic(c);
   const info=el('div','info'),t=el('h3','',c.name);t.append(el('span','',c.age));
   const talkTo=el('a','btn gold','Praat met '+c.name);talkTo.href=`companions.html?profile=${c.id}#gesprek`;
   const more=el('a','more','Bekijk profiel');more.href=`companions.html?profile=${c.id}`;more.setAttribute('aria-label','Bekijk profiel van '+c.name);
@@ -62,9 +62,9 @@ pick('sophie');
 
 /* 3. De test: elk antwoord geeft punten aan twee personages */
 const qs=[
- ['Het is vrijdagavond, half elf. Waar ben je?',[['Verdwaald in een straat die ik niet ken','sophie','noah'],['Aan een lange tafel met te veel wijn','lucas','mila'],['In een stil restaurant, laatste gasten','isabella','alexander']]],
- ['Wat wint jou het snelst?',[['Iemand die me aan het lachen maakt','noah','sophie'],['Iemand die niets hoeft te bewijzen','alexander','lucas'],['Iemand die ziet wat anderen missen','isabella','mila']]],
- ['Het gesprek valt stil. Wat hoop je?',[['Dat het precies goed voelt','lucas','alexander'],['Dat er iets onverwachts gebeurt','mila','noah'],['Dat die ander als eerste glimlacht','sophie','isabella']]]
+ ['Het is vrijdagavond, half elf. Waar ben je?',[['Verdwaald in een straat die ik niet ken','sophie','mateo'],['Achter een deur zonder bordje','romy','samira'],['In een concertzaal, vlak voor het doek opgaat','malik','amara'],['Op de bank, met één plaat en slechte grappen','yuna','ravi']]],
+ ['Wat wint jou het snelst?',[['Iemand die me aan het lachen maakt','ravi','romy'],['Iemand die niets hoeft te bewijzen','mateo','malik'],['Iemand die ziet wat anderen missen','samira','yuna'],['Iemand die durft terug te plagen','amara','ravi']]],
+ ['Het gesprek valt stil. Wat hoop je?',[['Dat het precies goed voelt','mateo','yuna'],['Dat die ander als eerste glimlacht','sophie','amara'],['Dat er iets ondeugends wordt gezegd','samira','romy'],['Dat iemand de leiding neemt','malik','sophie']]]
 ];
 const quiz=$('#quiz');
 const ask=(i,score)=>{

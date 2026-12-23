@@ -51,7 +51,7 @@ h1{font-size:clamp(3.1rem,6.6vw,6.2rem);line-height:.98;letter-spacing:-.03em}
 .values{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;width:min(1320px,100% - clamp(40px,8vw,120px));margin-inline:auto;padding-block:34px}
 .values p{color:var(--soft);font-size:.96rem;line-height:1.45}.values strong{display:block;color:var(--gold);font:500 1.15rem/1.4 var(--serif)}
 
-/* Zes portretten naast elkaar, de gekozen persoon krijgt de ruimte */
+/* Acht portretten naast elkaar, de gekozen persoon krijgt de ruimte */
 .cast{padding-block:clamp(56px,7vw,96px)}
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 40px;margin-bottom:36px}.head p{color:var(--soft);font-size:1.08rem}
 .stage{display:flex;gap:8px;height:620px;padding-inline:8px}
@@ -96,19 +96,22 @@ footer{padding-block:64px 100px}footer p+p{margin-top:12px;color:var(--soft)}foo
 
 @media(max-width:1280px){.sophie{right:70px}}
 @media(max-width:1240px){
+  .p .open{padding:18px 10px;font-size:1.25rem}
   .burger{display:block;min-height:44px;padding:8px 18px;border:1px solid rgba(248,238,226,.5);border-radius:99px;background:rgba(22,13,12,.5)}
   #menu{position:absolute;inset:76px 0 auto;display:none;flex-direction:column;align-items:stretch;gap:0;padding:10px 24px 22px;border-radius:18px;background:#241311;box-shadow:0 20px 50px rgba(8,3,3,.6)}#menu.open{display:flex}#menu a:not(.btn){padding:13px 0}.acc{margin:10px 0 0;justify-content:space-between}
   .hero-in{grid-template-columns:minmax(0,1fr) 350px}
   .test-in{grid-template-columns:1fr}.how ol,.values{grid-template-columns:1fr 1fr}
+}
+@media(max-width:1000px){
+  .stage{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-inline:20px;scroll-padding-inline:20px;scrollbar-width:none}
+  .p,.p.on{flex:0 0 min(82%,400px);height:560px;scroll-snap-align:start}
+  .p .open{display:none}.p .info{display:block;animation:none;padding:110px 20px 22px}.p .fav{display:grid}
 }
 @media(max-width:820px){
   .hero{display:block;min-height:0}.hero::before{background:rgba(22,13,12,.3)}
   .sophie{position:relative;right:auto;width:100%;height:min(116vw,640px);object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 44%,transparent 92%);mask-image:linear-gradient(#000 44%,transparent 92%)}
   .hero-in{display:flex;flex-direction:column;align-items:stretch;gap:36px;margin-top:-150px;padding:0 0 36px;gap:20px}
   .pitch{display:contents}h1{order:1}.chat{order:2}.pitch p{order:3;margin:0;max-width:none}.pitch .acts{order:4;margin:0}.pitch .fine{order:5;margin:0}.chat{height:364px}
-  .stage{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-inline:20px;scroll-padding-inline:20px;scrollbar-width:none}
-  .p,.p.on{flex:0 0 82%;height:560px;scroll-snap-align:start}
-  .p .open{display:none}.p .info{display:block;animation:none;padding:110px 20px 22px}.p .fav{display:grid}
   .grid{grid-template-columns:1fr}
 }
 @media(max-width:520px){.how ol{grid-template-columns:1fr;gap:26px}.values{gap:18px}.hit{grid-template-columns:110px 1fr;gap:18px}.hit img{width:110px;height:170px}.acts .btn{width:100%}}
