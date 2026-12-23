@@ -1,4 +1,4 @@
-/* Gedeeld door alle previewpagina's: leeftijdsmelding, menu, favorieten, kaarten en de hero-chat. */
+/* Gedeeld door alle previewpagina's: leeftijdsmelding, menu, favorieten en kaarten. */
 (() => {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -72,9 +72,6 @@
 
   window.LAS = { el, portrait, card, favoriteButton, reduceMotion };
 
-  const grid = document.getElementById("companion-grid");
-  if (grid) grid.append(...window.COMPANIONS.map(card));
-
   document.querySelectorAll("[data-year]").forEach((n) => { n.textContent = new Date().getFullYear(); });
 
   /* Mobiel menu */
@@ -112,38 +109,5 @@
     });
     gate.querySelector('[data-age="no"]').addEventListener("click", () => location.replace("https://www.google.com/"));
     gate.showModal();
-  }
-
-  /* Hero-chat. De hele tekst staat er vanaf het begin (onzichtbaar), zodat regels nooit
-     verspringen. Array.from houdt emoji heel. */
-  const chat = document.getElementById("hero-chat");
-  if (chat) {
-    const messages = [
-      "Hey... 😊\nFijn dat je er bent.\nZullen we elkaar beter leren kennen?",
-      "Ik was benieuwd hoe jouw dag was...",
-      "Vertel me eens waar je van droomt? 💫"
-    ];
-    const shown = chat.querySelector(".typed");
-    const rest = chat.querySelector(".untyped");
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const run = async () => {
-      if (reduceMotion) { shown.textContent = messages[0]; chat.dataset.state = "done"; return; }
-      for (let i = 0; ; i = (i + 1) % messages.length) {
-        const chars = Array.from(messages[i]);
-        chat.dataset.state = "thinking";
-        shown.textContent = "";
-        rest.textContent = messages[i];
-        await wait(1500);
-        chat.dataset.state = "typing";
-        for (let n = 1; n <= chars.length; n++) {
-          shown.textContent = chars.slice(0, n).join("");
-          rest.textContent = chars.slice(n).join("");
-          await wait(chars[n - 1] === "\n" ? 380 : 38 + Math.random() * 38);
-        }
-        chat.dataset.state = "done";
-        await wait(4200);
-      }
-    };
-    if (confirmed) run(); else document.addEventListener("las:entered", run, { once: true });
   }
 })();

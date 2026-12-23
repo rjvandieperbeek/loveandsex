@@ -4,6 +4,8 @@
 window.COMPANIONS = [
   {
     id: "sophie", name: "Sophie", age: 27, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "sophie-640.webp 640w, sophie-1086.webp 1086w" },
+    color: "#7a3d22", focus: "48%",
+    hello: "Daar ben je. Ik had al een plekje bij het raam vrijgehouden.",
     alt: "Sophie, een vrouw met lang blond haar, blauwe ogen en sproetjes, glimlacht bij warm kaarslicht",
     role: "De warme, spontane en speelse vrouw",
     short: "Maakt van een klein gesprek graag iets bijzonders.",
@@ -30,6 +32,8 @@ window.COMPANIONS = [
   },
   {
     id: "isabella", name: "Isabella", age: 30, photo: { width: 605, height: 609, position: "55% 0", srcset: "isabella.webp 605w" },
+    color: "#6b2338", focus: "50%",
+    hello: "Ik geef zelden complimenten. Blijf nog even, dan maak ik een uitzondering.",
     alt: "Isabella, een vrouw met lang, donkerbruin golvend haar en hazelgroene ogen",
     role: "Elegant, zelfverzekerd en verfijnd",
     short: "Heeft oog voor details die anderen voorbijlopen.",
@@ -56,6 +60,8 @@ window.COMPANIONS = [
   },
   {
     id: "mila", name: "Mila", age: 26, photo: { width: 599, height: 600, position: "62% 0", srcset: "mila.webp 599w" },
+    color: "#1f5a50", focus: "60%",
+    hello: "We mogen nu meteen weg. Stad, strand of een huisje in het bos?",
     alt: "Mila, een vrouw met bruin haar, lichte highlights en sproetjes, lacht breeduit",
     role: "Creatief, energiek en een tikkeltje eigenzinnig",
     short: "Heeft vijf ideeën voordat de koffie op is.",
@@ -82,6 +88,8 @@ window.COMPANIONS = [
   },
   {
     id: "lucas", name: "Lucas", age: 29, photo: { width: 593, height: 600, position: "60% 0", srcset: "lucas.webp 593w" },
+    color: "#264a78", focus: "56%",
+    hello: "Ik kook voor zes en we zijn met z’n tweeën. Jij hebt honger, toch?",
     alt: "Lucas, een man met donker haar, een lichte stoppelbaard en een ontspannen glimlach",
     role: "Charmant, ontspannen en oprecht",
     short: "Bij hem hoeft het niet ingewikkeld te zijn.",
@@ -108,6 +116,8 @@ window.COMPANIONS = [
   },
   {
     id: "alexander", name: "Alexander", age: 34, photo: { width: 608, height: 609, position: "52% 0", srcset: "alexander.webp 608w" },
+    color: "#4a3578", focus: "50%",
+    hello: "Ik ging net weg. Toen zag ik jou, en nu heb ik geen haast meer.",
     alt: "Alexander, een man met naar achteren gekamd donker haar en lichte baardstoppels, in donkere kleding",
     role: "Intelligent, rustig en ambitieus",
     short: "Denkt eerst na en zegt dan iets wat blijft hangen.",
@@ -134,6 +144,8 @@ window.COMPANIONS = [
   },
   {
     id: "noah", name: "Noah", age: 28, photo: { width: 599, height: 600, position: "48% 0", srcset: "noah.webp 599w" },
+    color: "#59601f", focus: "48%",
+    hello: "Weddenschap: binnen drie berichten moet jij lachen. Dit was er één.",
     alt: "Noah, een man met donker haar, een lichte snor en baardstoppels en een vriendelijke glimlach",
     role: "Avontuurlijk, grappig en spontaan",
     short: "Regelt de eerste nacht, de rest wijst zich vanzelf.",
