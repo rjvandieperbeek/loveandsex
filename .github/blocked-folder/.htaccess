@@ -1,0 +1,8 @@
+# Oude, per ongeluk openbare kopie van de site. Niet verwijderen zolang deze map op de server staat.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^ - [F,L]
+</IfModule>
+<IfModule mod_authz_core.c>
+Require all denied
+</IfModule>
