@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const chat = document.getElementById("chat-typing");
   if (chat) {
-    const lines = ["Hey... 😊\\nFijn dat je er bent.\\nZullen we elkaar beter leren kennen?","Ik was benieuwd hoe jouw dag was... ✨","Vertel me eens waar je van droomt? 💫"];
+    const lines = ["Hey... 😊\nFijn dat je er bent.\nZullen we elkaar beter leren kennen?","Ik was benieuwd hoe jouw dag was... ✨","Vertel me eens waar je van droomt? 💫"];
     let line = 0, pos = 0, deleting = false;
     const type = () => {
       const current = lines[line];
