@@ -3,6 +3,7 @@
    Alles staat uit tot er in private/loveandsex-config.php een aanbieder en een sleutel staan. Zie README, "AI-chat".
    De tekst van een gesprek wordt nergens op de server bewaard of in een logboek gezet. */
 declare(strict_types=1);
+require __DIR__ . '/kosten.php';
 require __DIR__ . '/personages.php';
 require __DIR__ . '/avond.php';
 
@@ -22,7 +23,7 @@ const VERLOPEN = 120;          /* daarna geldt een bericht zonder afloop als mis
 const MAX_BERICHT = 400;       /* tekens */
 const MAX_DRAAD = 16;          /* berichten geschiedenis die meegaan */
 const MAX_DRAAD_TEKENS = 6000;
-const MAX_ANTWOORD = 300;      /* tokens */
+const MAX_GRENS = 5;           /* tegengehouden berichten per account per dag: die kosten de klant geen credit, maar ons soms wel geld */
 
 /* Welke aanbieders een sleutel hebben. De eerste is de gekozen aanbieder; leeg = de AI staat uit. */
 function ai_providers(): array
@@ -56,9 +57,9 @@ function ai_consent(array $in): never
     answer(['ok' => true, 'ik' => profile(user())]);
 }
 
-function balance(int $user): int
+function balance(int $user, ?string $kind = null): int
 {
-    return (int) run('SELECT COALESCE(SUM(amount), 0) FROM las_credits WHERE user_id = ?', [$user])->fetchColumn();
+    return (int) run('SELECT COALESCE(SUM(amount), 0) FROM las_credits WHERE user_id = ?' . ($kind ? ' AND kind = ?' : ''), $kind ? [$user, $kind] : [$user])->fetchColumn();
 }
 
 /* De geschiedenis staat alleen in de browser. Met deze handtekening kan niemand er iets in veranderen
@@ -102,7 +103,8 @@ function check_message(string $text): void
     }
 }
 
-function http_json(string $url, string $key, array $body, int $seconds): ?array
+/* Geeft [antwoord of null, statuscode]. Code 0: geen antwoord, dan weten we niet of het toch geld kostte. */
+function http_json(string $url, string $key, array $body, int $seconds): array
 {
     $c = curl_init($url);
     curl_setopt_array($c, [
@@ -117,19 +119,19 @@ function http_json(string $url, string $key, array $body, int $seconds): ?array
         /* Alleen de code en het soort fout: het antwoord zelf kan tekst van de bezoeker bevatten. */
         $code = $data['error']['code'] ?? $data['error']['type'] ?? '';
         error_log('LAS AI: ' . parse_url($url, PHP_URL_HOST) . " status $status fout " . curl_errno($c) . ' ' . (is_string($code) ? substr(preg_replace('/\W+/', '_', $code), 0, 60) : ''));
-        return null;
+        return [null, $status === 200 ? 0 : $status];
     }
-    return $data;
+    return [$data, 200];
 }
 
-/* Vraagt het antwoord op. Geeft [tekst of null, tokens in, tokens uit]. */
-function ask_ai(string $provider, string $who, int $user, array $lines, string $evening = ''): array
+/* Vraagt het antwoord op. Geeft [tekst of null, kosten, telling van de aanbieder, geweigerd of niet]. */
+function ask_ai(string $provider, int $user, string $system, array $lines): array
 {
     $p = AANBIEDERS[$provider];
     $body = [
         'model' => $p['model'], 'store' => false, 'max_output_tokens' => MAX_ANTWOORD, 'reasoning' => ['effort' => 'none'],
         'input' => [
-            ['role' => 'system', 'content' => PERSONAGES[$who]['gids'] . $evening . "\n" . HUISREGELS],
+            ['role' => 'system', 'content' => $system],
             ...array_map(fn ($l) => ['role' => $l[0] === 'jij' ? 'user' : 'assistant', 'content' => $l[1]], $lines),
         ],
     ];
@@ -137,7 +139,14 @@ function ask_ai(string $provider, string $who, int $user, array $lines, string $
         /* Een code per account, zodat OpenAI één misbruiker kan aanwijzen in plaats van de hele site te blokkeren. */
         $body['safety_identifier'] = substr(hash_hmac('sha256', "ai|$user", 'las|' . config()['db_pass']), 0, 48);
     }
-    $r = http_json(config()['ai_test_url'] ?? $p['url'], config()["{$provider}_key"], $body, WACHTTIJD);
+    [$r, $status] = http_json(config()['ai_test_url'] ?? $p['url'], config()["{$provider}_key"], $body, WACHTTIJD);
+    if (!$r) {
+        /* Een storing, verkeerde sleutel of leeg saldo kost niets. Een geweigerd verzoek (400 of 403) kan een vaste boete kosten.
+           Geen antwoord, of een onderweg afgebroken verzoek (502, 504): reken het hoogste bedrag. */
+        $refused = in_array($status, [400, 403], true);
+        $lost = in_array($status, [0, 502, 504], true);
+        return [null, $lost ? hold($provider) : ($refused ? (int) ceil(TARIEF[$provider]['weiger'] * KOERS * 1e6) : 0), null, $refused];
+    }
     $text = '';
     foreach ($r['output'] ?? [] as $item) {
         foreach (($item['type'] ?? '') === 'message' ? $item['content'] ?? [] : [] as $part) {
@@ -148,22 +157,23 @@ function ask_ai(string $provider, string $who, int $user, array $lines, string $
     if (($r['status'] ?? '') === 'incomplete' && preg_match('/^.*[.!?…]/su', $text, $m)) {
         $text = $m[0]; /* afgekapt: stop bij de laatste hele zin */
     }
-    return [$text === '' ? null : $text, (int) ($r['usage']['input_tokens'] ?? 0), (int) ($r['usage']['output_tokens'] ?? 0)];
+    return [$text === '' ? null : $text, cost($provider, $r['usage'] ?? null), $r['usage'] ?? null, false];
 }
 
-/* Tweede controle, gratis bij OpenAI. Alleen als er een OpenAI-sleutel is. Lukt de controle niet, dan gaat het antwoord niet door. */
-function safe(string $asked, string $reply): bool
+/* Extra controle, gratis bij OpenAI. Alleen als er een OpenAI-sleutel is. Eerst over het bericht, zodat een verboden bericht de AI nooit bereikt,
+   daarna over het antwoord. Lukt de controle niet, dan is het null en gaat het ook niet door. */
+function safe(string $text): ?bool
 {
     $key = config()['openai_key'] ?? '';
     if (!is_string($key) || trim($key) === '') {
         return true;
     }
-    $r = http_json(config()['ai_test_check'] ?? 'https://api.openai.com/v1/moderations', $key, ['model' => 'omni-moderation-latest', 'input' => "$asked\n\n$reply"], 10);
+    [$r] = http_json(config()['ai_test_check'] ?? 'https://api.openai.com/v1/moderations', $key, ['model' => 'omni-moderation-latest', 'input' => $text], 10);
     $hit = $r['results'][0]['categories'] ?? null;
-    return is_array($hit) && empty($hit['sexual/minors']) && empty($hit['self-harm/instructions']);
+    return is_array($hit) ? empty($hit['sexual/minors']) && empty($hit['self-harm/instructions']) : null;
 }
 
-/* Zet één credit vast en controleert alle grenzen. Alles gebeurt achter één slot in de database,
+/* Zet één credit en het geld voor de AI vast, en controleert alle grenzen. Alles gebeurt achter één slot in de database,
    zodat veel verzoeken tegelijk nooit meer kunnen uitgeven dan er is. Geeft het nummer van dit bericht. */
 function reserve(array $u, string $nr, string $provider): int
 {
@@ -182,8 +192,8 @@ function reserve(array $u, string $nr, string $provider): int
             throw new Refused(401, 'login', 'Je bent niet ingelogd.');
         }
         /* Berichten die zijn blijven hangen: credit terug. */
-        foreach (run("SELECT id FROM las_ai_calls WHERE user_id = ? AND state = 'open' AND at < ?", [$u['id'], $now - VERLOPEN])->fetchAll(PDO::FETCH_COLUMN) as $old) {
-            give_back((int) $old, (int) $u['id']);
+        foreach (run("SELECT * FROM las_ai_calls WHERE user_id = ? AND state = 'open' AND at < ?", [$u['id'], $now - VERLOPEN])->fetchAll() as $old) {
+            give_back($old);
         }
         $count = fn (string $where, array $v) => (int) run("SELECT COUNT(*) FROM las_ai_calls WHERE $where", $v)->fetchColumn();
         if ($count('user_id = ? AND nr = ?', [$u['id'], $nr])) {
@@ -197,7 +207,9 @@ function reserve(array $u, string $nr, string $provider): int
             && run('SELECT 1 FROM las_sessions WHERE hash = ? AND expires_at > ?', [$me['chat_session'], $now])->fetch()) {
             throw new Refused(409, 'apparaat', 'Er wordt met dit account al op een ander apparaat gepraat. Dat kan er maar één tegelijk. Probeer het over vijf minuten opnieuw.');
         }
-        if (balance((int) $u['id']) < 1) {
+        $free = balance((int) $u['id'], 'gratis') > 0;
+        $paid = balance((int) $u['id'], 'betaald') > 0;
+        if (!$free && !$paid) {
             throw new Refused(402, 'op', 'Je credits zijn op.');
         }
         if ($count('user_id = ? AND at > ?', [$u['id'], $now - 60]) >= PER_MINUUT) {
@@ -207,17 +219,28 @@ function reserve(array $u, string $nr, string $provider): int
         if ($count('user_id = ? AND at > ?', [$u['id'], $now - 86400]) >= PER_DAG || $count('net = ? AND at > ?', [$net, $now - 86400]) >= PER_DAG_IP) {
             throw new Refused(429, 'dag', 'Dat was genoeg voor vandaag. Morgen kun je verder praten. Je credits blijven staan.');
         }
+        if ($count("user_id = ? AND at > ? AND state = 'grens'", [$u['id'], $now - 86400]) >= MAX_GRENS) {
+            throw new Refused(429, 'dag', 'Er zijn vandaag te veel berichten niet doorgegaan. Zelf typen kan morgen weer. Je credits blijven staan.');
+        }
         if ($calls >= $max) {
             throw new Refused(503, 'vol', 'Alle kamers zijn vol voor vandaag. Morgen gaat de deur weer open. Je credits blijven staan.');
         }
         if ($count("state = 'open' AND at > ?", [$now - WACHTTIJD - 15]) >= TEGELIJK) {
             throw new Refused(503, 'druk', 'Het is even druk op de gang. Probeer het zo nog eens.');
         }
+        /* Eerst de gratis credits, uit het kleine dagpotje. Is dat leeg, dan een betaalde credit, uit het AI-potje. */
+        $held = hold($provider);
+        $kind = $free && set_aside('gratis', $held, $day) ? 'gratis' : ($paid && set_aside('betaald', $held, $day) ? 'betaald' : null);
+        if ($kind === null) {
+            throw $paid
+                ? new Refused(503, 'potje', 'De live chat neemt even pauze. Je credits blijven staan. Kiezen en spelen kan gewoon.')
+                : new Refused(503, 'gratis', 'De gratis berichten voor vandaag zijn op. Morgen zijn er nieuwe, en die van jou blijven staan. Kiezen en spelen kan gewoon.');
+        }
         run('UPDATE las_ai_days SET calls = calls + 1 WHERE day = ?', [$day]);
         run('UPDATE las_users SET chat_session = ?, chat_at = ? WHERE id = ?', [$session, $now, $u['id']]);
-        run("INSERT INTO las_ai_calls (user_id, nr, net, state, at) VALUES (?, ?, ?, 'open', ?)", [$u['id'], $nr, $net, $now]);
+        run("INSERT INTO las_ai_calls (user_id, nr, net, state, kind, held, at) VALUES (?, ?, ?, 'open', ?, ?, ?)", [$u['id'], $nr, $net, $kind, $held, $now]);
         $id = (int) $db->lastInsertId();
-        run("INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, -1, 'Berichten', ?)", [$u['id'], $now]);
+        run("INSERT INTO las_credits (user_id, amount, kind, reason, created_at) VALUES (?, -1, ?, 'Berichten', ?)", [$u['id'], $kind, $now]);
         $db->commit();
         return $id;
     } catch (Throwable $e) {
@@ -226,28 +249,43 @@ function reserve(array $u, string $nr, string $provider): int
     }
 }
 
-/* Geeft de credit één keer terug, hoe vaak dit ook wordt aangeroepen. Alleen binnen een transactie gebruiken. */
-function give_back(int $call, int $user): void
+/* Een bericht dat is blijven hangen: credit terug. Wat het kostte weten we niet, dus het apart gezette geld blijft uitgegeven. */
+function give_back(array $call): void
 {
-    if (run("UPDATE las_ai_calls SET state = 'mislukt' WHERE id = ? AND state = 'open'", [$call])->rowCount()) {
-        run("INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, 1, 'Berichten', ?)", [$user, time()]);
+    if (run("UPDATE las_ai_calls SET state = 'mislukt', cost = held WHERE id = ? AND state = 'open'", [$call['id']])->rowCount()) {
+        run("INSERT INTO las_credits (user_id, amount, kind, reason, created_at) VALUES (?, 1, ?, 'Berichten', ?)", [$call['user_id'], $call['kind'], time()]);
     }
 }
 
-/* Rondt een bericht af. Geeft false als het intussen al was teruggegeven. */
-function settle(int $call, int $user, bool $ok, int $in, int $out): bool
+/* Rondt een bericht af: 'klaar', 'mislukt' of 'grens'. Alleen bij 'klaar' blijft de credit eraf. Wat het echt kostte gaat uit het potje, ook als het mislukte.
+   Geeft false als er geen antwoord mag komen, ook als het bericht intussen al was teruggegeven. */
+function settle(int $id, string $state, int $cost, mixed $usage): bool
 {
+    $call = run('SELECT * FROM las_ai_calls WHERE id = ?', [$id])->fetch();
+    if (!$call) {
+        return false; /* account intussen gewist: het geld blijft uitgegeven */
+    }
+    $day = gmdate('Y-m-d', (int) $call['at']); /* de dag waarop het geld apart is gezet, ook na middernacht */
     $db = db();
     $db->beginTransaction();
     try {
-        run('UPDATE las_ai_days SET tokens_in = tokens_in + ?, tokens_out = tokens_out + ?, failed = failed + ? WHERE day = ?', [$in, $out, $ok ? 0 : 1, gmdate('Y-m-d')]);
-        if ($ok) {
-            $ok = run("UPDATE las_ai_calls SET state = 'klaar' WHERE id = ? AND state = 'open'", [$call])->rowCount() === 1;
-        } else {
-            give_back($call, $user);
+        run('SELECT day FROM las_ai_days WHERE day = ? FOR UPDATE', [$day]);
+        $first = run("UPDATE las_ai_calls SET state = ?, cost = ? WHERE id = ? AND state = 'open'", [$state, $cost, $id])->rowCount() === 1;
+        if ($first) {
+            $rest = (int) $call['held'] - $cost;
+            run('UPDATE las_ai_days SET tokens_in = tokens_in + ?, tokens_out = tokens_out + ?, cost = cost + ?, failed = failed + ? WHERE day = ?',
+                [(int) ($usage['input_tokens'] ?? 0), (int) ($usage['output_tokens'] ?? 0), $cost, $state === 'klaar' ? 0 : 1, $day]);
+            if ($state !== 'klaar') {
+                run("INSERT INTO las_credits (user_id, amount, kind, reason, created_at) VALUES (?, 1, ?, 'Berichten', ?)", [$call['user_id'], $call['kind'], time()]);
+            }
+            if ($call['kind'] === 'betaald') {
+                run("UPDATE las_ai_pot SET rest = rest + ? WHERE naam = 'betaald'", [$rest]);
+            } else {
+                run('UPDATE las_ai_days SET free = free - ? WHERE day = ?', [$rest, $day]);
+            }
         }
         $db->commit();
-        return $ok;
+        return $first && $state === 'klaar';
     } catch (Throwable $e) {
         $db->rollBack();
         throw $e;
@@ -280,22 +318,30 @@ function chat(array $in): never
             $lines[] = $l;
         }
     }
-    $lines = array_slice([...$lines, ['jij', $asked]], -MAX_DRAAD);
+    $system = PERSONAGES[$who]['gids'] . ($evening[1] ?? '') . "\n" . HUISREGELS;
+    $lines = fit($provider, $system, array_slice([...$lines, ['jij', $asked]], -MAX_DRAAD));
 
     ignore_user_abort(true); /* ook als de bezoeker wegklikt, moet de credit goed worden afgerond */
     set_time_limit(90);
     $call = reserve($u, $nr, $provider);
     $reply = null;
-    $used = [0, 0];
+    $cost = 0;
+    $usage = null;
     try {
-        [$reply, $used[0], $used[1]] = ask_ai($provider, $who, $uid, $lines, $evening[1] ?? '');
-        $blocked = $reply !== null && !safe($asked, $reply);
+        $ok = safe($asked);
+        $state = $ok === null ? 'mislukt' : 'grens';
+        if ($ok) {
+            $cost = hold($provider); /* gaat er hierna iets mis, dan rekenen we het hoogste bedrag */
+            [$reply, $cost, $usage, $refused] = ask_ai($provider, $uid, $system, $lines);
+            $ok = $reply === null ? null : safe($reply);
+            $state = $refused || $ok === false ? 'grens' : ($ok ? 'klaar' : 'mislukt');
+        }
     } catch (Throwable $e) {
-        settle($call, $uid, false, ...$used);
+        settle($call, 'mislukt', $cost, $usage);
         throw $e;
     }
-    if (!settle($call, $uid, $reply !== null && !$blocked, ...$used)) {
-        throw $blocked
+    if (!settle($call, $state, $cost, $usage)) {
+        throw $state === 'grens'
             ? new Refused(422, 'grens', 'Daar gaat dit gesprek niet heen. Zeg iets anders, dit bericht kostte geen credit.')
             : new Refused(502, 'ai', 'Er kwam geen antwoord terug. Dit bericht kostte geen credit. Probeer het zo nog eens.');
     }

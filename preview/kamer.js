@@ -332,7 +332,7 @@ const uitleg = () => {
 
 /* Kop, credits en invoerveld */
 const teken = () => {
-  const c = Math.max(0, Math.min(1, credits / 140));
+  const c = Math.max(0, Math.min(1, Math.sqrt(credits / 140)));
   $("kamer").className = `kamer ${wie}${op() ? " op" : bijna() ? " bijna" : ""}${S.klaar && !live() ? " klaar" : ""}`;
   $("kamer").style.setProperty("--c", c);
   $("credits").textContent = credits; $("credits-w").textContent = credits === 1 ? "credit" : "credits";

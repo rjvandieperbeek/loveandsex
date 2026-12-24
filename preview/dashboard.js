@@ -18,12 +18,12 @@
     const n = ik.credits;
     $("home").style.setProperty("--tint", room.color);
     $("home").style.setProperty("--x", room.x);
-    $("home").style.setProperty("--c", Math.max(0, Math.min(1, n / 140)));
+    $("home").style.setProperty("--c", Math.max(0, Math.min(1, Math.sqrt(n / 140))));
     $("face").src = `images/${room.photo}-1086.webp`;
     $("greet").textContent = `${h < 6 ? "Goedenacht" : h < 12 ? "Goedemorgen" : h < 18 ? "Goedemiddag" : "Goedenavond"}, ${ik.naam}`;
     for (const id of ["roomkey", "profkey"]) drawKey($(id), ik.naam, ik.avond, ik.deur);
     $("left").textContent = $("n-left").textContent = n;
-    $("leftnote").textContent = n > 0 ? `credits over, straks goed voor ${plural(n)}` : "credits over. Rondkijken kan altijd.";
+    $("leftnote").textContent = n > 0 ? `credits over${ik.gratis === n ? ", gekregen om te proberen" : ik.gratis > 0 ? `, waarvan ${ik.gratis} gratis` : ""}` : "credits over. Rondkijken kan altijd.";
     $("candle").classList.toggle("out", n < 1);
     $("last").textContent = n > 0 ? room.last : room.empty;
     $("talk").textContent = `Praat met ${room.name}`;

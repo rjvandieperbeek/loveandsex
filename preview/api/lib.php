@@ -8,7 +8,6 @@ const COOKIE_PENDING = 'las_wacht';
 const COOKIE_YOUNG = 'las_later';
 const COOKIE_PATH = '/preview/';
 const TERMS = '2026-12-24';
-const TEST_CREDITS = 100;
 const TABLE = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
 const COMPANIONS = ['sophie', 'romy', 'malik', 'amara', 'ravi', 'yuna', 'mateo', 'samira'];
 const MOODS = ['verras', 'rust', 'spanning', 'lachen'];
@@ -70,7 +69,7 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
-        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 3) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 4) {
             upgrade($db);
         }
         return;
@@ -103,18 +102,23 @@ function schema(PDO $db): void
 }
 
 /* Versie 2: wanneer de leeftijd is gecontroleerd. De geboortedatum zelf wordt nooit bewaard.
-   Versie 3: de AI-chat. Alleen aantallen en tijden, nooit tekst en nooit met welk personage. */
+   Versie 3: de AI-chat. Alleen aantallen en tijden, nooit tekst en nooit met welk personage.
+   Versie 4: gratis en betaalde credits apart, en de potjes voor de AI-kosten. Alles van voor die tijd, ook de testcredits, telt als gratis. */
 function upgrade(PDO $db): void
 {
-    foreach (['age_checked_at BIGINT NULL AFTER adult_at', 'ai_ok VARCHAR(40) NULL', 'chat_session CHAR(64) NULL', 'chat_at BIGINT NULL'] as $column) {
-        try {
-            $db->exec("ALTER TABLE las_users ADD COLUMN $column");
-        } catch (PDOException $e) {
-            if (($e->errorInfo[1] ?? 0) !== 1060) { /* 1060: de kolom is er al, een ander verzoek was eerder */
-                throw $e;
+    $columns = function (string $table, array $list) use ($db) {
+        foreach ($list as $column) {
+            try {
+                $db->exec("ALTER TABLE $table ADD COLUMN $column");
+            } catch (PDOException $e) {
+                if (($e->errorInfo[1] ?? 0) !== 1060) { /* 1060: de kolom is er al, een ander verzoek was eerder */
+                    throw $e;
+                }
             }
         }
-    }
+    };
+    $columns('las_users', ['age_checked_at BIGINT NULL AFTER adult_at', 'ai_ok VARCHAR(40) NULL', 'chat_session CHAR(64) NULL', 'chat_at BIGINT NULL']);
+    $columns('las_credits', ["kind VARCHAR(8) NOT NULL DEFAULT 'gratis'", 'ref VARCHAR(80) NULL UNIQUE']);
     $db->exec("CREATE TABLE IF NOT EXISTS las_ai_calls (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL, nr VARCHAR(40) NOT NULL, net CHAR(64) NOT NULL,
         state VARCHAR(8) NOT NULL, at BIGINT NOT NULL, UNIQUE (user_id, nr), INDEX (user_id, at), INDEX (net, at), INDEX (state, at),
@@ -122,12 +126,16 @@ function upgrade(PDO $db): void
     $db->exec('CREATE TABLE IF NOT EXISTS las_ai_days (
         day DATE PRIMARY KEY, calls INT UNSIGNED NOT NULL DEFAULT 0, failed INT UNSIGNED NOT NULL DEFAULT 0,
         tokens_in BIGINT UNSIGNED NOT NULL DEFAULT 0, tokens_out BIGINT UNSIGNED NOT NULL DEFAULT 0)' . TABLE);
+    $columns('las_ai_calls', ["kind VARCHAR(8) NOT NULL DEFAULT 'gratis'", 'held INT NOT NULL DEFAULT 0', 'cost INT NOT NULL DEFAULT 0']);
+    $columns('las_ai_days', ['free BIGINT NOT NULL DEFAULT 0', 'cost BIGINT NOT NULL DEFAULT 0']);
+    $db->exec('CREATE TABLE IF NOT EXISTS las_ai_pot (naam VARCHAR(8) PRIMARY KEY, rest BIGINT NOT NULL)' . TABLE);
+    $db->exec("INSERT IGNORE INTO las_ai_pot VALUES ('betaald', 0)");
     $db->exec('CREATE TABLE IF NOT EXISTS las_gifts (hash CHAR(64) PRIMARY KEY, at BIGINT NOT NULL, INDEX (at))' . TABLE);
     $q = $db->prepare('INSERT IGNORE INTO las_gifts VALUES (?, ?)');
     foreach ($db->query('SELECT email, confirmed_at FROM las_users WHERE confirmed_at IS NOT NULL')->fetchAll() as $u) {
         $q->execute([gift_hash($u['email']), $u['confirmed_at']]);
     }
-    $db->exec('INSERT INTO las_meta (version) VALUES (3)');
+    $db->exec('INSERT INTO las_meta (version) VALUES (4)');
 }
 
 /* Eén code per mailbox: naam+iets@ telt als naam@, en bij Gmail tellen punten niet mee. */
@@ -142,10 +150,10 @@ function gift_hash(string $email): string
 }
 
 /* Gratis credits, één keer per mailbox. Een account wissen en opnieuw maken levert dus niets op. */
-function give_test_credits(array $u): void
+function give_free_credits(array $u): void
 {
     if (run('INSERT IGNORE INTO las_gifts VALUES (?, ?)', [gift_hash($u['email']), time()])->rowCount()) {
-        run('INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)', [$u['id'], TEST_CREDITS, 'Testcredits', time()]);
+        run('INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)', [$u['id'], GRATIS_CREDITS, 'Gratis berichten', time()]);
     }
 }
 

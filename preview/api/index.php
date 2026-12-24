@@ -80,7 +80,7 @@ function profile(array $u): array
 {
     return [
         'naam' => $u['name'], 'mail' => $u['email'], 'avond' => $u['mood'], 'deur' => $u['door'], 'sinds' => (int) $u['created_at'],
-        'leeftijd' => $u['age_checked_at'] !== null, 'onthoud' => $u['remember_at'] !== null, 'credits' => balance((int) $u['id']), 'ai' => ai_info($u),
+        'leeftijd' => $u['age_checked_at'] !== null, 'onthoud' => $u['remember_at'] !== null, 'credits' => balance((int) $u['id']), 'gratis' => balance((int) $u['id'], 'gratis'), 'ai' => ai_info($u),
         'gesprekken' => run('SELECT companion AS id, messages AS berichten, last_at AS laatst FROM las_contacts WHERE user_id = ? ORDER BY last_at DESC', [$u['id']])->fetchAll(),
         'overzicht' => run("SELECT CAST(SUM(amount) AS SIGNED) AS aantal, MAX(reason) AS wat, MAX(created_at) AS op FROM las_credits WHERE user_id = ?
             GROUP BY IF(reason = 'Berichten', CONCAT('dag', FLOOR(created_at / 86400)), id) HAVING aantal <> 0 ORDER BY op DESC, MAX(id) DESC LIMIT 50", [$u['id']])->fetchAll(),
@@ -159,7 +159,7 @@ function confirm(array $in): never
     $db = db();
     $db->beginTransaction();
     if (run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']])->rowCount()) {
-        give_test_credits($u);
+        give_free_credits($u);
     }
     run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
     $db->commit();
@@ -225,7 +225,7 @@ function reset_pass(array $in): never
     $db->beginTransaction();
     run('UPDATE las_users SET pass_hash = ? WHERE id = ?', [$hash, $u['id']]);
     if (run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']])->rowCount()) {
-        give_test_credits($u);
+        give_free_credits($u);
     }
     run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
     run('DELETE FROM las_sessions WHERE user_id = ?', [$u['id']]);
@@ -294,7 +294,7 @@ function export(): never
         'account_gemaakt' => $day($u['created_at']), 'emailadres_bevestigd' => $day($u['confirmed_at']), 'laatst_ingelogd' => $day($u['last_login']),
         'bevestigd_18_plus' => $day($u['adult_at']), 'leeftijd_gecontroleerd' => $day($u['age_checked_at']), 'voorwaarden_versie' => $u['terms'], 'onthoud_gesprekken_sinds' => $day($u['remember_at']), 'toestemming_ai' => $u['ai_ok'],
         'gesprekken' => array_map(fn ($c) => ['met' => $c['id'], 'aantal_berichten' => $c['berichten'], 'laatste' => $day($c['laatst'])], $p['gesprekken']),
-        'credits' => $p['credits'],
+        'credits' => $p['credits'], 'waarvan_gratis' => $p['gratis'],
         'creditoverzicht' => array_map(fn ($c) => ['aantal' => $c['aantal'], 'wat' => $c['wat'], 'op' => $day($c['op'])], $p['overzicht']),
     ]]);
 }
