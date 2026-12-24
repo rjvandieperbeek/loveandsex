@@ -1,6 +1,6 @@
 /* Profielpagina: companions.html?profile=<id> */
 (() => {
-  const { el, portrait, card, favoriteButton, playStory, reduceMotion } = window.LAS;
+  const { el, portrait, card, favoriteButton, playStory, countMessage, reduceMotion } = window.LAS;
   const all = window.COMPANIONS;
   const id = new URLSearchParams(location.search).get("profile");
   const c = all.find((x) => x.id === id) || all[0];
@@ -176,6 +176,7 @@
     b.addEventListener("click", async () => {
       replies.replaceChildren();
       say(mine, "me");
+      countMessage(c.id);
       await typed(theirs, id);
       if (id !== run) return;
       await next(i);

@@ -100,7 +100,19 @@
     show("a");
   };
 
-  window.LAS = { el, portrait, card, favoriteButton, readFavorites, toggleFavorite, playStory, reduceMotion };
+  /* Ingelogd? Dan wijst het menu naar het dashboard. De server controleert daar of dat echt zo is. */
+  let signedIn = false;
+  try { signedIn = localStorage.getItem("las-in") === "1"; } catch { /* opslag uit */ }
+  if (signedIn) {
+    const links = document.querySelectorAll('.menu-account a, .acc a');
+    links.forEach((a, i) => { a.textContent = i ? "Dashboard" : "Mijn profiel"; a.href = i ? "dashboard.html" : "dashboard.html#profiel"; });
+  }
+  /* Telt een gekozen antwoord mee voor de deuren op het dashboard. De server doet dit alleen met toestemming. */
+  const countMessage = (id) => {
+    if (signedIn) fetch("api/index.php?do=seen", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", "X-LAS": "1" }, body: JSON.stringify({ wie: id }) }).catch(() => {});
+  };
+
+  window.LAS = { el, portrait, card, favoriteButton, readFavorites, toggleFavorite, playStory, countMessage, reduceMotion };
 
   document.querySelectorAll("[data-year]").forEach((n) => { n.textContent = new Date().getFullYear(); });
 

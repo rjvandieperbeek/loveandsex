@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard: LoveAndSex.nl</title>
+  <meta name="theme-color" content="#160d0c">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
+  <!-- Alleen eigen bestanden: op deze pagina's laden we bewust geen Analytics of andere scripts van buiten. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <meta name="description" content="Je eigen dashboard en profiel bij LoveAndSex.nl.">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="account.css?v=20261224h">
+  <link rel="stylesheet" href="dashboard.css?v=20261224h">
+</head>
+<body data-no-age-gate>
+<svg class="defs" width="0" height="0" aria-hidden="true"><linearGradient id="goud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c6"/><stop offset=".45" stop-color="#dcb06a"/><stop offset="1" stop-color="#8f6230"/></linearGradient></svg>
+<div class="home" id="home" hidden>
+  <header class="bar"><a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11-8.5 11Z"/></svg>LoveAndSex.nl</a>
+    <nav aria-label="Je account"><button type="button" id="n-dash">Dashboard</button><button type="button" id="n-prof">Mijn profiel</button><button type="button" id="out">Uitloggen</button></nav></header>
+
+  <main id="dash">
+  <section class="top" aria-labelledby="greet">
+    <img class="face" id="face" width="1086" height="1448" alt="">
+    <div class="candle" id="candle" aria-hidden="true"><i class="halo"></i><i class="smoke"></i><i class="wax"><i class="flame"></i><i class="wick"></i><i class="drip"></i></i><i class="dish"></i></div>
+    <div class="me">
+      <h1 id="greet" tabindex="-1"></h1>
+      <div class="key" id="roomkey" aria-hidden="true"></div>
+      <p class="left"><strong id="left"></strong><span id="leftnote"></span></p>
+      <div class="acts"><a class="btn gold" id="talk"></a><button class="btn line" type="button" id="to-credits">Bekijk je credits</button></div>
+    </div>
+    <div class="last"><p class="bubble" id="last"></p></div>
+  </section>
+
+  <section class="story" id="story" aria-labelledby="s-title">
+    <img id="s-img" width="1086" height="1448" alt="" loading="lazy">
+    <div class="tale"><p class="soft" id="s-who"></p><h2 id="s-title"></h2><div id="s-scene" aria-live="polite"></div></div>
+  </section>
+
+  <section class="band" id="deuren">
+    <div class="wide"><h2>Jouw deuren</h2><p class="soft" id="doors-note"></p></div>
+    <div class="doors wide" id="doors"></div>
+  </section>
+
+  <section class="band plum" aria-labelledby="p-title">
+    <div class="wide"><h2 id="p-title">Foto's voor jou</h2><div class="saved" id="photos"></div></div>
+  </section>
+  </main>
+
+  <main id="prof" hidden>
+  <section class="id" aria-labelledby="p-name">
+    <div class="wide"><h1 id="p-name" tabindex="-1"></h1><p class="soft">Jouw sleutel, gemaakt van je naam en je eigen keuzes.</p>
+      <div class="key" id="profkey" aria-hidden="true"></div>
+      <dl class="stats"><div><dd id="n-left"></dd><dt>credits over</dt></div><div><dd id="n-msg"></dd><dt>berichten gestuurd</dt></div><div><dd id="n-door"></dd><dt>deuren open</dt></div><div><dd id="n-fav"></dd><dt>favorieten in deze browser</dt></div></dl></div>
+  </section>
+
+  <section class="band" id="gegevens">
+    <div class="wide two">
+      <form id="f-me">
+        <h2>Je gegevens</h2>
+        <dl class="rows">
+          <div><dt>E-mailadres</dt><dd id="i-mail"></dd></div>
+          <div><dt>Leeftijd</dt><dd>18 jaar of ouder, zelf bevestigd</dd></div>
+          <div><dt>Lid sinds</dt><dd id="i-since"></dd></div>
+        </dl>
+        <p class="f"><label for="naam">Naam op je sleutel</label><input id="naam" type="text" maxlength="16" autocomplete="off" required></p>
+        <fieldset class="moods" id="moods"><legend>Waar heb je zin in? Je sleutel verandert mee.</legend></fieldset>
+        <p class="f"><label for="deur">Kleur van je steen</label><select id="deur"></select></p>
+        <button class="btn gold">Bewaar</button><p class="soft" id="r-me" role="status"></p>
+      </form>
+      <div>
+        <h2>In eigen hand</h2>
+        <ul class="rows">
+          <li><label for="onthoud">Onthoud met wie ik praat<small>We tellen alleen hoeveel berichten je stuurt, niet wat erin staat. Dit kan iets zeggen over je voorkeur. Zet je het uit, dan wissen we de telling.</small></label><input type="checkbox" id="onthoud"></li>
+          <li><span>Alles wat we van je bewaren</span><button type="button" class="link" id="download">Downloaden</button></li>
+        </ul>
+        <p class="soft" id="r-own" role="status"></p>
+        <details><summary>Wachtwoord wijzigen</summary><form id="f-pass">
+          <input type="text" autocomplete="username" id="u-hidden" hidden>
+          <p class="f"><label for="oud-pass">Huidig wachtwoord</label><input id="oud-pass" type="password" autocomplete="current-password" maxlength="200" required></p>
+          <p class="f"><label for="nieuw-pass">Nieuw wachtwoord</label><input id="nieuw-pass" type="password" autocomplete="new-password" maxlength="200" required aria-describedby="h-nieuw"><span class="hint" id="h-nieuw">Minstens 10 tekens. Op andere apparaten word je uitgelogd.</span></p>
+          <button class="btn gold">Wijzig wachtwoord</button><p class="soft" id="r-pass" role="status"></p></form></details>
+        <details><summary>Account wissen</summary><form id="f-del">
+          <p class="soft">We wissen je account, je credits en je telling meteen. Dit kan niet ongedaan worden gemaakt.</p>
+          <p class="f"><label for="del-pass">Wachtwoord</label><input id="del-pass" type="password" autocomplete="current-password" maxlength="200" required></p>
+          <button class="btn line">Wis mijn account voorgoed</button><p class="soft" id="r-del" role="status"></p></form></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band plum" id="credits">
+    <div class="wide two">
+      <div>
+        <h2>Je credits</h2>
+        <p class="soft">Straks kost één bericht aan een personage 1 credit. Nu zijn de gesprekken vooraf geschreven en gaat er niets af. Rondkijken, foto's en verhalen zijn vrij.</p>
+        <h3>Overzicht</h3><ul class="rows" id="log"></ul>
+        <div id="bars-box"><h3>Berichten per gesprek</h3><ul class="bars" id="bars"></ul></div>
+      </div>
+      <div class="buy"><h3>Credits bijkopen</h3><p>Dat kan nog niet. Je kunt hier niets betalen.</p><p class="soft">Als kopen opengaat, betaal je één keer per pakket, zonder abonnement. Je stelt dan ook zelf een maximumbedrag per maand in.</p></div>
+    </div>
+  </section>
+  </main>
+  <footer class="foot"><p><strong>18+</strong> Alle companions zijn fictieve AI-personages.</p><nav aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><a href="mailto:contact@loveandsex.nl">Contact</a></nav></footer>
+</div>
+<main class="wait" id="wait"><p id="wait-text" role="status">Even je deur openen...</p><p id="wait-acts" hidden><button type="button" class="btn gold" id="retry">Probeer opnieuw</button></p></main>
+<script src="companions-data.js?v=20261224h"></script>
+<script src="app.js?v=20261224h"></script>
+<script src="verhalen.js?v=20261224h"></script>
+<script src="galerijen.js?v=20261224h"></script>
+<script src="sleutel.js?v=20261224h"></script>
+<script src="dashboard.js?v=20261224h"></script>
+</body>
+</html>
