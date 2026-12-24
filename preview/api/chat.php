@@ -197,7 +197,7 @@ function reserve(array $u, string $nr, string $provider): int
         }
         $count = fn (string $where, array $v) => (int) run("SELECT COUNT(*) FROM las_ai_calls WHERE $where", $v)->fetchColumn();
         if ($count('user_id = ? AND nr = ?', [$u['id'], $nr])) {
-            throw new Refused(409, 'dubbel', 'Dit bericht was al verstuurd. Er gaat geen tweede credit af.');
+            throw new Refused(409, 'dubbel', 'Dit bericht was al verstuurd. Er gaat geen tweede vonk af.');
         }
         if ($count("user_id = ? AND state = 'open'", [$u['id']])) {
             throw new Refused(409, 'bezig', 'Er is nog een antwoord onderweg. Wacht even tot dat er is.');
@@ -210,20 +210,20 @@ function reserve(array $u, string $nr, string $provider): int
         $free = balance((int) $u['id'], 'gratis') > 0;
         $paid = balance((int) $u['id'], 'betaald') > 0;
         if (!$free && !$paid) {
-            throw new Refused(402, 'op', 'Je credits zijn op.');
+            throw new Refused(402, 'op', 'Je vonken zijn op.');
         }
         if ($count('user_id = ? AND at > ?', [$u['id'], $now - 60]) >= PER_MINUUT) {
             throw new Refused(429, 'tempo', 'Rustig aan, je gaat sneller dan je kaars. Wacht een minuutje.');
         }
         $net = hash_hmac('sha256', 'net|' . ip(), 'las|' . config()['db_pass']);
         if ($count('user_id = ? AND at > ?', [$u['id'], $now - 86400]) >= PER_DAG || $count('net = ? AND at > ?', [$net, $now - 86400]) >= PER_DAG_IP) {
-            throw new Refused(429, 'dag', 'Dat was genoeg voor vandaag. Morgen kun je verder praten. Je credits blijven staan.');
+            throw new Refused(429, 'dag', 'Dat was genoeg voor vandaag. Morgen kun je verder praten. Je vonken blijven staan.');
         }
         if ($count("user_id = ? AND at > ? AND state = 'grens'", [$u['id'], $now - 86400]) >= MAX_GRENS) {
-            throw new Refused(429, 'dag', 'Er zijn vandaag te veel berichten niet doorgegaan. Zelf typen kan morgen weer. Je credits blijven staan.');
+            throw new Refused(429, 'dag', 'Er zijn vandaag te veel berichten niet doorgegaan. Zelf typen kan morgen weer. Je vonken blijven staan.');
         }
         if ($calls >= $max) {
-            throw new Refused(503, 'vol', 'Alle kamers zijn vol voor vandaag. Morgen gaat de deur weer open. Je credits blijven staan.');
+            throw new Refused(503, 'vol', 'Alle kamers zijn vol voor vandaag. Morgen gaat de deur weer open. Je vonken blijven staan.');
         }
         if ($count("state = 'open' AND at > ?", [$now - WACHTTIJD - 15]) >= TEGELIJK) {
             throw new Refused(503, 'druk', 'Het is even druk op de gang. Probeer het zo nog eens.');
@@ -233,7 +233,7 @@ function reserve(array $u, string $nr, string $provider): int
         $kind = $free && set_aside('gratis', $held, $day) ? 'gratis' : ($paid && set_aside('betaald', $held, $day) ? 'betaald' : null);
         if ($kind === null) {
             throw $paid
-                ? new Refused(503, 'potje', 'De live chat neemt even pauze. Je credits blijven staan. Kiezen en spelen kan gewoon.')
+                ? new Refused(503, 'potje', 'De live chat neemt even pauze. Je vonken blijven staan. Kiezen en spelen kan gewoon.')
                 : new Refused(503, 'gratis', 'De gratis berichten voor vandaag zijn op. Morgen zijn er nieuwe, en die van jou blijven staan. Kiezen en spelen kan gewoon.');
         }
         run('UPDATE las_ai_days SET calls = calls + 1 WHERE day = ?', [$day]);
@@ -298,7 +298,7 @@ function chat(array $in): never
     $uid = (int) $u['id'];
     $on = ai_providers();
     if (!$on) {
-        throw new Refused(503, 'uit', 'De live chat staat nu uit. Er gaat geen credit af.');
+        throw new Refused(503, 'uit', 'De live chat staat nu uit. Er gaat geen vonk af.');
     }
     $who = choice($in, 'wie', array_keys(PERSONAGES));
     $provider = isset($in['ai']) ? choice($in, 'ai', $on) : $on[0];
@@ -342,8 +342,8 @@ function chat(array $in): never
     }
     if (!settle($call, $state, $cost, $usage)) {
         throw $state === 'grens'
-            ? new Refused(422, 'grens', 'Daar gaat dit gesprek niet heen. Zeg iets anders, dit bericht kostte geen credit.')
-            : new Refused(502, 'ai', 'Er kwam geen antwoord terug. Dit bericht kostte geen credit. Probeer het zo nog eens.');
+            ? new Refused(422, 'grens', 'Daar gaat dit gesprek niet heen. Zeg iets anders, dit bericht kostte geen vonk.')
+            : new Refused(502, 'ai', 'Er kwam geen antwoord terug. Dit bericht kostte geen vonk. Probeer het zo nog eens.');
     }
     answer(['ok' => true, 'zegt' => $reply, 'credits' => balance($uid), 'draad' => thread_pack($uid, $who, [...$lines, ['zij', $reply]])]);
 }

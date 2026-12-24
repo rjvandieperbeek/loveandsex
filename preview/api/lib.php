@@ -153,7 +153,7 @@ function gift_hash(string $email): string
 function give_free_credits(array $u): void
 {
     if (run('INSERT IGNORE INTO las_gifts VALUES (?, ?)', [gift_hash($u['email']), time()])->rowCount()) {
-        run('INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)', [$u['id'], GRATIS_CREDITS, 'Gratis berichten', time()]);
+        run('INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)', [$u['id'], GRATIS_CREDITS, 'Gratis vonken', time()]);
     }
 }
 

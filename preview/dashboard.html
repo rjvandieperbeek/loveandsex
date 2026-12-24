@@ -11,9 +11,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; object-src 'none'">
   <meta name="description" content="Je eigen dashboard en profiel bij LoveAndSex.nl.">
   <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="account.css?v=20261224r">
-  <link rel="stylesheet" href="dashboard.css?v=20261224r">
-  <link rel="stylesheet" href="merk.css?v=20261224r">
+  <link rel="stylesheet" href="account.css?v=20261224u">
+  <link rel="stylesheet" href="dashboard.css?v=20261224u">
+  <link rel="stylesheet" href="merk.css?v=20261224u">
   <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="images/icoon-180.png">
 </head>
@@ -31,7 +31,7 @@
       <h1 id="greet" tabindex="-1"></h1>
       <div class="key" id="roomkey" aria-hidden="true"></div>
       <p class="left"><strong id="left"></strong><span id="leftnote"></span></p>
-      <div class="acts"><a class="btn gold" id="talk"></a><button class="btn line" type="button" id="to-credits">Bekijk je credits</button></div>
+      <div class="acts"><a class="btn gold" id="talk"></a><button class="btn line" type="button" id="to-credits">Bekijk je vonken</button></div>
     </div>
     <div class="last"><p class="bubble" id="last"></p></div>
   </section>
@@ -66,24 +66,25 @@
         <fieldset class="stones" id="stones"><legend>De deur en de steen in je sleutel</legend></fieldset>
         <div class="save" id="save"><button class="btn gold" id="keep" disabled>Bewaar mijn sleutel</button><button type="button" class="link" id="undo" hidden>Zet terug</button><p class="soft" id="r-me" role="status"></p></div>
       </form>
-      <dl class="stats"><div><dd id="n-left"></dd><dt>credits over</dt></div><div><dd id="n-msg"></dd><dt>berichten gestuurd</dt></div><div><dd id="n-door"></dd><dt>deuren verder open</dt></div><div><dd id="n-fav"></dd><dt>favorieten in deze browser</dt></div></dl>
+      <dl class="stats"><div><dd id="n-left"></dd><dt>vonken over</dt></div><div><dd id="n-msg"></dd><dt>berichten gestuurd</dt></div><div><dd id="n-door"></dd><dt>deuren verder open</dt></div><div><dd id="n-fav"></dd><dt>favorieten in deze browser</dt></div></dl>
     </div>
   </section>
 
   <section class="band plum" id="credits">
     <div class="wide two">
       <div>
-        <h2>Je credits</h2>
-        <p class="soft">Je krijgt 5 gratis credits om live praten te proberen. Een bericht dat je zelf typt kost dan 1 credit. Bij vooraf geschreven gesprekken gaat er niets af. Je credits horen bij jouw account en zijn niet over te dragen. Rondkijken, foto's en verhalen zijn vrij.</p>
+        <h2>Je vonken</h2>
+        <p class="soft">Met elke vonk houd je het gesprek brandend: 1 vonk = 1 bericht dat je zelf typt. Je krijgt er 5 gratis om live praten te proberen. Bij vooraf geschreven gesprekken gaat er niets af. Je vonken horen bij jouw account en zijn niet over te dragen. Rondkijken, foto's en verhalen zijn vrij.</p>
         <h3>Overzicht</h3><ul class="rows" id="log"></ul>
         <div id="bars-box"><h3>Berichten per gesprek</h3><ul class="bars" id="bars"></ul></div>
         <div class="grow" id="grow"><div class="candle" aria-hidden="true"><i class="halo"></i><i class="wax"><i class="flame"></i><i class="wick"></i><i class="drip"></i></i><i class="dish"></i></div><p id="grow-text"></p></div>
       </div>
       <!-- Voorbeeld: er is geen betaling en deze keuzes gaan niet naar de server. -->
       <div class="buy" id="buy">
-        <h3>Jij bepaalt of je bijkoopt</h3>
-        <p class="soon"><strong>Nog niet beschikbaar.</strong> Je kunt alvast kijken hoe het wordt. De prijzen zijn een voorbeeld.</p>
-        <fieldset id="packs"><legend>Kies een pakket of je eigen bedrag</legend></fieldset>
+        <h3>Hoe lang wil je blijven?</h3>
+        <p class="is">1 vonk = 1 bericht</p>
+        <p class="soon"><strong>Kopen kan nog niet.</strong> Kijk gerust vast rond, er wordt niets betaald.</p>
+        <fieldset id="packs"><legend>Kies wat bij je past</legend></fieldset>
         <div class="own" id="own" hidden>
           <label for="amount">Jouw bedrag</label>
           <div class="pick"><button type="button" id="less" aria-label="1 euro minder">−</button><output for="amount" id="own-price"></output><button type="button" id="more" aria-label="1 euro meer">+</button></div>
@@ -92,7 +93,7 @@
         <fieldset class="chips" id="cap"><legend>Mijn maximum per maand</legend></fieldset>
         <p class="total" id="total" role="status"></p>
         <button type="button" class="btn gold" id="pay" disabled>Kopen kan nog niet</button>
-        <p class="soft">Straks betaal je één keer per aankoop. Geen abonnement en nooit automatisch.</p>
+        <p class="soft">Een avond, weekend, affaire of eigen bedrag betaal je straks één keer. Alleen Vaste gast en De gouden sleutel gaan elke maand door, tot je opzegt.</p>
       </div>
     </div>
   </section>
@@ -120,7 +121,7 @@
         </ul>
         <p class="soft" id="r-own" role="status"></p>
         <details><summary>Account wissen</summary><form id="f-del">
-          <p class="soft">We wissen je account, je credits en je telling meteen. Dit kan niet ongedaan worden gemaakt.</p>
+          <p class="soft">We wissen je account, je vonken en je telling meteen. Dit kan niet ongedaan worden gemaakt.</p>
           <p class="f"><label for="del-pass">Wachtwoord</label><input id="del-pass" type="password" autocomplete="current-password" maxlength="200" required></p>
           <button class="btn line">Wis mijn account voorgoed</button><p class="soft" id="r-del" role="status"></p></form></details>
       </div>
@@ -130,11 +131,11 @@
   <footer class="foot"><p><strong>18+</strong> Alle companions zijn fictieve AI-personages.</p><nav aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><a href="mailto:contact@loveandsex.nl">Contact</a></nav></footer>
 </div>
 <main class="wait" id="wait"><p id="wait-text" role="status">Even je deur openen...</p><p id="wait-acts" hidden><button type="button" class="btn gold" id="retry">Probeer opnieuw</button></p></main>
-<script src="companions-data.js?v=20261224r"></script>
-<script src="app.js?v=20261224r"></script>
-<script src="verhalen.js?v=20261224r"></script>
-<script src="galerijen.js?v=20261224r"></script>
-<script src="sleutel.js?v=20261224r"></script>
-<script src="dashboard.js?v=20261224r"></script>
+<script src="companions-data.js?v=20261224u"></script>
+<script src="app.js?v=20261224u"></script>
+<script src="verhalen.js?v=20261224u"></script>
+<script src="galerijen.js?v=20261224u"></script>
+<script src="sleutel.js?v=20261224u"></script>
+<script src="dashboard.js?v=20261224u"></script>
 </body>
 </html>

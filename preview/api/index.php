@@ -294,8 +294,8 @@ function export(): never
         'account_gemaakt' => $day($u['created_at']), 'emailadres_bevestigd' => $day($u['confirmed_at']), 'laatst_ingelogd' => $day($u['last_login']),
         'bevestigd_18_plus' => $day($u['adult_at']), 'leeftijd_gecontroleerd' => $day($u['age_checked_at']), 'voorwaarden_versie' => $u['terms'], 'onthoud_gesprekken_sinds' => $day($u['remember_at']), 'toestemming_ai' => $u['ai_ok'],
         'gesprekken' => array_map(fn ($c) => ['met' => $c['id'], 'aantal_berichten' => $c['berichten'], 'laatste' => $day($c['laatst'])], $p['gesprekken']),
-        'credits' => $p['credits'], 'waarvan_gratis' => $p['gratis'],
-        'creditoverzicht' => array_map(fn ($c) => ['aantal' => $c['aantal'], 'wat' => $c['wat'], 'op' => $day($c['op'])], $p['overzicht']),
+        'vonken' => $p['credits'], 'waarvan_gratis' => $p['gratis'],
+        'vonkenoverzicht' => array_map(fn ($c) => ['aantal' => $c['aantal'], 'wat' => $c['wat'], 'op' => $day($c['op'])], $p['overzicht']),
     ]]);
 }
 
