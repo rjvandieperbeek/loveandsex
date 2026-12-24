@@ -217,3 +217,10 @@ header,.wie,.gesprek{transition:opacity .5s}.loopt :is(.wie,.gesprek,header){opa
 @media(max-width:860px){.beeld,.beeld:not(.heel){width:min(330px,92%)}.paar .beeld:not(.heel){display:block;width:auto}.paar .beeld:not(.heel) button{height:auto}.paar .beeld:not(.heel) img{height:auto;aspect-ratio:4/5}.paar .beeld:not(.heel) figcaption{padding:9px 6px 11px;font-size:.94rem}.zinnen .mee{flex-basis:150px;padding-inline:10px}.zinnen.schuif .gooi{flex:none;min-height:46px}.wie h1{margin-right:auto}.paar{gap:10px}.beeld.toe:not(.heel){display:flex}.kaarten{gap:10px}.samira .kaarten{gap:22px}.yuna .kaarten{gap:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.golf i{transform:scaleY(calc(var(--h)*.6))}.golf i:nth-child(n+12):nth-child(-n+16){transform:none}}
 @media(max-width:374px){.wie h1{font-size:1.95rem}.wie .ai{padding:0 9px;font-size:.9rem}#credits-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* Zonder account: het einde van het eerste hoofdstuk en de leeftijdsmelding */
+a.terug{color:inherit;text-decoration:none;padding-inline:18px}
+.hoofdstuk{align-self:center;width:min(430px,94%);margin:18px 0;padding:18px 26px 20px;border-block:1px solid var(--gold);text-align:center}.hoofdstuk p{margin:8px 0 10px;font:500 1.55rem/1.25 var(--serif);text-wrap:balance}.hoofdstuk small{display:block;color:var(--soft);font-size:.96rem;line-height:1.45}.hoofdstuk small:first-child{color:var(--gold)}
+.age-gate{width:min(480px,100% - 40px);height:fit-content;max-height:calc(100dvh - 32px);margin:auto;padding:44px 40px;border-radius:22px;background:#2a1712;text-align:center}
+.age-gate::backdrop{background:rgba(18,9,8,.94)}.age-gate h2{font-size:2.1rem}.age-gate p{margin:16px 0 28px;color:var(--soft)}.age-gate a{color:inherit;padding:8px 0}
+.age-gate .btn{width:100%;min-height:50px;padding:11px 26px;font-weight:600}.age-gate .age-links{display:flex;justify-content:center;gap:24px;margin:18px 0 0;font-size:.9rem}.btn-plain{margin-top:14px;padding:12px;color:var(--soft);text-decoration:underline;text-underline-offset:4px}

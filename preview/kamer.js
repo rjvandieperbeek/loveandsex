@@ -1,4 +1,5 @@
-/* De kamer: een avond met een personage, kamer.html#<id>. Alleen voor wie is ingelogd.
+/* De kamer: een avond met een personage, kamer.html#<id>. Zonder account speelt een bezoeker het eerste hoofdstuk: de
+   eerste plek, tot de afslag. Wie daar een sleutel maakt, gaat verder waar die was (las-hoofdstuk in de browser, gewist zodra het is gelezen).
    De avond staat in avond/<id>.json (plekken, zinnen, spelletjes, geheim), de spelletjes in spellen.js, licht en geluid in leven.js.
    Kiezen, spelen en meelopen is vooraf geschreven en altijd vrij. Zegt de server dat het personage live praat (ik.ai.wie), dan gaat
    wat de bezoeker zelf typt via api/chat.php naar de AI en kost het 1 credit. De server telt de credits en bewaart de tekst niet.
@@ -22,7 +23,7 @@ const { speel, schets } = window.SPELLEN;
 const DEUR = { sophie: ["companions/sophie", "50%"], romy: ["companions/romy", "42%"], malik: ["galerij/malik-zaal", "46%"], amara: ["galerij/amara-atelier", "50%"], ravi: ["galerij/ravi-karaoke", "45%"], yuna: ["companions/yuna", "55%"], mateo: ["galerij/mateo-boot", "42%"], samira: ["companions/samira", "45%"] };
 const VERSIE = document.currentScript.src.split("?")[1] || "";
 const KORT = matchMedia("(prefers-reduced-motion:reduce)");
-let credits = 0, ik, wie, w, S, beurt = 0, bezig = false, ai = 0;   /* S: de avond van wie er nu is. ai: welke aanbieder antwoordt, als er meer dan een is */
+let gast = false, credits = 0, ik, wie, w, S, beurt = 0, bezig = false, ai = 0;   /* S: de avond van wie er nu is. ai: welke aanbieder antwoordt, als er meer dan een is */
 const live = () => ik.ai.wie.includes(wie);
 const op = () => live() && credits < 1;
 const bijna = () => live() && credits > 0 && credits < 4;
@@ -134,7 +135,23 @@ const meeKnop = (k, samen) => {
   b.onclick = (e) => { if (!klaar && (e.detail === 0 || KORT.matches)) { klaar = true; cancelAnimationFrame(raf); loop(k); } };
 };
 
+/* Zonder account eindigt het eerste hoofdstuk bij de afslag. */
+const hoofdstukUit = () => {
+  const naar = plek().afslag.keuzes[0].naar, d = el("div", "hoofdstuk");
+  d.append(el("small", "", "Einde van hoofdstuk 1"), el("p", "", `Hoofdstuk 2 speelt ${w.plekken[naar].naam}`), el("small", "", `Met een gratis sleutel ga je hier verder. ${w.haar} geheim gaat mee, met het stukje dat je al hebt.`));
+  toon(d); S.uit = true;
+};
+const naarSleutel = (heeft) => {
+  const { lijst, bezig, antw, uit, ...avond } = S;
+  try { sessionStorage.setItem("las-hoofdstuk", JSON.stringify({ wie, avond })); } catch { /* opslag uit: dan begint de avond opnieuw */ }
+  location.href = `account.html${heeft ? "" : "#registreren"}`;
+};
 const afslagKnoppen = () => {
+  if (gast) {
+    leeg(); if (!S.uit) hoofdstukUit();
+    $("zinnen").classList.add("schuif"); knop("Maak een sleutel en ga mee", () => naarSleutel(false), "gooi"); knop("Ik heb al een sleutel", () => naarSleutel(true)); knop("Bij iemand anders aankloppen", gang);
+    naarOnder(true); return;
+  }
   const a = plek().afslag, open = a.keuzes.filter((k) => !S.gehad.includes(k.naar)); leeg();
   if (a.raad && !S.geraden) { a.raad.opties.forEach(([t, hint]) => knop(t, () => raad(t, hint))); return; }
   if (a.munt && !S.gebleven && open.length > 1) knop("Gooi de munt", () => gooi(a), "gooi"); else open.forEach((k) => meeKnop(k, open.length > 1));
@@ -386,8 +403,8 @@ const teken = () => {
   $("kamer").style.setProperty("--c", c);
   $("credits").textContent = credits; $("credits-w").textContent = credits === 1 ? "vonk" : "vonken";
   $("pc-n").textContent = `Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}`;
-  $("vorm").hidden = op();
-  $("onder-tekst").textContent = op() ? `Je vonken zijn op. ${mens(wie).name} houdt je plek warm. Kiezen, spelen en meelopen blijven vrij.` : bijna() ? `De kaars brandt laag. Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}. Kiezen blijft vrij.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}Kiezen is vrij. Zelf typen is 1 vonk per bericht.` : "Vooraf geschreven avond. Er gaan nu geen vonken af.";
+  $("vorm").hidden = op(); $("tegoed").hidden = gast; $("inlog").hidden = !gast;
+  $("onder-tekst").textContent = gast ? "Het eerste hoofdstuk is vrij, zonder account. Alles is vooraf geschreven." : op() ? `Je vonken zijn op. ${mens(wie).name} houdt je plek warm. Kiezen, spelen en meelopen blijven vrij.` : bijna() ? `De kaars brandt laag. Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}. Kiezen blijft vrij.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}Kiezen is vrij. Zelf typen is 1 vonk per bericht.` : "Vooraf geschreven avond. Er gaan nu geen vonken af.";
 };
 
 /* Vraag om een foto: de volgende uit de galerij die nog niet is gestuurd. Verborgen foto's komen alleen via de avond zelf. */
@@ -418,6 +435,13 @@ const ga = async (id, zwaai) => {
   catch { if (mijn === beurt) { deur.hidden = true; $("kamer").hidden = true; $("wacht").hidden = false; $("wacht-tekst").textContent = "De deur klemt. Kijk of je internet hebt en probeer het nog eens."; $("opnieuw").hidden = false; history.replaceState(null, "", `#${id}`); } return; }
   if (mijn !== beurt) return;
   wie = id; w = avonden[id]; S = staat[id] ||= nieuw();
+  /* Verder na het eerste hoofdstuk: de avond van voor het inloggen terugzetten. De foto's en de vraag bij de afslag komen dan nog eens. */
+  let verdergaan = false;
+  if (!gast) try {
+    const h = JSON.parse(sessionStorage.getItem("las-hoofdstuk"));
+    if (h?.wie === id && !S.plek && w.plekken[h.avond.plek]) { S = staat[id] = Object.assign(nieuw(), h.avond, { gezegd: false, fotos: [] }); verdergaan = true; }
+    if (h) sessionStorage.removeItem("las-hoofdstuk");
+  } catch { /* opslag uit */ }
   const eerste = !S.plek, terug = S.lijst; S.lijst = null;
   $("spel").hidden = true; $("onderweg").classList.remove("aan"); $("kamer").style.setProperty("--p", 0);
   $("naam").textContent = m.name;
@@ -433,6 +457,7 @@ const ga = async (id, zwaai) => {
   if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
   if (!deur.hidden) deur.classList.add("open");
   if (zwaai) { $("naam").focus({ preventScroll: true }); if (!KORT.matches) await wacht(900); if (mijn !== beurt) return; }
+  if (verdergaan) toon(el("p", "regel", `${$("klok").textContent}, ${plek().naam}. Jullie gaan verder waar je was.`));
   if (eerste && kiesbaar) {
     toon(el("p", "regel", `De toon is ${TONEN[stand][0]}. Veranderen kan bij het plusje.`));
     if (geweest.has(id) && w.groet[stand]) S.antw = { t: w.groet[stand] };
@@ -497,14 +522,22 @@ const weg = () => { signedIn(false); location.replace("account.html"); };
 const laad = async () => {
   $("opnieuw").hidden = true; $("wacht-tekst").textContent = "Even je deur openen...";
   const r = await api("me");
-  if (r.error === "login") { weg(); return; }
+  /* Geen account, of een sessie die is verlopen. Wie was ingelogd, gaat naar de deur; de rest speelt het eerste hoofdstuk. */
+  if (r.error === "login" && window.LAS.signedIn) { weg(); return; }
+  if (r.error === "login") {
+    $("wacht").hidden = true; await window.LAS.askAge();
+    gast = true; stand = "spannend"; kiesbaar = false; ik = { gesprekken: [], ai: { wie: [], aanbieders: [] } };
+    $("naar-dash").href = "index.html"; $("naar-dash").textContent = "Naar de homepage"; binnen(); return;
+  }
   if (r.ok && !r.ik.leeftijd) { location.replace("account.html#leeftijd"); return; }
   if (!r.ok) { $("wacht-tekst").textContent = r.message; $("opnieuw").hidden = false; return; }
   ik = r.ik; credits = ik.credits;
-  signedIn(true);
+  signedIn(true); binnen();
+};
+const binnen = () => {
   $("wacht").hidden = true; $("kamer").hidden = false; LEVEN.meet();
   const h = location.hash.slice(1);
-  ga(DEUR[h] ? h : ik.gesprekken[0]?.id || ik.deur, true);
+  ga(DEUR[h] ? h : ik.gesprekken[0]?.id || ik.deur || "sophie", true);
 };
 $("opnieuw").onclick = laad;
 /* Na uitloggen mag de terugknop geen oud gesprek tonen. */

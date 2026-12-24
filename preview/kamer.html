@@ -11,8 +11,8 @@
 <meta name="description" content="Een avond met een fictief AI-personage.">
 <meta name="theme-color" content="#160d0c">
 <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-<link rel="stylesheet" href="kamer.css?v=20261224u">
-<link rel="stylesheet" href="merk.css?v=20261224u">
+<link rel="stylesheet" href="kamer.css?v=20261224v">
+<link rel="stylesheet" href="merk.css?v=20261224v">
 <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/icoon-180.png">
 </head>
@@ -26,7 +26,7 @@
     <button type="button" class="terug" id="gang-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3h11v18M2 21h20M12.5 12v1"/></svg>Andere deur</button>
     <div class="kop-r">
       <button type="button" class="rond" id="geluid" aria-pressed="false" aria-label="Omgevingsgeluid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="aan" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="uit" d="m16 10 4 4m0-4-4 4"/></svg></button>
-      <button type="button" class="tegoed" popovertarget="p-credits" aria-describedby="p-credits"><span class="kaars" aria-hidden="true"><i class="was"></i><i class="vlam"></i></span><span><b id="credits"></b> <span id="credits-w">vonken</span></span></button>
+      <a class="terug" id="inlog" href="account.html" hidden>Inloggen</a><button type="button" class="tegoed" id="tegoed" popovertarget="p-credits" aria-describedby="p-credits"><span class="kaars" aria-hidden="true"><i class="was"></i><i class="vlam"></i></span><span><b id="credits"></b> <span id="credits-w">vonken</span></span></button>
     </div>
   </header>
 
@@ -63,18 +63,18 @@
 <div popover id="p-ai" class="wolk"><p><b id="pa-n"></b></p><p id="pa-tekst"></p><button type="button" class="intrek" id="pa-stop" hidden>Toestemming voor AI intrekken</button></div>
 <div popover id="p-extra" class="wolk menu"><button type="button" id="x-foto"></button><button type="button" id="x-opnieuw">Begin deze avond opnieuw</button><button type="button" id="x-toon" hidden></button><button type="button" id="x-ai" hidden></button><a id="x-verhaal"></a><a id="x-profiel"></a></div>
 
-<dialog id="gang" aria-labelledby="g-t"><div class="gkop"><h2 id="g-t">Bij wie klop je aan?</h2><div><a class="lijn" href="dashboard.html">Mijn dashboard</a><button type="button" class="lijn" id="gang-dicht">Blijf hier</button></div></div><div class="deuren" id="deuren"></div><p class="klein">18+. Alle personages zijn fictief en worden gespeeld door AI.</p></dialog>
+<dialog id="gang" aria-labelledby="g-t"><div class="gkop"><h2 id="g-t">Bij wie klop je aan?</h2><div><a class="lijn" id="naar-dash" href="dashboard.html">Mijn dashboard</a><button type="button" class="lijn" id="gang-dicht">Blijf hier</button></div></div><div class="deuren" id="deuren"></div><p class="klein">18+. Alle personages zijn fictief en worden gespeeld door AI.</p></dialog>
 
 <dialog id="toonkeuze" aria-labelledby="to-t"><h2 id="to-t">Welke toon wil je?</h2><div class="tonen" id="to-keuzes"></div><p>Veranderen kan altijd, ook halverwege. Typ je nee of stop, dan zakt de toon meteen. Kiezen kost niets en geldt bij alle acht.</p><button type="button" class="lijn" id="to-dicht">Laat maar zo</button></dialog>
 
 <dialog id="toestemming" aria-labelledby="t-t"><h2 id="t-t">Mag je bericht naar de AI?</h2><p id="t-tekst"></p><p>Een flirt kan iets zeggen over je seksuele voorkeur. Daarom vragen we dit apart. Deel liever geen achternaam, adres of andere gegevens waaraan je te herkennen bent. <a href="privacy.html#ai">Lees meer</a></p><p id="t-fout" role="alert"></p><div><button type="button" class="goud" id="t-ja">Ja, verstuur mijn bericht</button><button type="button" class="lijn" id="t-nee">Niet nu</button></div></dialog>
 
-<script src="companions-data.js?v=20261224u"></script>
-<script src="app.js?v=20261224u"></script>
-<script src="galerijen.js?v=20261224u"></script>
-<script src="sleutel.js?v=20261224u"></script>
-<script src="leven.js?v=20261224u"></script>
-<script src="spellen.js?v=20261224u"></script>
-<script src="kamer.js?v=20261224u"></script>
+<script src="companions-data.js?v=20261224v"></script>
+<script src="app.js?v=20261224v"></script>
+<script src="galerijen.js?v=20261224v"></script>
+<script src="sleutel.js?v=20261224v"></script>
+<script src="leven.js?v=20261224v"></script>
+<script src="spellen.js?v=20261224v"></script>
+<script src="kamer.js?v=20261224v"></script>
 </body>
 </html>
