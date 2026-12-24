@@ -112,10 +112,10 @@
     if (signedIn) fetch("api/index.php?do=seen", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", "X-LAS": "1" }, body: JSON.stringify({ wie: id }) }).catch(() => {});
   };
 
-  /* Ingelogd praat je in de kamer van het personage, anders in het voorbeeldgesprek op het profiel. */
-  const talkLink = (id) => signedIn ? `kamer.html#${id}` : `companions.html?profile=${id}#gesprek`;
+  /* Praten doe je in de kamer van het personage. Zonder account speel je daar het eerste hoofdstuk. */
+  const talkLink = (id) => `kamer.html#${id}`;
 
-  window.LAS = { signedIn, talkLink, el, portrait, card, favoriteButton, readFavorites, toggleFavorite, playStory, countMessage, reduceMotion };
+  window.LAS = { signedIn, talkLink, el, portrait, card, favoriteButton, readFavorites, toggleFavorite, playStory, countMessage, reduceMotion, askAge: () => askAge() };
 
   document.querySelectorAll("[data-year]").forEach((n) => { n.textContent = new Date().getFullYear(); });
 
@@ -157,7 +157,9 @@
      Pagina's met data-no-age-gate (privacy, voorwaarden, 18+) zijn ook zonder bevestiging te lezen. */
   let confirmed = false;
   try { confirmed = sessionStorage.getItem("las-adult-confirmed") === "yes"; } catch { /* opslag uit */ }
-  if (!confirmed && !document.body.hasAttribute("data-no-age-gate")) {
+  /* Klaar als er is bevestigd. kamer.html vraagt dit zelf, omdat alleen een bezoeker zonder account de melding hoeft te zien. */
+  const askAge = () => new Promise((klaar) => {
+    if (confirmed) { klaar(); return; }
     const gate = el("dialog", "age-gate");
     gate.setAttribute("aria-labelledby", "age-title");
     gate.setAttribute("aria-describedby", "age-text");
@@ -177,8 +179,10 @@
       gate.close();
       gate.remove();
       document.dispatchEvent(new Event("las:entered"));
+      klaar();
     });
     gate.querySelector('[data-age="no"]').addEventListener("click", () => location.replace("18plus.html"));
     gate.showModal();
-  }
+  });
+  if (!document.body.hasAttribute("data-no-age-gate")) askAge();
 })();

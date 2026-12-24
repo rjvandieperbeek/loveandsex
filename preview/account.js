@@ -21,7 +21,10 @@
     reset: { title: "Kies een nieuw wachtwoord", go: "Bewaar en kom binnen", open: 9 }
   };
   let view = "in";
-  let door = DOORS[0];
+  /* Kwam je uit een kamer, waar je zonder account het eerste hoofdstuk speelde? Dan staat die deur al klaar en ga je na het inloggen daar verder. */
+  const hoofdstuk = () => { try { const h = JSON.parse(sessionStorage.getItem("las-hoofdstuk")); return DOORS.some((d) => d.id === h?.wie) ? h : null; } catch { return null; } };
+  const straks = () => { const h = hoofdstuk(); return h ? `kamer.html#${h.wie}` : "dashboard.html"; };
+  let door = DOORS.find((d) => d.id === hoofdstuk()?.wie) || DOORS[0];
   let mood = "verras";
   let token = "";
   let busy = false;
@@ -197,10 +200,10 @@
     if (!ik.leeftijd) { $("pass").value = ""; $("naam").value = ik.naam; show("age"); return; }
     signedIn(true);
     try { localStorage.removeItem("las-wacht"); } catch { /* opslag uit */ }
-    if (calm) { location.href = "dashboard.html"; return; }
+    if (calm) { location.href = straks(); return; }
     say("");
     $("naam").value = ik.naam; mood = ik.avond;
-    if (withKey) door = findDoor(ik.deur);
+    if (withKey || hoofdstuk()) door = findDoor(hoofdstuk()?.wie || ik.deur);
     paintDoor();
     drawKey($("mykey"), ik.naam, ik.avond, ik.deur);
     stage.classList.add("opening");
@@ -211,10 +214,11 @@
     await wait(600);
     $("hi").textContent = withKey ? `Deze sleutel is van jou, ${ik.naam}. ${door.name} doet open.` : `Daar ben je weer, ${ik.naam}. ${door.name} doet open.`;
     $("hello").textContent = door.hello;
+    $("verder").href = straks(); if (hoofdstuk()) $("verder").textContent = `Ga verder met ${door.name}`;
     $("inside").hidden = false; $("main").inert = true; $("knock").disabled = true;
     $("hello").focus({ preventScroll: true }); scrollTo(0, 0);
     /* Na het inloggen gaat het vanzelf verder; een nieuwe sleutel mag je eerst rustig bekijken. */
-    if (!withKey) { await wait(1700); location.href = "dashboard.html"; }
+    if (!withKey) { await wait(1700); location.href = straks(); }
   };
 
   const send = async (what, data) => {
@@ -246,7 +250,7 @@
       const r = await send("register", { ...data, mail: $("mail").value.trim(), pass: $("pass").value, geboren: born(), akkoord: true, onthoud: $("onthoud").checked });
       if (!r.ok) return;
       /* Tot de bevestiging onthoudt alleen deze browser hoe de sleutel eruitziet. */
-      try { localStorage.setItem("las-wacht", JSON.stringify(data)); } catch { /* opslag uit */ }
+      try { localStorage.setItem("las-wacht", JSON.stringify({ ...data, hoofdstuk: hoofdstuk() })); } catch { /* opslag uit */ }
       $("pass").value = "";
       for (const [id] of RINGS) $(id).value = "";
       showBorn();
@@ -281,7 +285,7 @@
       history.replaceState(null, "", location.pathname);
       try {
         const saved = JSON.parse(localStorage.getItem("las-wacht"));
-        if (saved && what === "bevestig") { $("naam").value = String(saved.naam); mood = findMood(saved.avond).id; door = findDoor(saved.deur); }
+        if (saved && what === "bevestig") { $("naam").value = String(saved.naam); mood = findMood(saved.avond).id; door = findDoor(saved.deur); if (saved.hoofdstuk) sessionStorage.setItem("las-hoofdstuk", JSON.stringify(saved.hoofdstuk)); }
       } catch { /* opslag uit */ }
       paintDoor();
       show(what === "bevestig" ? "confirm" : "reset", false);
@@ -294,5 +298,5 @@
 
   let known = false;
   try { known = localStorage.getItem("las-in") === "1"; } catch { /* opslag uit */ }
-  if (known && !token) api("me").then((r) => { if (r.ok && r.ik.leeftijd) location.replace("dashboard.html"); else if (r.ok) enter(r.ik, false); else if (r.error === "login") signedIn(false); });
+  if (known && !token) api("me").then((r) => { if (r.ok && r.ik.leeftijd) location.replace(straks()); else if (r.ok) enter(r.ik, false); else if (r.error === "login") signedIn(false); });
 })();
