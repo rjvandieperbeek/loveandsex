@@ -24,6 +24,11 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - The account pages load no Analytics or other outside scripts; a Content-Security-Policy enforces that.
 - API tests: start an empty MySQL/MariaDB database (host with port), export `LAS_CONFIG`, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
 
+## First meeting and blind date
+- `preview/ontmoeting.html` (five questions, then one door opens; opened from the homepage section `#test`) and `preview/blind-date.html` share `spel.js`, `spel.css` and the texts in `spel-teksten.js`. Prewritten, free, no account needed.
+- The choice for a man or a woman is used on the page only: never stored, never sent. These pages load no Analytics. One sentence is handed to `kamer.html` through sessionStorage (`las-meegenomen`) and removed when read.
+- When changing answers or words, keep every companion reachable as an outcome in all three filters.
+
 ## AI chat
 - `preview/api/chat.php` handles a message: checks, reserves one credit, asks the AI, then settles or refunds. `preview/api/personages.php` holds the instructions per companion; only companions listed there can be live (now Sophie).
 - Off by default. To turn it on, add to `private/loveandsex-config.php` on the server (never here): `'ai_provider' => 'openai'` or `'grok'`, plus `'openai_key'` and/or `'grok_key'`. Optional: `'ai_compare' => true` (with both keys: switch provider inside the room), `'ai_day_max' => 200` (messages per day for the whole site), `'ai_stop' => true` (emergency stop).

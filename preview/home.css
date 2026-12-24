@@ -77,13 +77,16 @@ h1{font-size:clamp(3.1rem,6.6vw,6.2rem);line-height:.98;letter-spacing:-.03em}
 .fav{position:absolute;right:16px;top:16px;z-index:3;display:none;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:rgba(16,8,8,.6);cursor:pointer}.p.on .fav{display:grid}
 .fav svg{width:24px;fill:none;stroke:var(--ivory);stroke-width:1.6}.fav[aria-pressed=true] svg{fill:var(--gold);stroke:var(--gold)}
 
-.test{background:var(--plum)}
-.test-in{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(32px,6vw,96px);align-items:center;min-height:520px;padding-block:clamp(56px,7vw,96px)}
-.test p{margin-top:16px;color:#e8d3dc;font-size:1.1rem}
-.quiz h3{font-size:clamp(1.6rem,2.6vw,2.2rem);margin:6px 0 22px}.quiz .n{margin:0;font-size:.95rem}
-.quiz .opt{display:block;width:100%;min-height:56px;padding:14px 4px;border:0;border-top:1px solid rgba(248,226,190,.3);background:none;font-size:1.1rem;text-align:left;cursor:pointer;transition:padding .2s,color .2s}.quiz .opt:hover{padding-left:14px;color:var(--gold)}
-.hit{display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:center}.hit img{width:200px;height:260px;object-fit:cover;border-radius:12px}.hit h3{margin:0}.hit .say{margin:14px 0 20px;padding:12px 17px;border-radius:4px 18px 18px;background:#5a2740;color:var(--ivory);font-size:1.05rem}
-.again{border:0;background:none;padding:12px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.test{padding-block:clamp(56px,7vw,96px);background:radial-gradient(70% 60% at 50% 22%,#5a2a1c,transparent),var(--plum)}
+.test-deuren{display:grid;grid-template-columns:repeat(8,minmax(0,118px));justify-content:space-between;width:min(1320px,100% - clamp(40px,8vw,120px));margin:0 auto clamp(40px,5vw,64px)}
+.test-deuren span{position:relative;aspect-ratio:.5;border:solid #2a1812;border-width:6px 6px 0;background:linear-gradient(90deg,rgba(255,215,150,.25),transparent 6%,transparent 70%,rgba(0,0,0,.4)),linear-gradient(color-mix(in oklab,var(--k) 92%,#fff),color-mix(in oklab,var(--k) 62%,#0d0605));box-shadow:0 0 0 1px rgba(224,187,126,.35),0 14px 26px -8px rgba(255,190,100,.55);transition:translate .25s}
+.test-deuren span::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:#ffd48a;box-shadow:0 0 12px 3px rgba(255,190,100,.75)}
+.test-deuren:hover span:hover{translate:0 -6px}
+.test-deuren i{position:absolute;left:14%;right:14%;top:6%;height:40%;background:rgba(0,0,0,.14);box-shadow:inset 2px 3px 6px rgba(0,0,0,.5),inset -1px -1px 2px rgba(255,255,255,.18)}.test-deuren i+i{top:57%;height:34%}
+.test-deuren b{position:absolute;left:6%;top:50%;width:7%;aspect-ratio:1;border-radius:50%;background:radial-gradient(at 35% 30%,#fff0c8,#b98a4a 55%,#5d3c17)}
+.test-in{display:grid;grid-template-columns:1.1fr .9fr;gap:36px clamp(32px,6vw,96px);align-items:end}
+.test p{max-width:34em;margin-top:16px;color:#e8d3dc;font-size:1.1rem}
+.blind{padding:30px 32px 34px;border-radius:18px;background:repeating-linear-gradient(8deg,transparent 0 22px,rgba(255,214,160,.07) 23px 32px,transparent 33px 42px),#0b0605}.blind h3{font-size:clamp(1.6rem,2.4vw,2.1rem)}
 
 .story{position:relative;isolation:isolate;background:url(images/kaarslicht.webp) center/cover}.story::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(38,16,9,.66)}
 .story-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:36px clamp(32px,6vw,96px);align-items:center;padding-block:clamp(56px,7vw,96px)}
@@ -129,7 +132,7 @@ footer{padding-block:64px 100px}footer p+p{margin-top:12px;color:var(--soft)}foo
   .pitch{display:contents}h1{order:1}.chat{order:2}.pitch p{order:3;margin:0;max-width:none}.pitch .acts{order:4;margin:0}.pitch .fine{order:5;margin:0}.chat{height:364px}
   .grid{grid-template-columns:1fr}
 }
-@media(max-width:520px){.how ol{grid-template-columns:1fr;gap:26px}.values{gap:18px}.hit{grid-template-columns:110px 1fr;gap:18px}.hit img{width:110px;height:170px}.acts .btn{width:100%}}
+@media(max-width:520px){.how ol{grid-template-columns:1fr;gap:26px}.values{gap:18px}.test-deuren{gap:6px}.test-deuren span{border-width:4px 4px 0}.blind{padding:24px 20px 26px}.acts .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 .foot{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:22px}.foot a{padding:9px 0}.foot a:hover{color:var(--gold)}
 /* 18+-melding, zelfde opbouw als op de andere pagina's */

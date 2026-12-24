@@ -384,6 +384,11 @@ const ga = async (id, zwaai) => {
   if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
   if (!deur.hidden) deur.classList.add("open");
   if (zwaai) { $("naam").focus({ preventScroll: true }); if (!KORT.matches) await wacht(900); if (mijn !== beurt) return; }
+  /* Net binnen vanuit de eerste ontmoeting of de blind date: één zin meegenomen, die daarna meteen weg is. */
+  if (eerste) try {
+    const mee = JSON.parse(sessionStorage.getItem("las-meegenomen")); sessionStorage.removeItem("las-meegenomen");
+    if (mee?.wie === id) S.antw = { t: String(mee.regel) };
+  } catch { /* opslag uit */ }
   if (S.antw) { const { t, stuk } = S.antw; S.antw = null; toon(el("p", "zij", t)); if (stuk && !heeftStuk()) geefStuk(); }
   if (S.bezig) { bezig = false; knoppen(); return; }
   verder(mijn);
