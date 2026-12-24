@@ -1,4 +1,4 @@
-/* Homepage: gesprek met Sophie, acht portretten, test en kiesverhaal. Alle teksten zijn vooraf geschreven. */
+/* Homepage: gesprek met Sophie, acht portretten, deuren en kiesverhaal. Alle teksten zijn vooraf geschreven. */
 {
 const $=(s,r=document)=>r.querySelector(s);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,23 +62,8 @@ cast.forEach(c=>{
 });
 pick('sophie');
 
-/* 3. De test: elk antwoord geeft punten aan twee personages */
-const qs=[
- ['Het is vrijdagavond, half elf. Waar ben je?',[['Verdwaald in een straat die ik niet ken','sophie','mateo'],['Achter een deur zonder bordje','romy','samira'],['In een concertzaal, vlak voor het doek opgaat','malik','amara'],['Op de bank, met één plaat en slechte grappen','yuna','ravi']]],
- ['Wat wint jou het snelst?',[['Iemand die me aan het lachen maakt','ravi','romy'],['Iemand die niets hoeft te bewijzen','mateo','malik'],['Iemand die ziet wat anderen missen','samira','yuna'],['Iemand die durft terug te plagen','amara','ravi']]],
- ['Het gesprek valt stil. Wat hoop je?',[['Dat het precies goed voelt','mateo','yuna'],['Dat die ander als eerste glimlacht','sophie','amara'],['Dat er iets ondeugends wordt gezegd','samira','romy'],['Dat iemand de leiding neemt','malik','sophie']]]
-];
-const quiz=$('#quiz');
-const ask=(i,score)=>{
-  if(i===qs.length){
-    const top=[...cast].sort((a,b)=>(score[b.id]||0)-(score[a.id]||0))[0];
-    const box=el('div','hit'),im=el('img'),d=el('div');im.src=pic(top);im.alt=top.alt;im.style.objectPosition=top.focus+' 0';
-    d.append(el('h3','',top.name+' stuurt je een bericht'),el('p','say',top.hello),btn('btn gold','Bekijk '+top.name,()=>{pick(top.id);const p=stage.querySelector(`[data-id=${top.id}]`);$('#companions').scrollIntoView();if(stage.scrollWidth>stage.clientWidth)stage.scrollTo({left:p.offsetLeft-20})}),el('br'),btn('again','Doe de test opnieuw',()=>ask(0,{})));
-    box.append(im,d);quiz.replaceChildren(box);return}
-  const [q,o]=qs[i];
-  quiz.replaceChildren(el('p','n',`Vraag ${i+1} van ${qs.length}`),el('h3','',q),...o.map(([t,a,b])=>btn('opt',t,()=>ask(i+1,{...score,[a]:(score[a]||0)+2,[b]:(score[b]||0)+1}))));
-};
-ask(0,{});
+/* 3. De eerste ontmoeting: acht dichte deuren, het spel zelf staat op ontmoeting.html */
+$('#test-deuren').append(...cast.map(c=>{const d=el('span');d.style.setProperty('--k',c.color);d.append(el('i'),el('i'),el('b'));return d}));
 
 /* 4. Acht avonden, uit verhalen.js */
 const who=$('#avond-wie'),night=$('#avond-foto');
