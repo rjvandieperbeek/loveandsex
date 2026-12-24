@@ -1,6 +1,7 @@
 /* De kamer: het gesprek met een personage, kamer.html#<id>. Alleen voor wie is ingelogd.
    Eén bediening voor iedereen; per kamer verschillen foto, plek, kleur (companions-data.js), licht (kamer.css) en de zinnen in KAMERS.
-   De tekst van het gesprek blijft op deze pagina en gaat niet naar de server. */
+   De antwoorden zijn vooraf geschreven, tenzij de server zegt dat het personage live praat (ik.ai.wie). Dan gaat een bericht
+   via api/chat.php naar de AI en kost het 1 credit. De server telt de credits en bewaart de tekst van het gesprek niet. */
 (() => {
 const $ = (id) => document.getElementById(id);
 const { el, countMessage } = window.LAS;
@@ -16,11 +17,10 @@ const KAMERS = {
   samira: { foto: "companions/samira", x: "45%", plek: "In haar atelier, tussen driehonderd flesjes", stuurt: "tafel", denkt: "Samira laat je even wachten", leeg: "Plaag Samira terug" },
 };
 const KORT = matchMedia("(prefers-reduced-motion:reduce)");
-/* Zolang de antwoorden vooraf geschreven zijn, kost een bericht niets. Met echte AI wordt dit 1 en telt de server af. */
-const KOST = 0;
-let credits = 0, ik, wie, beurt = 0;
-const op = () => KOST > 0 && credits < 1;
-const bijna = () => KOST > 0 && credits > 0 && credits < 4;
+let credits = 0, ik, wie, beurt = 0, ai = 0;   /* ai: welke aanbieder antwoordt, als er meer dan een is */
+const live = () => ik.ai.wie.includes(wie);
+const op = () => live() && credits < 1;
+const bijna = () => live() && credits > 0 && credits < 4;
 const staat = {};                      /* per personage: het gesprek tot nu toe */
 const mens = (id) => window.COMPANIONS.find((c) => c.id === id);
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -28,6 +28,7 @@ const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 /* Het gesprek: opening, een vervolg en drie stappen. Geeft de zinnen die de bezoeker nu kan kiezen. */
 const keuzes = (s) => {
   const t = window.LAS_TALKS[wie];
+  if (live()) return s.draad ? [] : mens(wie).replies;
   if (s.stap === 0) return mens(wie).replies;
   if (s.stap === 1) return t.after[s.tak];
   return t.beats[s.stap - 2]?.a || [];
@@ -64,7 +65,7 @@ const teken = () => {
   $("pc-n").textContent = `Nog ${credits} ${credits === 1 ? "credit" : "credits"}`;
   $("onder").hidden = leeg; $("einde").hidden = !leeg;
   $("vorm").hidden = op();
-  $("onder").lastElementChild.textContent = op() ? "Het verhaal is vrij. Je kaars mag gewoon uit blijven." : bijna() ? `De kaars is bijna op: nog ${credits === 1 ? "1 bericht" : `${credits} berichten`}.` : KOST ? "1 bericht is 1 credit. Foto's en verhalen zijn vrij." : "Vooraf geschreven gesprek. Er gaan nu geen credits af.";
+  $("onder").lastElementChild.textContent = op() ? "Het verhaal is vrij. Je kaars mag gewoon uit blijven." : bijna() ? `De kaars is bijna op: nog ${credits === 1 ? "1 bericht" : `${credits} berichten`}.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}1 bericht is 1 credit. Foto's en verhalen zijn vrij.` : "Vooraf geschreven gesprek. Er gaan nu geen credits af.";
   const z = $("zinnen"); z.replaceChildren(); z.className = "zinnen"; $("tip").textContent = "";
   const knop = (tekst, doe) => { const b = el("button", "", tekst); b.type = "button"; b.onclick = doe; z.append(b); };
   if (s.verhaal) {
@@ -75,14 +76,70 @@ const teken = () => {
   } else if (!s.bezig && !op()) {
     const k = keuzes(s);
     if (k.length) { z.classList.add("schuif"); k.forEach((q, i) => knop(q[0], () => stuur(q[0], i))); }
-    else { $("tip").textContent = "Hier stopt het voorgeschreven gesprek. Je kunt nog wel:"; knop(`Het avondverhaal van ${mens(wie).name} beginnen`, () => scene("a")); knop("Opnieuw beginnen", () => { begin(wie); ga(wie); }); knop("Bij iemand anders aankloppen", gang); }
+    else if (!live()) { $("tip").textContent = "Hier stopt het voorgeschreven gesprek. Je kunt nog wel:"; knop(`Het avondverhaal van ${mens(wie).name} beginnen`, () => scene("a")); knop("Opnieuw beginnen", () => { begin(wie); ga(wie); }); knop("Bij iemand anders aankloppen", gang); }
   }
   naarOnder();
 };
 
-/* Wat het personage terugzegt: een rij teksten, met foto als er een foto komt. Hier komt later de echte AI:
-   maak er een aanroep naar de server van met de tekst van de bezoeker. Zelf getypte tekst wordt nu niet gelezen;
-   het personage gaat dan verder met de volgende stap. */
+/* Live: het bericht gaat naar de server, die een credit afboekt en de AI vraagt. Loopt de bezoeker naar een andere kamer,
+   dan staat het antwoord klaar bij terugkomst. s.draad is de geschiedenis, door de server ondertekend. */
+const praat = async (tekst) => {
+  const s = staat[wie], id = wie;
+  if (!ik.ai.akkoord) { vraagToestemming(tekst); return; }
+  const mijn = el("p", "jij", tekst), n = el("p", "denkt"), d = el("span");
+  d.append(el("i"), el("i"), el("i")); n.append(d, KAMERS[id].denkt);
+  s.verhaal = null; s.bezig = true; s.denkt = n;
+  s.nodes.push(mijn); toon(mijn); toon(n); teken();
+  const nr = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const r = await api("chat", { wie: id, tekst, nr, draad: s.draad, ai: ik.ai.aanbieders[ai].id });
+  n.remove(); s.denkt = null; s.bezig = false;
+  if (r.error === "login") { weg(); return; }
+  if (r.ok) {
+    s.draad = r.draad; credits = r.credits;
+    zeg("zij", r.zegt, s);
+    if (credits < 1) zeg("zij", door(id).empty, s);
+    window.LAS.countMessage(id);
+  } else {
+    /* Niet gelukt: het bericht gaat terug in het invoerveld en de stand komt van de server. */
+    mijn.remove(); s.nodes.splice(s.nodes.indexOf(mijn), 1);
+    if (s === staat[wie] && !$("bericht").value && !["hulp", "leeftijd", "grens"].includes(r.error)) $("bericht").value = tekst;
+    zeg(r.error === "hulp" ? "regel hulp" : "regel", r.message, s);
+    if (r.error === "draad") s.draad = "";
+    const nu = await api("me");
+    if (nu.ok) { ik.ai = nu.ik.ai; credits = nu.ik.credits; ai = Math.min(ai, Math.max(0, ik.ai.aanbieders.length - 1)); uitleg(); }
+  }
+  teken();
+  if (s === staat[wie] && !op()) $("bericht").focus({ preventScroll: true });
+};
+
+const namen = (wat) => ik.ai.aanbieders.map((a) => a[wat]).join(" en ");
+const vraagToestemming = (tekst) => {
+  $("t-tekst").textContent = `${mens(wie).name} antwoordt met AI van ${namen("bedrijf")}. Wat je typt gaat daarnaartoe, ook buiten Europa, en kan daar tot 30 dagen worden bewaard om misbruik op te sporen. Je naam en e-mailadres sturen we niet mee. Zelf bewaren we de tekst van je gesprek niet.`;
+  $("t-ja").onclick = async () => {
+    $("t-ja").disabled = true;
+    const r = await api("ai", { akkoord: true });
+    $("t-ja").disabled = false;
+    if (r.error === "login") { weg(); return; }
+    if (!r.ok || !r.ik.ai.akkoord) { $("t-fout").textContent = r.message || "Dit lukte niet. Probeer het zo nog eens."; return; }
+    ik.ai = r.ik.ai; uitleg(); $("toestemming").close(); praat(tekst);
+  };
+  $("t-nee").onclick = () => { $("toestemming").close(); $("bericht").value = tekst; };
+  $("t-fout").textContent = "";
+  $("toestemming").showModal();
+};
+
+/* De teksten in de wolkjes, passend bij live of vooraf geschreven. */
+const uitleg = () => {
+  $("pc-tekst").textContent = live() ? "Een bericht van jou kost 1 credit. Komt er geen antwoord, dan gaat er niets af. Foto's en verhalen zijn vrij."
+    : "Dit gesprek is vooraf geschreven, dus er gaat niets af. Foto's en verhalen zijn vrij.";
+  $("pa-tekst").textContent = `Het personage is verzonnen en er zit geen mens achter. ${live() ? `De antwoorden komen van kunstmatige intelligentie (${namen("naam")}) en kunnen fout zijn.` : "De antwoorden zijn vooraf geschreven."} Afspreken in het echt kan niet.`;
+  $("pa-stop").hidden = !live() || !ik.ai.akkoord;
+  $("x-ai").hidden = !live() || ik.ai.aanbieders.length < 2;
+  if (!$("x-ai").hidden) $("x-ai").textContent = `Laat ${ik.ai.aanbieders[1 - ai].naam} antwoorden`;
+};
+
+/* Vooraf geschreven: een rij teksten, met foto als er een foto komt. Zelf getypte tekst wordt dan niet gelezen;
+   het personage gaat verder met de volgende stap. */
 const volgende = (s, tekst, i) => {
   const t = window.LAS_TALKS[wie], reeks = [];
   if (i !== undefined) reeks.push(keuzes(s)[i][1]);
@@ -112,10 +169,10 @@ const antwoord = async (tekst, i) => {
 const stuur = (tekst, i) => {
   const s = staat[wie];
   if (s.bezig || op() || !tekst) return;
+  if (live()) { praat(tekst); return; }
   s.verhaal = null;
   zeg("jij", tekst, s);
   if (s.stap > 4) { zeg("regel", "Hier stopt het voorgeschreven gesprek.", s); teken(); return; }
-  credits -= KOST;
   countMessage(wie);
   antwoord(tekst, i);
   $("bericht").focus({ preventScroll: true });
@@ -142,7 +199,7 @@ const vraagFoto = async () => {
 
 const begin = (id) => {
   const m = mens(id);
-  staat[id] = { stap: 0, tak: 0, nodes: [el("p", "zij", m.opening)], rest: [] };
+  staat[id] = { stap: 0, tak: 0, nodes: [el("p", "zij", m.opening)], rest: [], draad: "" };
 };
 
 const ga = (id, zwaai) => {
@@ -151,7 +208,7 @@ const ga = (id, zwaai) => {
   if (!staat[id]) begin(id);
   const s = staat[id];
   for (const r of s.rest) if (r === foto) foto(s, true); else s.nodes.push(el("p", "zij", r));
-  s.rest = []; s.bezig = false;
+  s.rest = []; s.bezig = !!s.denkt;
   document.documentElement.style.setProperty("--tint", m.color);
   $("kamer").style.setProperty("--x", k.x);
   $("foto").src = `images/${k.foto}-1086.webp`;
@@ -162,7 +219,8 @@ const ga = (id, zwaai) => {
   $("x-profiel").textContent = `Profiel en alle foto's van ${m.name}`; $("x-profiel").href = `companions.html?profile=${id}`;
   document.title = `${m.name}: LoveAndSex.nl`;
   s.nodes.forEach((n) => n.classList.remove("nieuw"));
-  $("lijst").replaceChildren(...s.nodes);
+  $("lijst").replaceChildren(...s.nodes, ...(s.denkt ? [s.denkt] : []));
+  uitleg();
   teken(); $("rol").scrollTo(0, 1e6);
   if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
   if (zwaai && !KORT.matches) {
@@ -199,6 +257,11 @@ for (const id of ["p-credits", "p-ai", "p-extra"]) $(id).addEventListener("toggl
 $("vorm").onsubmit = (e) => { e.preventDefault(); const t = $("bericht").value.trim(); if (!t || staat[wie].bezig) return; $("bericht").value = ""; stuur(t); };
 $("x-foto").onclick = () => { $("p-extra").hidePopover(); vraagFoto(); };
 $("x-verhaal").onclick = () => { $("p-extra").hidePopover(); scene("a"); };
+$("x-ai").onclick = () => { ai = 1 - ai; $("p-extra").hidePopover(); uitleg(); teken(); };
+$("pa-stop").onclick = async () => {
+  const r = await api("ai", { akkoord: false });
+  if (r.ok) { ik.ai = r.ik.ai; uitleg(); $("p-ai").hidePopover(); }
+};
 $("e-verhaal").onclick = () => scene("a");
 $("gang-open").onclick = $("e-gang").onclick = gang;
 $("gang-dicht").onclick = () => $("gang").close();

@@ -3,7 +3,7 @@
 Premium Dutch-language AI companion platform for adults (18+).
 
 ## Current stage
-The root (`index.html`) is a Coming Soon page. The site itself is a preview in `/preview/`, protected by a login on the server. It has real accounts (PHP and MySQL, see below). There is no live AI chat and no payment processing. The age notice is kept in sessionStorage and favourites in localStorage.
+The root (`index.html`) is a Coming Soon page. The site itself is a preview in `/preview/`, protected by a login on the server. It has real accounts (PHP and MySQL, see below). The live AI chat is built for Sophie but stays off until a key is set on the server. There is no payment processing. The age notice is kept in sessionStorage and favourites in localStorage.
 
 ## Design direction
 Deep espresso / aubergine / near-black, champagne gold, ivory, editorial typography and cinematic photography. Avoid neon, vulgar styling and generic adult-site visuals.
@@ -15,16 +15,23 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - `preview/account.html` (sign-up, login, reset) and `preview/dashboard.html` (dashboard and profile) use `preview/sleutel.js` and talk to `preview/api/index.php`. Tables are created automatically on first use. Needs PHP 8.1 or newer.
 - Database settings live on the server in `private/loveandsex-config.php`, next to the public folder and never in this repository. It returns an array with `db_host`, `db_name`, `db_user` and `db_pass`. Optional: `mail_from`, `site_url`, and for tests `mail_file` (writes mail to a file instead of sending it).
 - Sign-up asks for a date of birth; the server checks 18+ and stores only when that was checked, never the date. Older accounts are asked once. This is self-declared, not age verification.
-- New accounts must confirm their e-mail address and get 100 test credits. Nothing spends credits yet. Messages per companion are only counted with the user's consent; message text is never stored.
-- `preview/kamer.html#<slug>` (`kamer.js`, `kamer.css`) is the companion's room: the chat for signed-in visitors. Guests get the sample conversation on the profile. Replies are prewritten and the text stays in the page; nothing is sent except the count above. A live AI goes in `volgende()`, and `KOST` becomes 1 when the server starts spending credits.
+- New accounts must confirm their e-mail address and get 100 test credits. Free credits are given once per mailbox, also after deleting the account. Messages per companion are only counted with the user's consent; message text is never stored.
+- `preview/kamer.html#<slug>` (`kamer.js`, `kamer.css`) is the companion's room: the chat for signed-in visitors. Guests get the sample conversation on the profile. Replies are prewritten, unless the server says the companion is live (see AI chat).
 - The account pages load no Analytics or other outside scripts; a Content-Security-Policy enforces that.
 - API tests: start an empty MySQL/MariaDB database (host with port), export `LAS_CONFIG`, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
+
+## AI chat
+- `preview/api/chat.php` handles a message: checks, reserves one credit, asks the AI, then settles or refunds. `preview/api/personages.php` holds the instructions per companion; only companions listed there can be live (now Sophie).
+- Off by default. To turn it on, add to `private/loveandsex-config.php` on the server (never here): `'ai_provider' => 'openai'` or `'grok'`, plus `'openai_key'` and/or `'grok_key'`. Optional: `'ai_compare' => true` (with both keys: switch provider inside the room), `'ai_day_max' => 200` (messages per day for the whole site), `'ai_stop' => true` (emergency stop).
+- Abuse limits are constants at the top of `chat.php`. All spending goes through one database lock in `reserve()`. Anything that adds credits must run on the server; there is no way to transfer them.
+- Conversation text is never stored or logged. The browser holds the history, signed by the server so it cannot be altered.
+- Tests: `NEP_AI=/path/mode php -S 127.0.0.1:8098 .github/tests/nep-ai.php` (with `PHP_CLI_SERVER_WORKERS=8`), then with the setup above but `PHP_CLI_SERVER_WORKERS=14`, an empty MariaDB database and the same `NEP_AI`: `php .github/tests/chat.php http://localhost:8099/preview/ /path/mail_file`. The test rewrites the config file, so use a copy.
 
 ## Important
 - AI companions are fictional adult characters.
 - Never commit API keys, passwords, database credentials, private user data, or chat logs.
 - Age confirmation is a lightweight front-end notice, not robust age assurance or legal compliance.
-- No payment or AI provider is connected.
+- No payment provider is connected. The AI provider is off until a key is set on the server.
 
 
 ## Companion preview

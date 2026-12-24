@@ -9,6 +9,7 @@ const COOKIE_YOUNG = 'las_later';
 const COOKIE_PATH = '/preview/';
 const TERMS = '2026-12-24';
 const TEST_CREDITS = 100;
+const TABLE = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
 const COMPANIONS = ['sophie', 'romy', 'malik', 'amara', 'ravi', 'yuna', 'mateo', 'samira'];
 const MOODS = ['verras', 'rust', 'spanning', 'lachen'];
 
@@ -69,12 +70,11 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
-        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 2) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 3) {
             upgrade($db);
         }
         return;
     }
-    $end = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
     foreach ([
         'CREATE TABLE IF NOT EXISTS las_users (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, email VARCHAR(190) NOT NULL UNIQUE, name VARCHAR(16) NOT NULL,
@@ -97,22 +97,56 @@ function schema(PDO $db): void
             id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, bucket CHAR(64) NOT NULL, at BIGINT NOT NULL, INDEX (bucket, at), INDEX (at))',
         'CREATE TABLE IF NOT EXISTS las_meta (version INT NOT NULL)',
     ] as $sql) {
-        $db->exec($sql . $end);
+        $db->exec($sql . TABLE);
     }
     upgrade($db);
 }
 
-/* Versie 2: wanneer de leeftijd is gecontroleerd. De geboortedatum zelf wordt nooit bewaard. */
+/* Versie 2: wanneer de leeftijd is gecontroleerd. De geboortedatum zelf wordt nooit bewaard.
+   Versie 3: de AI-chat. Alleen aantallen en tijden, nooit tekst en nooit met welk personage. */
 function upgrade(PDO $db): void
 {
-    try {
-        $db->exec('ALTER TABLE las_users ADD COLUMN age_checked_at BIGINT NULL AFTER adult_at');
-    } catch (PDOException $e) {
-        if (($e->errorInfo[1] ?? 0) !== 1060) { /* 1060: de kolom is er al, een ander verzoek was eerder */
-            throw $e;
+    foreach (['age_checked_at BIGINT NULL AFTER adult_at', 'ai_ok VARCHAR(40) NULL', 'chat_session CHAR(64) NULL', 'chat_at BIGINT NULL'] as $column) {
+        try {
+            $db->exec("ALTER TABLE las_users ADD COLUMN $column");
+        } catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? 0) !== 1060) { /* 1060: de kolom is er al, een ander verzoek was eerder */
+                throw $e;
+            }
         }
     }
-    $db->exec('INSERT INTO las_meta (version) VALUES (2)');
+    $db->exec("CREATE TABLE IF NOT EXISTS las_ai_calls (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL, nr VARCHAR(40) NOT NULL, net CHAR(64) NOT NULL,
+        state VARCHAR(8) NOT NULL, at BIGINT NOT NULL, UNIQUE (user_id, nr), INDEX (user_id, at), INDEX (net, at), INDEX (state, at),
+        FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)" . TABLE);
+    $db->exec('CREATE TABLE IF NOT EXISTS las_ai_days (
+        day DATE PRIMARY KEY, calls INT UNSIGNED NOT NULL DEFAULT 0, failed INT UNSIGNED NOT NULL DEFAULT 0,
+        tokens_in BIGINT UNSIGNED NOT NULL DEFAULT 0, tokens_out BIGINT UNSIGNED NOT NULL DEFAULT 0)' . TABLE);
+    $db->exec('CREATE TABLE IF NOT EXISTS las_gifts (hash CHAR(64) PRIMARY KEY, at BIGINT NOT NULL, INDEX (at))' . TABLE);
+    $q = $db->prepare('INSERT IGNORE INTO las_gifts VALUES (?, ?)');
+    foreach ($db->query('SELECT email, confirmed_at FROM las_users WHERE confirmed_at IS NOT NULL')->fetchAll() as $u) {
+        $q->execute([gift_hash($u['email']), $u['confirmed_at']]);
+    }
+    $db->exec('INSERT INTO las_meta (version) VALUES (3)');
+}
+
+/* Eén code per mailbox: naam+iets@ telt als naam@, en bij Gmail tellen punten niet mee. */
+function gift_hash(string $email): string
+{
+    [$name, $host] = explode('@', mb_strtolower($email), 2);
+    $name = explode('+', $name)[0];
+    if (in_array($host, ['gmail.com', 'googlemail.com'], true)) {
+        [$name, $host] = [str_replace('.', '', $name), 'gmail.com'];
+    }
+    return hash_hmac('sha256', "gift|$name@$host", 'las|' . config()['db_pass']);
+}
+
+/* Gratis credits, één keer per mailbox. Een account wissen en opnieuw maken levert dus niets op. */
+function give_test_credits(array $u): void
+{
+    if (run('INSERT IGNORE INTO las_gifts VALUES (?, ?)', [gift_hash($u['email']), time()])->rowCount()) {
+        run('INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)', [$u['id'], TEST_CREDITS, 'Testcredits', time()]);
+    }
 }
 
 function run(string $sql, array $values = []): PDOStatement
@@ -260,6 +294,8 @@ function clean_up(): void
     run('DELETE FROM las_sessions WHERE expires_at < ?', [$now]);
     run('DELETE FROM las_tokens WHERE expires_at < ?', [$now]);
     run('DELETE FROM las_attempts WHERE at < ?', [$now - 86400]);
+    run('DELETE FROM las_ai_calls WHERE at < ?', [$now - 2 * 86400]);
+    run('DELETE FROM las_gifts WHERE at < ?', [$now - 365 * 86400]);
     run('DELETE FROM las_users WHERE confirmed_at IS NULL AND created_at < ?', [$now - 2 * 86400]);
 }
 
