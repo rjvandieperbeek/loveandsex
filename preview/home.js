@@ -76,6 +76,9 @@ const evening=c=>{
 cast.forEach(c=>{const b=btn('',null,()=>evening(c)),im=el('img');b.dataset.id=c.id;im.src=`images/companions/${c.id}-640.webp`;im.alt='';im.loading='lazy';im.style.objectPosition=c.focus+' 12%';b.append(im,el('span','',c.name));who.append(b)});
 evening(cast[0]);
 
+/* 5. Prijzen, uit prijzen.js */
+window.LAS_PRICES.mount($('#prijzen'));
+
 const nav=$('#menu'),bg=$('.burger');bg.onclick=()=>{const o=nav.classList.toggle('open');bg.setAttribute('aria-expanded',o);bg.textContent=o?'Sluiten':'Menu'};
 nav.onclick=e=>{if(e.target.closest('a')&&nav.classList.contains('open'))bg.click()};
 }

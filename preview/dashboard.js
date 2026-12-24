@@ -162,50 +162,32 @@
   $("undo").addEventListener("click", () => { fillKey(); $("naam").focus({ preventScroll: true }); });
   $("f-me").addEventListener("submit", (e) => { e.preventDefault(); send("change", picked(), $("r-me"), "Bewaard. Dit is nu jouw sleutel."); });
 
-  /* Vonken kopen (in de code heten ze credits). De prijslijst is goedgekeurd, maar kopen staat uit: er wordt niets verstuurd, bewaard of betaald.
-     Een eigen bedrag volgt dezelfde treden als de pakketten. Dezelfde lijst staat op de homepage (#lidmaatschappen). */
-  const PACKS = [
-    { name: "De eerste avond", n: 75, price: 4.99 },
-    { name: "Het lange weekend", n: 200, price: 9.99, tip: true },
-    { name: "De affaire", n: 500, price: 19.99 },
-    { name: "Vaste gast", n: 400, price: 14.99, monthly: true },
-    { name: "De gouden sleutel", n: 800, price: 29.99, monthly: true, extra: "een nieuw verhaal en een geheime foto" }
-  ];
+  /* Vonken kopen (in de code heten ze credits). De pakketten staan in prijzen.js. Kopen staat uit: er wordt niets verstuurd, bewaard of betaald.
+     Een eigen bedrag volgt dezelfde treden als de pakketten. */
+  const { PACKS, euro, mount } = window.LAS_PRICES;
   const CAPS = [15, 30, 60, 0];
-  const euro = (n) => `€ ${n % 1 ? n.toFixed(2).replace(".", ",") : n}`;
   const sparksFor = (n) => Math.floor(n * (n >= 20 ? 25 : n >= 10 ? 20 : 15));
-  const height = (n) => `${Math.round(10 + Math.min(1, n / 900) * 34)}px`;
-  const packRow = (p, i) => `<label><input type="radio" name="pakket" value="${i}"${i ? "" : " checked"}><i class="mini-candle" style="--h:${height(p.n)}"></i><span>${p.tip ? '<em>Onze tip</em>' : ""}<strong>${p.name}</strong><small>${p.monthly ? `Elke maand ${p.n} vonken` : `${p.n} vonken`}${p.extra ? `, ${p.extra}` : ""}</small></span><b>${euro(p.price)}${p.monthly ? "<small>per maand</small>" : ""}</b></label>`;
-  const rows = PACKS.map(packRow);
-  $("packs").insertAdjacentHTML("beforeend", `<p class="kind">Eén keer</p>${rows.slice(0, 3).join("")}
-    <label id="own-row"><input type="radio" name="pakket" value="own"><i class="mini-candle"></i><span><strong>Zelf kiezen</strong><small>Tussen € 5 en € 75</small></span></label>
-    <p class="kind">Elke maand</p>${rows.slice(3).join("")}`);
-  $("own-row").after($("own"));
   $("cap").insertAdjacentHTML("beforeend", CAPS.map((n) => `<label><input type="radio" name="max" value="${n}"${n === 30 ? " checked" : ""}><span>${n ? euro(n) : "Geen"}</span></label>`).join(""));
+  let choice = PACKS[1];
   function paintBuy() {
-    const choice = document.querySelector("#packs :checked").value;
-    const own = choice === "own";
     const amount = Number($("amount").value);
-    const { n, price, monthly } = own ? { n: sparksFor(amount), price: amount } : PACKS[choice];
+    const { n, price, monthly } = choice;
     const cap = Number(document.querySelector("#cap :checked").value);
-    $("own").hidden = !own;
     $("own-price").textContent = euro(amount);
     $("amount").setAttribute("aria-valuetext", `${euro(amount)}, ${sparksFor(amount)} vonken`);
     $("amount").style.setProperty("--p", `${(amount - 5) / .7}%`);
-    $("own-row").querySelector("i").style.setProperty("--h", height(sparksFor(amount)));
-    /* De kaars links groeit mee met de keuze. */
-    const then = (ik?.credits || 0) + n;
-    $("grow").style.setProperty("--c", Math.min(1, Math.sqrt(then / 1800)));
-    $("grow-text").textContent = `Zo hoog brandt je kaars met deze keuze: ${then} vonken.`;
     const over = cap && price > cap;
     const rest = cap - price;
     $("total").classList.toggle("over", !!over);
     $("total").textContent = over
       ? `${euro(price)} is meer dan je maximum van ${euro(cap)} per maand. Dan stopt de aankoop.`
-      : `${n} vonken voor ${euro(price)}${monthly ? " per maand" : ""}.${!cap ? "" : rest < PACKS[0].price ? " Daarmee zit je deze maand aan je maximum." : ` Daarna kun je deze maand nog ${euro(rest)} uitgeven.`}`;
+      : `${n} vonken voor ${euro(price)}${monthly ? " per maand" : ""}.${!cap ? "" : rest < PACKS[0].price ? " Daarmee zit je deze maand aan je maximum." : ` Daarna kun je deze maand nog ${euro(Math.round(rest * 100) / 100)} uitgeven.`}`;
   }
-  $("buy").addEventListener("input", paintBuy);
-  for (const [id, d] of [["less", -1], ["more", 1]]) $(id).addEventListener("click", () => { $("amount").value = +$("amount").value + d; paintBuy(); });
+  const prices = mount($("prijzen"), { onPick: (p) => { choice = p; paintBuy(); } });
+  const pickOwn = () => prices.own(sparksFor(+$("amount").value), +$("amount").value);
+  $("cap").addEventListener("input", paintBuy);
+  $("amount").addEventListener("input", pickOwn);
+  for (const [id, d] of [["less", -1], ["more", 1]]) $(id).addEventListener("click", () => { $("amount").value = +$("amount").value + d; pickOwn(); });
 
   $("onthoud").addEventListener("change", async (e) => {
     const on = e.target.checked;
@@ -247,7 +229,7 @@
     if (!r.ok) { $("wait-text").textContent = r.message; $("wait-acts").hidden = false; return; }
     ik = r.ik;
     signedIn(true);
-    draw(); drawTale(); page(location.hash === "#profiel", false);
+    draw(); prices.person(room.id); drawTale(); page(location.hash === "#profiel", false);
     $("wait").hidden = true; $("home").hidden = false;
   };
   $("retry").addEventListener("click", load);
