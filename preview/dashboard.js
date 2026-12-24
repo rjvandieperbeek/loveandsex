@@ -9,7 +9,8 @@
   const day = (t) => new Date(t * 1000).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
   const messages = (id) => ik.gesprekken.find((g) => g.id === id)?.berichten || 0;
   const plural = (n) => `${n} ${n === 1 ? "bericht" : "berichten"}`;
-  const talkLink = (id) => `companions.html?profile=${id}`;
+  const talkLink = (id) => `kamer.html#${id}`;
+  const photoLink = (id) => `companions.html?profile=${id}#fotos`;
 
   const drawHero = () => {
     room = door(ik.gesprekken[0]?.id || ik.deur);
@@ -26,7 +27,7 @@
     $("candle").classList.toggle("out", n < 1);
     $("last").textContent = n > 0 ? room.last : room.empty;
     $("talk").textContent = `Praat met ${room.name}`;
-    $("talk").href = `${talkLink(room.id)}#gesprek`;
+    $("talk").href = talkLink(room.id);
   };
 
   const drawDoors = () => {
@@ -52,7 +53,7 @@
     $("s-title").textContent = window.LAS_STORIES[d.id].place;
     playStory($("s-scene"), d.id, { gold: "btn line", line: "btn line", ends: () => {
       const a = el("a", "btn gold", `Praat met ${d.name}`);
-      a.href = `${talkLink(d.id)}#gesprek`;
+      a.href = talkLink(d.id);
       return [a];
     } });
   };
@@ -82,13 +83,13 @@
     veil.append(el("i"), el("strong", "", `Vandaag van ${star.name}`), el("small", "", "Draai het slot open"));
     box.append(img, veil);
     box.addEventListener("click", () => {
-      if (!box.classList.contains("shut")) { location.href = `${talkLink(star.id)}#fotos`; return; }
+      if (!box.classList.contains("shut")) { location.href = photoLink(star.id); return; }
       box.classList.remove("shut");
       box.setAttribute("aria-label", `${p.alt}. Bekijk alle foto's van ${star.name}`);
     });
     $("photos").replaceChildren(box, ...three.map((q) => {
       const a = el("a");
-      a.href = `${talkLink(q.d.id)}#fotos`;
+      a.href = photoLink(q.d.id);
       const i = image(q); i.alt = q.alt;
       a.append(i, el("span", "cap", `${q.d.name}: ${q.place.toLowerCase()}`));
       return a;

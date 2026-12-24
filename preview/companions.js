@@ -1,6 +1,6 @@
 /* Profielpagina: companions.html?profile=<id> */
 (() => {
-  const { el, portrait, card, favoriteButton, playStory, countMessage, reduceMotion } = window.LAS;
+  const { el, portrait, card, favoriteButton, playStory, countMessage, talkLink, signedIn, reduceMotion } = window.LAS;
   const all = window.COMPANIONS;
   const id = new URLSearchParams(location.search).get("profile");
   const c = all.find((x) => x.id === id) || all[0];
@@ -66,7 +66,7 @@
       count.textContent = `${now + 1} van ${photos.length}`;
     };
     const talk = el("a", "btn btn-gold", `Praat met ${c.name}`);
-    talk.href = "#gesprek";
+    talk.href = talkLink(c.id);
     talk.addEventListener("click", () => viewer.close());
     const nav = el("div", "viewer-nav");
     nav.append(
@@ -152,6 +152,9 @@
     $("to-gallery").hidden = false;
   }
 
+  /* Ingelogd ga je naar de kamer, anders naar het voorbeeldgesprek hieronder. */
+  if (signedIn) { $("profile-cta").href = talkLink(c.id); $("profile-cta").textContent = `Praat met ${c.name}`; }
+
   /* Voorbeeldgesprek met vooraf geschreven antwoorden: eerst opening en replies, daarna LAS_TALKS uit gesprekken.js. */
   const messages = $("messages");
   const replies = $("replies");
@@ -215,7 +218,7 @@
     gold: "btn btn-gold", line: "btn btn-line",
     ends: () => {
       const a = el("a", "btn btn-gold", `Praat met ${c.name}`);
-      a.href = "#gesprek";
+      a.href = talkLink(c.id);
       return [a];
     }
   });

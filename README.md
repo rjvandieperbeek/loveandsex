@@ -16,8 +16,9 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - Database settings live on the server in `private/loveandsex-config.php`, next to the public folder and never in this repository. It returns an array with `db_host`, `db_name`, `db_user` and `db_pass`. Optional: `mail_from`, `site_url`, and for tests `mail_file` (writes mail to a file instead of sending it).
 - Sign-up asks for a date of birth; the server checks 18+ and stores only when that was checked, never the date. Older accounts are asked once. This is self-declared, not age verification.
 - New accounts must confirm their e-mail address and get 100 test credits. Nothing spends credits yet. Messages per companion are only counted with the user's consent; message text is never stored.
-- These two pages load no Analytics or other outside scripts; a Content-Security-Policy enforces that.
-- Tests: start an empty MySQL/MariaDB database (host with port), export `LAS_CONFIG`, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
+- `preview/kamer.html#<slug>` (`kamer.js`, `kamer.css`) is the companion's room: the chat for signed-in visitors. Guests get the sample conversation on the profile. Replies are prewritten and the text stays in the page; nothing is sent except the count above. A live AI goes in `volgende()`, and `KOST` becomes 1 when the server starts spending credits.
+- The account pages load no Analytics or other outside scripts; a Content-Security-Policy enforces that.
+- API tests: start an empty MySQL/MariaDB database (host with port), export `LAS_CONFIG`, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
 
 ## Important
 - AI companions are fictional adult characters.
