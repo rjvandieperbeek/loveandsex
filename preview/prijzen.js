@@ -23,7 +23,6 @@
   };
   const photo = (file, size) => `images/${file.includes("-") ? "galerij" : "companions"}/${file}-${size}.webp`;
   const euro = (n) => `€ ${n % 1 ? n.toFixed(2).replace(".", ",") : n}`;
-  const cents = (p) => (100 * p.price / p.n).toFixed(1).replace(".0", "").replace(".", ",");
 
   const PLATE = `<svg viewBox="0 0 350 540" aria-hidden="true"><defs><linearGradient id="messing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d5430"/><stop offset=".35" stop-color="#e9c88c"/><stop offset=".6" stop-color="#b98549"/><stop offset="1" stop-color="#5f3c20"/></linearGradient></defs><path fill="url(#messing)" fill-rule="evenodd" d="M150 0H200A150 150 0 0 1 350 150V390A150 150 0 0 1 200 540H150A150 150 0 0 1 0 390V150A150 150 0 0 1 150 0ZM120 286L70 470H280L230 286A115 115 0 1 0 120 286Z"/></svg>`;
 
@@ -36,7 +35,7 @@
   };
 
   const card = (p, i) => `<article class="kaart"><div class="vak${p.key ? " slot" : ""}" style="--y:${p.y || 0};--x:${p.x || "50%"}">${p.key ? "<div>" : ""}<img src="${photo(p.photo, 640)}" srcset="${photo(p.photo, 640)} 640w, ${photo(p.photo, 1086)} 1086w" sizes="(max-width:820px) 34vw, ${p.monthly ? 610 : 400}px" alt="" loading="lazy">${p.key ? `${PLATE}</div>` : ""}${p.tip ? '<span class="tip">Onze tip</span>' : ""}</div>
-      <div class="tekst"><h3>${p.name}</h3><p>${p.text}</p><div class="bedrag"><div><strong>${euro(p.price)}</strong><span>${p.monthly ? "per maand" : "één keer"}</span></div><div><b>${p.n} vonken</b><span>${cents(p)} cent per bericht</span></div></div>
+      <div class="tekst"><h3>${p.name}</h3><p>${p.text}</p><div class="bedrag"><div><strong>${euro(p.price)}</strong><span>${p.monthly ? "per maand" : "één keer"}</span></div><b>${p.n} vonken</b></div>
       <button type="button" class="btn ${p.tip || p.key ? "gold" : "line"}" data-i="${i}" aria-label="Kies ${p.name}">Kies</button></div></article>`;
 
   /* Zet de kaarten in root. onBuy krijgt { who, pack }. who is met wie iemand praat; onbekend mag, dan neemt de kassa de deur uit het account. */

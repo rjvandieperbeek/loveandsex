@@ -5,7 +5,7 @@
 .kaart{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:#2a1712}
 .vak{position:relative;height:300px;overflow:hidden}.vak>img{width:100%;height:100%;object-fit:cover;object-position:50% var(--y,12%)}
 .kaart .tekst{display:flex;flex-direction:column;flex:1;padding:24px 26px 26px}.prijs .tekst h3{font-size:clamp(1.6rem,2.3vw,2.1rem)}.prijs .tekst>p{margin-top:8px;color:var(--soft)}
-.bedrag{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:auto 0 18px;padding-top:22px;line-height:1.3}.bedrag strong{display:block;font:500 2.5rem/1 var(--serif);font-variant-numeric:lining-nums;color:#ffe2ad;white-space:nowrap}.bedrag span{color:var(--soft)}.bedrag b{display:block;color:var(--ivory);font-size:1.15rem}.bedrag>:last-child{text-align:right}
+.bedrag{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:auto 0 18px;padding-top:22px;line-height:1.3}.bedrag strong{display:block;font:500 2.5rem/1 var(--serif);font-variant-numeric:lining-nums;color:#ffe2ad;white-space:nowrap}.bedrag span{color:var(--soft)}.bedrag b{white-space:nowrap;color:var(--ivory);font-size:1.15rem}
 .kaart .btn{width:100%}.tip{position:absolute;top:16px;left:16px;padding:4px 13px;border-radius:9px;background:var(--gold);color:#24140d;font-weight:600;font-size:.95rem}
 .slot{display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#6a3c2a,#2a1512 72%)}.slot>div{position:relative;height:270px;aspect-ratio:350/540}.slot svg{position:absolute;inset:0;height:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,.5))}
 .slot img{position:absolute;inset:12% 14%;width:72%;height:76%;object-fit:cover;object-position:40% 0}
