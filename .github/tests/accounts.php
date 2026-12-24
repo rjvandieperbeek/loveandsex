@@ -62,7 +62,7 @@ $m = mails();
 check('oude link vervalt', $a->post('confirm', ['token' => $token])['status'] === 410);
 $token = key_from('bevestig');
 $in = $a->post('confirm', ['token' => $token]);
-check('bevestigd en binnen', ($in['ik']['naam'] ?? '') === 'Robin' && $in['ik']['credits'] === 100);
+check('bevestigd en binnen', ($in['ik']['naam'] ?? '') === 'Robin' && $in['ik']['credits'] === 5);
 check('cookie is afgeschermd', preg_match('/secure.*httponly.*samesite=lax/i', $a->set['las_sessie'] ?? '') === 1);
 check('link werkt maar een keer', $a->post('confirm', ['token' => $token])['status'] === 410);
 check('sessie werkt', $a->post('me')['ik']['mail'] === 'a@voorbeeld.nl');
