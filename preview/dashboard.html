@@ -11,11 +11,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; object-src 'none'">
   <meta name="description" content="Je eigen dashboard en profiel bij LoveAndSex.nl.">
   <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="account.css?v=20261224w">
-  <link rel="stylesheet" href="dashboard.css?v=20261224w">
-  <link rel="stylesheet" href="kaart.css?v=20261224w">
-  <link rel="stylesheet" href="prijzen.css?v=20261224w">
-<link rel="stylesheet" href="merk.css?v=20261224w">
+  <link rel="stylesheet" href="account.css?v=20261224x">
+  <link rel="stylesheet" href="dashboard.css?v=20261224x">
+  <link rel="stylesheet" href="kaart.css?v=20261224x">
+  <link rel="stylesheet" href="prijzen.css?v=20261224x">
+<link rel="stylesheet" href="merk.css?v=20261224x">
   <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="images/icoon-180.png">
 </head>
@@ -76,12 +76,12 @@
 
   <section class="band plum" id="credits">
     <div class="wide">
-      <!-- Voorbeeld: er is geen betaling en deze keuzes gaan niet naar de server. -->
       <div id="prijzen"></div>
       <div class="two after">
         <div>
           <h2>Je vonken</h2>
           <p class="soft">Je krijgt er 5 gratis om live praten te proberen. Bij vooraf geschreven gesprekken gaat er niets af. Je vonken horen bij jouw account en zijn niet over te dragen. Rondkijken, foto's en verhalen zijn vrij.</p>
+          <div id="abo" hidden><h3>Je maandpakket</h3><p id="abo-text"></p><button type="button" class="link" id="stop">Zeg op</button><button type="button" class="btn line" id="stop-yes" hidden>Ja, zeg mijn maandpakket op</button></div><p class="soft" id="r-abo" role="status"></p>
           <h3>Overzicht</h3><ul class="rows" id="log"></ul>
           <div id="bars-box"><h3>Berichten per gesprek</h3><ul class="bars" id="bars"></ul></div>
         </div>
@@ -94,7 +94,8 @@
           </div>
           <fieldset class="chips" id="cap"><legend>Mijn maximum per maand</legend></fieldset>
           <p class="total" id="total" role="status"></p>
-          <p class="soft"><strong>Kopen kan nog niet.</strong> Kijk gerust vast rond, er wordt niets betaald.</p>
+          <p class="soft" id="r-cap" role="status"></p>
+          <p class="soft" id="kassa-note"></p>
         </div>
       </div>
     </div>
@@ -133,13 +134,13 @@
   <footer class="foot"><p><strong>18+</strong> Alle companions zijn fictieve AI-personages.</p><nav aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><a href="mailto:contact@loveandsex.nl">Contact</a></nav></footer>
 </div>
 <main class="wait" id="wait"><p id="wait-text" role="status">Even je deur openen...</p><p id="wait-acts" hidden><button type="button" class="btn gold" id="retry">Probeer opnieuw</button></p></main>
-<script src="companions-data.js?v=20261224w"></script>
-<script src="app.js?v=20261224w"></script>
-<script src="verhalen.js?v=20261224w"></script>
-<script src="galerijen.js?v=20261224w"></script>
-<script src="sleutel.js?v=20261224w"></script>
-<script src="kaart.js?v=20261224w"></script>
-<script src="prijzen.js?v=20261224w"></script>
-<script src="dashboard.js?v=20261224w"></script>
+<script src="companions-data.js?v=20261224x"></script>
+<script src="app.js?v=20261224x"></script>
+<script src="verhalen.js?v=20261224x"></script>
+<script src="galerijen.js?v=20261224x"></script>
+<script src="sleutel.js?v=20261224x"></script>
+<script src="kaart.js?v=20261224x"></script>
+<script src="prijzen.js?v=20261224x"></script>
+<script src="dashboard.js?v=20261224x"></script>
 </body>
 </html>

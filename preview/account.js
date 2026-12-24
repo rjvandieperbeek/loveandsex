@@ -23,7 +23,9 @@
   let view = "in";
   /* Kwam je uit een kamer, waar je zonder account het eerste hoofdstuk speelde? Dan staat die deur al klaar en ga je na het inloggen daar verder. */
   const hoofdstuk = () => { try { const h = JSON.parse(sessionStorage.getItem("las-hoofdstuk")); return DOORS.some((d) => d.id === h?.wie) ? h : null; } catch { return null; } };
-  const straks = () => { const h = hoofdstuk(); return h ? `kamer.html#${h.wie}` : "dashboard.html"; };
+  const straks = () => { const h = hoofdstuk(); return h ? `kamer.html#${h.wie}` : kassa() ? "kassa.html" : "dashboard.html"; };
+  /* Wie bij de prijzen iets koos, gaat na het inloggen door naar de kassa. */
+  const kassa = () => { try { return !!sessionStorage.getItem("las-kassa"); } catch { return false; } };
   let door = DOORS.find((d) => d.id === hoofdstuk()?.wie) || DOORS[0];
   let mood = "verras";
   let token = "";
@@ -214,7 +216,7 @@
     await wait(600);
     $("hi").textContent = withKey ? `Deze sleutel is van jou, ${ik.naam}. ${door.name} doet open.` : `Daar ben je weer, ${ik.naam}. ${door.name} doet open.`;
     $("hello").textContent = door.hello;
-    $("verder").href = straks(); if (hoofdstuk()) $("verder").textContent = `Ga verder met ${door.name}`;
+    $("verder").href = straks(); if (hoofdstuk()) $("verder").textContent = `Ga verder met ${door.name}`; else if (kassa()) $("verder").textContent = "Ga naar de kassa";
     $("inside").hidden = false; $("main").inert = true; $("knock").disabled = true;
     $("hello").focus({ preventScroll: true }); scrollTo(0, 0);
     /* Na het inloggen gaat het vanzelf verder; een nieuwe sleutel mag je eerst rustig bekijken. */
