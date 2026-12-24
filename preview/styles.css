@@ -132,6 +132,8 @@ h2{font-size:clamp(2.1rem,3.6vw,3.1rem);letter-spacing:-.015em}
 .shot:hover img{transform:scale(1.03)}
 .shot-secret{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;aspect-ratio:3/4;padding:20px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at 50% 38%,rgba(217,182,124,.2),transparent 58%),var(--aubergine);text-align:center}
 .shot-secret svg{width:76px;fill:var(--night);stroke:var(--gold);stroke-width:.7;stroke-linejoin:round}
+.shot-options{display:grid;gap:12px;width:min(210px,100%)}
+.shot-options .btn[aria-disabled]{opacity:.45;text-decoration:line-through;cursor:default}
 .shot-new img{animation:shot-in .9s ease-out}
 @keyframes shot-in{from{opacity:0;transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.shot-new img{animation:none}}
