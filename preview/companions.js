@@ -26,7 +26,9 @@
   /* Fotogalerij uit galerijen.js. Zonder foto's blijft het hele blok verborgen. */
   const gallery = window.LAS_GALLERIES[c.id];
   if (gallery) {
-    const { photos } = gallery;
+    /* Geheime foto's komen er pas bij als de bezoeker op de knop klikt. */
+    const opened = new Set(gallery.photos.filter((p) => !p.secret));
+    let photos = [...opened];
     const picture = (p, sizes, lazy) => {
       const img = el("img");
       const base = `images/galerij/${c.id}-${p.file}`;
@@ -98,15 +100,35 @@
     document.body.append(viewer);
 
     $("gallery-title").textContent = gallery.title;
-    $("gallery-sub").textContent = `${c.name} stuurde er steeds een berichtje bij. Open een foto om hem groot te bekijken.`;
-    $("gallery").append(...photos.map((p, i) => {
-      const li = el("li");
+    $("gallery-sub").textContent = gallery.sub || `${c.name} stuurde er steeds een berichtje bij. Open een foto om hem groot te bekijken.`;
+    $("gallery").dataset.count = gallery.photos.length;
+    const shot = (p) => {
       const open = el("button", "shot");
       open.type = "button";
       open.append(picture(p, "(max-width: 700px) 78vw, (max-width: 1180px) 44vw, 320px", true));
       open.setAttribute("aria-label", `Bekijk groot: ${p.alt}`);
-      open.addEventListener("click", () => { show(i); viewer.showModal(); });
-      li.append(open, el("p", "shot-place", p.place), el("p", "shot-say", p.say));
+      open.addEventListener("click", () => { show(photos.indexOf(p)); viewer.showModal(); });
+      return open;
+    };
+    const secretShot = (p) => {
+      const box = el("div", "shot-secret");
+      const accept = el("button", "btn btn-gold", p.secret);
+      accept.type = "button";
+      accept.addEventListener("click", () => {
+        opened.add(p);
+        photos = gallery.photos.filter((x) => opened.has(x));
+        const open = shot(p);
+        open.classList.add("shot-new");
+        box.replaceWith(open);
+        open.focus({ preventScroll: true });
+      });
+      box.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-2.6 9.3L8 21h8l-1.4-8.7A5 5 0 0 0 12 3z"/></svg>`;
+      box.append(accept);
+      return box;
+    };
+    $("gallery").append(...gallery.photos.map((p) => {
+      const li = el("li");
+      li.append(p.secret ? secretShot(p) : shot(p), el("p", "shot-place", p.place), el("p", "shot-say", p.say));
       return li;
     }));
     $("fotos").hidden = false;
