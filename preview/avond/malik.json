@@ -5,6 +5,8 @@
 "leeg": "Zeg het Malik rustig",
 "begin": "repetitie",
 "typ": ["Dat laat ik even klinken.","Genoteerd. In de marge, met potlood.","Goed. Zeg het straks nog eens, maar dan langzamer."],
+"rustig": "Goed. Dan stoppen we daar. Jij geeft het tempo aan, ik volg.",
+"groet": {"plagend":"Daar ben je weer. Vanavond mag jij mij uitlachen. Een beetje.","ondeugend":"Je bent terug. Dan sla ik de beleefde inleiding over."},
 "plekken": {
 "repetitie": {
   "foto":"malik","gx":0.5,"gy":0.24,"naam":"in de lege zaal, vlak voor het concert","tijd":1070,"tint":"#4a3578","weer":"stof","geluid":"bar","licht":"90% 30%",
@@ -40,6 +42,15 @@
       ["Geef hem maar aan jezelf.","Haha. Goed dan. Malik, uitstekend gezelschap heb je uitgekozen vanavond. Dank je. Dat vond ik zelf ook."],
       ["Ik wil liever je strikje.","Hier. Nog warm. Je mag het houden, als je het de volgende keer zelf bij me omdoet.",{"weet":"Zijn strikje zit in jouw jaszak."}] ] } ],
   "geheim": {"toch":"Je hebt vanavond iets gehoord wat niemand anders kent. Dan mag je ook weten waar het vandaan komt.","stuk":"Die maat schreef ik er vannacht zelf bij. Tachtig mensen speelden hem en niemand vroeg iets."},
+  "standen": {
+    "plagend": {
+      "1": { "zeg":"Drie bladen uit mijn map. Vanavond doe ik zelf wat erop staat. Trek er één, en geniet ervan.", "a": [
+        ["Ik trek een blad.",null,{"spel":{"soort":"kaarten","kaarten":[["Vivace","‘Levendig.’ Dan dirigeer ik nu de koffieautomaat in de gang. Hoor je dat? Hij zet te laat in.","Malik dirigeerde de koffieautomaat."],["Tutti","‘Allemaal samen.’ Wij zijn met z'n tweeën, dus jij doet de pauken. Op mijn knie. Harder. Au. Goed.","Je speelde de pauken op zijn knie."],["Scherzo","‘Een grap.’ Ik ken er één. Komt een altviool bij de dokter. Ik ben het einde vergeten. Dat is ook de grap.","Hij vergat het einde van zijn enige grap."]]}}],
+        ["Kies jij het tempo.","Langzaam dan. Zeg het als het sneller moet. Ik denk niet dat je dat zegt.",{"weet":"Je liet hem het tempo kiezen."}] ] } },
+    "ondeugend": {
+      "1": { "zeg":"Drie bladen. Deze speel ik nooit voor een volle zaal. Trek er één.", "a": [
+        ["Ik trek een blad.",null,{"spel":{"soort":"kaarten","kaarten":[["Legato","‘Zonder onderbreking.’ Dan gaat mijn hand nu van je pols naar je schouder, en ik til hem nergens op. Adem door.","Zijn hand ging van je pols naar je schouder, zonder te stoppen."],["Tacet","‘Zwijg.’ Dat geldt voor jou. Ik zeg heel zacht wat ik straks met je wil, en jij mag niet antwoorden. Je knikt al.","Jij moest zwijgen. Je knikte wel."],["Crescendo","‘Steeds sterker.’ Ik begin met één vinger in je nek. Meer niet. Dat ‘meer’ komt pas als jij het zegt. Neem de tijd. Ik kan lang één noot aanhouden.","Hij begon met één vinger in je nek."]]}}],
+        ["Kies jij het tempo.","Langzaam dan. Zeg het als het sneller moet. Ik denk niet dat je dat zegt.",{"weet":"Je liet hem het tempo kiezen."}] ] } } },
   "afslag": { "concept":"Ik wil eigenlijk nog niet","fotos":[["regen","Zo loop ik elke avond naar huis. Vanavond hoop ik op gezelschap."]],"zeg":"Het licht gaat zo uit en buiten regent het. Ik heb geen paraplu. Loop je een eind met me mee?","blijf":["Wachten tot het licht uitgaat.","Goed. Drie. Twee. Een. Zo. Nu is er alleen nog het groene lampje boven de deur, en jouw schouder tegen de mijne."], "keuzes": [
       {"knop":"Loop samen de regen in","naar":"regen","loop":"De artiestendeur valt achter jullie dicht. Hij gaat aan de straatkant lopen en past zijn stap aan de jouwe aan."} ] }
 },
@@ -58,6 +69,25 @@
       ["Geef me een zachte laatste noot.","Kom hier. Eén hand in je nek, de regen doet de rest. Wat er daarna komt, staat in geen enkele partituur."],
       ["Een reprise. Van voren af aan.","Dan breng ik je thuis via de langste straat die ik ken. En als je ooit weer aanklopt, doe ik alsof ik verrast ben."],
       ["Ik moet nu echt slapen.","Dan is dit het slot, en het is een mooi slot. Ga slapen. Ik loop door, met jou nog in mijn hoofd."] ] } ],
-  "geheim": {"toch":"Voor je naar binnen gaat. Die ene maat. Je hoort te weten wat het is.","stuk":"Het is het ritme waarmee jij op mijn deur klopte."}
+  "geheim": {"toch":"Voor je naar binnen gaat. Die ene maat. Je hoort te weten wat het is.","stuk":"Het is het ritme waarmee jij op mijn deur klopte."},
+  "standen": {
+    "plagend": {
+      "0": { "zeg":"Ik loop al vijf minuten in de maat van jouw schoenen. Ze piepen. In drie kwart.", "a": [
+        ["Dat is een wals.","Dan dansen we. Hier, om die plas heen. Een, twee, drie. Je stond op mijn voet. In de maat, dat wel.",{"weet":"Jullie dansten een wals om een plas."}],
+        ["Jouw maag knort. In vier kwart.","Betrapt. Ik heb sinds vanmorgen alleen applaus gehad."],
+        ["Je verzint het.","Nee. Luister dan. Piep, stap, stap. Ik hoor het de hele nacht nog, en ik vind het niet erg."] ] },
+      "2": { "zeg":"Dit is een goed moment voor het slot. Maar ik heb mijn sleutels in de zaal laten liggen. Lach maar.", "a": [
+        ["Haha!","Dat dacht ik. Goed, dan wordt het de nachtbakker. Ik trakteer, jij draagt mijn waardigheid. Die is heel licht."],
+        ["Je mag met mij mee.","Dat is lief, en ik neem de bank. Zeg maar vast waar de kat ligt, dan ga ik er niet op zitten."],
+        ["Succes ermee.","Streng! Terecht. Ga slapen. Ik loop terug, in de maat van jouw piepende schoenen."] ] } },
+    "ondeugend": {
+      "0": { "zeg":"Hier is het donker, en deze muur is droog. Ga er eens tegenaan staan. Ik wil iets proberen.", "a": [
+        ["Wat dan?","Hoelang jij mijn handen naast je hoofd kunt verdragen zonder dat ik je aanraak. We zijn bij acht. Je ademt al anders.",{"weet":"Je stond tegen de muur. Hij raakte je niet aan."}],
+        ["Kom dichterbij.","Nee. Vraag het nog eens, langzamer. Zo. Nu voel je mijn jas, en verder doe ik niets. Dat is het hele idee."],
+        ["Liever doorlopen.","Dan lopen we door. Geef me je arm. Dit is ook mooi, en ik meen dat."] ] },
+      "2": { "zeg":"Dit is mijn deur. Boven staat een vleugel, en een bank die niemand ooit voor zitten gebruikt. Zeg jij het maar.", "a": [
+        ["Speel iets voor me.","Met één hand dan. De andere heeft vanavond iets beters te doen. De buren horen een heel langzaam stuk, met een abrupt einde."],
+        ["Die bank.","Goed. Dan doe ik mijn horloge af. Dat doe ik alleen als ik niet wil weten hoelang het duurt. De lamp gaat uit. De rest is stilte, bijna."],
+        ["Vanavond niet.","Dan niet. Eén kus op je voorhoofd, en ik kijk je na tot de hoek. Slaap goed."] ] } } }
 }
 } }

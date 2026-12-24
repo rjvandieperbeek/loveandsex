@@ -5,6 +5,8 @@
 "haar": "Haar",
 "hem": "haar",
 "denkt": "Romy verzint iets brutaals",
+"rustig": "Prima. Handen op de bar, tempo omlaag. Jij zegt waar we het over hebben.",
+"groet": {"plagend":"Daar heb je de verliezer van de vorige keer. Revanche?","ondeugend":"Deur dicht, jij. Ik heb de hele dag slechte ideeën verzameld en ze gaan allemaal over jou."},
 "plekken": {
 "markt": {
   "foto":"romy-munt","gx":0.5,"gy":0.29,"naam":"op de antiekmarkt, laatste zon","tijd":1062,"tint":"#55511f","weer":"stof","geluid":"bar","licht":"96% 6%",
@@ -40,6 +42,17 @@
       ["Dat je minder stoer bent dan je doet.","Zeg dat nog eens en je krijgt geen olijven meer. Zachter. En iets dichterbij.",{"weet":"Je vindt haar minder stoer dan ze doet."}],
       ["Dat ik hier voorlopig blijf.","Mooi. Die kruk is vanaf nu van jou. Ik laat je naam er niet in zetten. Nog niet."] ] } ],
   "geheim": {"toch":"Je kijkt alsof je iets van me wilt weten. Hier. Zeg niet dat ik nooit iets geef.","stuk":"Ik speel alleen vals als ik iets heel graag wil."},
+  "standen": {
+    "plagend": {
+      "0": { "zeg":[["eend",true,"{eend} zit naast de kassa en heeft om je gelachen. "],"Raad eens wat ik in je glas doe. Fout geraden, dan drink je het toch op."], "a": [
+        ["Augurk.","Hoe weet jij dat?! Er zit altijd augurk in. Drink op. Trek dat gezicht nog eens, die was prachtig.",{"weet":"Je proefde augurk in haar cocktail."}],
+        ["Iets lekkers.","Fout. Nou ja, half. Ik heb er een parasolletje in gezet, dat maakt alles goed."],
+        ["Drink jij het eerst.","Ha. Slim. Dat was dus voor jou. Bah. Goed, we beginnen opnieuw, met echte drank."] ] } },
+    "ondeugend": {
+      "0": { "zeg":[["eend",true,"Ik heb {eend} omgedraaid, die hoeft niet alles te zien. "],"Ik zit vanavond aan jouw kant van de bar. Op de bar, om precies te zijn. Waar kijk je naar?"], "a": [
+        ["Naar je benen.","Eerlijk. Die hangen precies aan weerszijden van jouw kruk. Schuif eens aan. Nog wat, als je durft. Zo. Nu weet ik ook niet meer wat ik ging inschenken.",{"weet":"Je keek naar haar benen en gaf het toe."}],
+        ["Naar je ogen.","Knap gelogen, en je hield het bijna drie tellen vol. Probeer het nog eens als ik mijn schoen uitschop."],
+        ["Dat zeg ik niet.","Hoeft niet. Je oren zeggen het al, die zijn vuurrood. Ik ga ze straks eens van dichtbij bekijken. Met mijn tanden."] ] } } },
   "afslag": { "concept":"Ik wil eigenlijk dat het munt","zeg":"Tijd voor de munt. Kop: de kaarttafel. Munt: ik draai de deur op slot en we doen nog één weddenschap, met z'n tweeën. Durf je te gooien?","munt":true,"blijf":["Ik kies liever zelf.","Eerlijk. Kies maar. Dan vertel ik iedereen dat de munt het deed.",{"m":{"zelf":1},"weet":"Jij koos zelf, zonder munt."}],"fotos":[["kaart","Win jij, dan mag je me één ding vragen. Win ik, dan zeg je geen nee tegen nog een drankje. En ik speel vals."],[null,"Deze foto zie je alleen als je de weddenschap aanneemt."]], "keuzes": [
       {"knop":"Schuif aan de kaarttafel","kant":"Kop","naar":"kaart","loop":"Achterin brandt één lage lamp. Ze trekt een stoel naar achteren, precies naast die van haar."},
       {"knop":"Ik neem de weddenschap aan","kant":"Munt","naar":"slot","loop":"De laatste gast zwaait. Zij pakt de sleutel, en jouw hand om hem mee om te draaien."} ] }
@@ -58,7 +71,24 @@
       ["Dat je je haar losmaakt.",[["haar",1,"Twee spelden, weet je nog? "],"Eén. Twee. Zo. Nu zeg je ineens niks meer."]],
       ["Nog zo'n avond.","Die had je al. Kies er iets bij. Ik ben in een gulle bui en die duurt nooit lang."],
       ["Jou.","Dan moet je wel naar deze kant van de tafel komen. Ik heb vanavond genoeg gelopen."] ] } ],
-  "geheim": {"toch":"Goed, ik hou het niet meer. Het laatste stukje.","stuk":{"eerst":[["zelf",1,"Allebei mijn munten zijn vals. En toen koos jij gewoon zelf."],"Allebei mijn munten zijn vals. Ik wist allang waar jij zou uitkomen."]}}
+  "geheim": {"toch":"Goed, ik hou het niet meer. Het laatste stukje.","stuk":{"eerst":[["zelf",1,"Allebei mijn munten zijn vals. En toen koos jij gewoon zelf."],"Allebei mijn munten zijn vals. Ik wist allang waar jij zou uitkomen."]}},
+  "standen": {
+    "plagend": {
+      "0": { "zeg":"Drie kaarten. Ik heb ze zelf gemaakt, dus reken op niets normaals. Draai er één om.", "a": [
+        ["Ik trek een kaart.",null,{"spel":{"soort":"kaarten","kaarten":[["Zing","‘Zing.’ Het refrein van iets vreselijks. Harder! Daar komt de politie nooit meer van terug.","Je zong voor haar. Vreselijk, zei ze."],["Dreig","‘Kijk gevaarlijk.’ Dat is je gevaarlijke blik? Ik zou je zo een koekje geven.","Jouw gevaarlijke blik kreeg een koekje."],["Eer","‘Buig voor de winnaar.’ Dat ben ik. Dieper. Ja, zo. Ik ga dit nooit meer normaal vinden.","Je maakte een buiging voor haar."]]}}],
+        ["Welke moet ik pakken van jou?","De middelste. Of juist niet. Kijk eens goed naar mijn gezicht. Nee, hoger."] ] },
+      "2": { "zeg":"Laatste ronde. Ik heb verloren en ik kan er heel slecht tegen. Wat wil je hebben?", "a": [
+        ["Zeg dat ik beter ben.","Je bent... Je bent be... Ik krijg het niet uit mijn mond. Neem de olijven. Allemaal."],
+        ["Een dans op de tafel.","Die tafel houdt één persoon. Jij dan. Ik klap wel. Hup!"],
+        ["Mijn jas.","Die krijg je. De knopen heb ik verkeerd dichtgedaan, als wraak. Welterusten, valsspeler."] ] } },
+    "ondeugend": {
+      "0": { "zeg":"Drie kaarten. De nette heb ik eruit gehaald. Draai er één om, en geen spijt achteraf.", "a": [
+        ["Ik trek een kaart.",null,{"spel":{"soort":"kaarten","kaarten":[["Inzet","‘Eén kledingstuk.’ Ik begin. Mijn strik. Heel langzaam. Nu jij. Een sok telt niet, lafaard.","De inzet was één kledingstuk. Een sok telde niet."],["Hals","‘Een zoen, niet op de mond.’ Ik kies de plek. Hier, onder je oor. En dan ineens weer rechtop, alsof er niets gebeurd is.","Ze zoende je onder je oor en deed alsof er niets was."],["Schoot","‘Van stoel wisselen.’ Er is maar één stoel vrij en daar zit jij op. Dat kwam goed uit. Ik deel de kaarten wel van hier.","Romy deelde de kaarten vanaf jouw schoot."]]}}],
+        ["Welke moet ik pakken van jou?","De middelste. Of juist niet. Kijk eens goed naar mijn gezicht. Nee, hoger."] ] },
+      "2": { "zeg":"Laatste ronde. Ik heb verloren, en ik betaal mijn schulden altijd. Zeg maar hoe.", "a": [
+        ["Kom hier zitten.","Dichterbij kan niet. O, dat kan dus wel. Doe die lamp omlaag. Mijn stem ook. Vanaf hier vertel ik niks meer."],
+        ["Verlies nog een keer.","Met plezier. Er zitten nog vier knopen in dit spel en ik ben hopeloos slecht vanavond. Eén. Zie je? Alweer verloren. Licht uit."],
+        ["Ik scheld het kwijt.","Dat is het gemeenste wat je kon zeggen. Nu blijf ik je iets schuldig. Ga slapen, en denk eraan. Ik doe dat ook."] ] } } }
 },
 "slot": {
   "foto":"romy-sleutel","gx":0.54,"gy":0.16,"naam":"in haar bar, de deur op slot","tijd":1455,"tint":"#1f4a33","weer":"stof","geluid":"plaat","licht":"4% 34%",
@@ -75,6 +105,17 @@
       ["Kom maar op.",null,{"spel":{"soort":"kijk","duur":9,"win":"Oké, ik keek weg. Expres. Ik verlies nooit, dus maak er iets moois van.","verlies":"Jij keek weg! Dan heb ik gewonnen, en jij weet wat dat betekent. Kom hier.","wint":{"weet":"Romy keek als eerste weg. Expres."},"verliest":{"weet":"Jij keek als eerste weg."}}}],
       ["Dan willen we allebei verliezen.","Precies, het spel is stuk. Gelijkspel dan. Kom hier."],
       ["Ik hou het bij een drankje.","Ook goed. Dan wordt het een heel langzaam drankje. Proost, op jou."] ] } ],
-  "geheim": {"toch":"Goed, ik hou het niet meer. Het laatste stukje.","stuk":{"eerst":[["zelf",1,"Allebei mijn munten zijn vals. En toen koos jij gewoon zelf."],"Allebei mijn munten zijn vals. Ik wist allang waar jij zou uitkomen."]}}
+  "geheim": {"toch":"Goed, ik hou het niet meer. Het laatste stukje.","stuk":{"eerst":[["zelf",1,"Allebei mijn munten zijn vals. En toen koos jij gewoon zelf."],"Allebei mijn munten zijn vals. Ik wist allang waar jij zou uitkomen."]}},
+  "standen": {
+    "plagend": {
+      "0": { "concept":"Je mag altijd","zeg":"De deur zit op slot. Eén woord en hij gaat open. Al heb ik de sleutel net in mijn eigen drankje laten vallen.", "a": [
+        ["Ik doe de weddenschap.","Zonder te knipperen. Goed. Dan zet ik de muziek zachter, en de lampen ook."],
+        ["Wat is de inzet?",null,{"spel":{"soort":"kaarten","kaarten":[["Vis","‘Vis de sleutel eruit.’ Met een rietje. Serieus. Ik heb nog nooit iemand zo geconcentreerd gezien.","Je viste haar sleutel op met een rietje."],["Rol","‘Ruil van rol.’ Jij bent nu Romy. Doe eens brutaal. Nee, dat was beleefd. Nog eens.","Je speelde Romy. Veel te beleefd."],["Mop","‘Jouw slechtste mop.’ Au. Die was echt erg. Nog één.","Je vertelde haar je slechtste mop."]]}}],
+        ["Laat eerst de sleutel zien.","Hier, aan mijn vinger. Hij blijft de hele avond binnen handbereik. Van jou, bedoel ik."] ] } },
+    "ondeugend": {
+      "0": { "concept":"Je mag altijd","zeg":"De deur zit op slot. Eén woord van jou en hij gaat open. Tot die tijd gelden mijn huisregels, en die zijn slecht.", "a": [
+        ["Ik doe de weddenschap.","Zonder te knipperen. Goed. Dan zet ik de muziek zachter, en de lampen ook."],
+        ["Wat is de inzet?",null,{"spel":{"soort":"kaarten","kaarten":[["Koud","‘IJsblokje.’ Doe je pols eens open. Zo. Ik laat het los en kijk hoever het komt. Niet bewegen.","Een ijsblokje liep over je pols. Je mocht niet bewegen."],["Knoop","‘Eén knoop.’ Van mij of van jou, dat staat er niet bij. Laten we doen alsof er ‘en’ staat.","De kaart zei: één knoop. Jullie lazen: twee."],["Stil","‘Geen geluid maken.’ Ik ga nu iets in je oor zeggen, en jij houdt je mond. Dat werd dus een zucht. Verloren.","Je moest stil zijn. Dat lukte niet."]]}}],
+        ["Laat eerst de sleutel zien.","Hier, aan mijn vinger. Hij blijft de hele avond binnen handbereik. Van jou, bedoel ik."] ] } } }
 }
 } }

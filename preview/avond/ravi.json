@@ -5,6 +5,8 @@
 "leeg": "Maak Ravi aan het lachen",
 "begin": "backstage",
 "typ": ["Oké, die steel ik. Je krijgt tien procent.","Wacht. Dat was grappiger dan mijn hele eerste akte.","Ik had een antwoord. Toen keek je zo, en nu is het weg."],
+"rustig": "Oké. Grappen uit, gas eraf. Echt. Zeg maar waar jij zin in hebt.",
+"groet": {"plagend":"Jij weer! Ik heb nieuwe grappen. Drie ervan gaan over jou en je gaat ze allemaal ontkennen.","ondeugend":"Jij weer. Ik heb thuis geoefend om je níét aan te staren. Je ziet hoe dat gaat."},
 "plekken": {
 "backstage": {
   "foto":"ravi-backstage","gx":0.48,"gy":0.2,"naam":"backstage, tien minuten voor hij op moet","tijd":1190,"tint":"#6b4a18","weer":"stof","geluid":"bar","licht":"10% 20%",
@@ -40,6 +42,23 @@
       ["Toen je naar mij keek.","Jij keek ook. Dat telt als een gesprek. Het beste van de avond, en er zat geen grap in."],
       ["Nu.","Nu? Met zweet op mijn voorhoofd en een stofzuiger naast me? Zeg dat nog eens. Langzaam. Voor het archief."] ] } ],
   "geheim": {"toch":"Er viel een stilte halverwege de show. Daar hoort een uitleg bij.","stuk":"Ik zei hem vanavond bijna op het podium. Toen keek ik naar jou en viel ik stil."},
+  "standen": {
+    "plagend": {
+      "1": { "zeg":"Mijn strafkaartjes. Voor mensen die niet hard genoeg klapten. Ik hoorde jou niet, dus trek er één.", "a": [
+        ["Ik trek er één.",null,{"spel":{"soort":"kaarten","kaarten":[["Klap alsnog","Nu? In een lege zaal? Ja! Harder! Bis! Kijk, ik buig al. Ik kan hier uren mee doorgaan.","Je klapte alsnog, in een lege zaal."],["Doe mij na","Zo loop ik niet! Zo loop ik wél? O nee. Hoelang weet iedereen dit al?","Je deed zijn loopje na. Het klopte precies."],["Verzin een grap","‘Loopt Ravi een bar in.’ En toen? Dat was hem? Dat is de wreedste grap die ik ooit heb gehoord.","Jouw grap was wreed. Hij gebruikt hem morgen."]]}}],
+        ["Verzin er zelf één.","‘Vraag of je nog meegaat.’ Kijk eens aan, die staat er echt. In mijn eigen handschrift. Wat een toeval."] ] },
+      "2": { "zeg":"Vraagje: wanneer moest je het hardst om me lachen? En zeg niet ‘toen je opkwam’.", "a": [
+        ["Toen je opkwam.","Ik zei nog zo... Goed. Die was raak. Ik struikelde over de kabel, dat was kunst.",{"weet":"Je lachte het hardst toen hij opkwam."}],
+        ["Ik lachte uit medelijden.","Medelijden telt gewoon mee in de kaartverkoop, hoor. Dank je wel."],
+        ["Om je moeder.","Iedereen altijd om mijn moeder! Ze vraagt volgende maand gage."] ] } },
+    "ondeugend": {
+      "1": { "zeg":"Dit zijn de kaartjes die ik van mijn manager moest weggooien. Ze lagen toevallig nog in mijn sok. Trek er één.", "a": [
+        ["Ik trek er één.",null,{"spel":{"soort":"kaarten","kaarten":[["Zeg het hardop","Goed. Ik wilde vanavond halverwege van het podium stappen, naar jouw stoel, en dan heel lang niet meer grappig zijn.","Hij wilde halverwege de show naar jouw stoel."],["Knoopje raden","Eén van mijn knoopjes zit los. Zoek maar uit welke. Koud. Koud. Warm. O, je begint onderaan. Oké.","Je zocht het losse knoopje. Onderaan beginnend."],["Steeds dichterbij","Zeg maar ‘kom’, dan zet ik één stap. Kom. Kom. Dat waren er drie, ik telde mee. Zo dichtbij ben ik nog nooit grappig geweest.","Je zei drie keer ‘kom’. Hij kwam drie keer."]]}}],
+        ["Verzin er zelf één.","‘Vraag of je nog meegaat.’ Kijk eens aan, die staat er echt. In mijn eigen handschrift. Wat een toeval."] ] },
+      "2": { "zeg":"Zaal leeg, deur op de knip, en de spot staat op jou. Wat doe je als er niemand kijkt behalve ik?", "a": [
+        ["Jou het podium op trekken.","Aan mijn kraag! Dat stond niet in mijn script. Trek nog eens. Ik vergeet zo mijn naam, en die staat op de poster.",{"weet":"Je trok hem aan zijn kraag het podium op."}],
+        ["Langzaam mijn jas uit.","O. Eén mouw. Ik had hier een grap. Tweede mouw. Ik had hier een hele carrière."],
+        ["Een buiging, en dan weg.","Perfecte timing. Dat kan ik niet verbeteren. Kom, frisse lucht."] ] } } },
   "afslag": { "concept":"Mag ik je gewoon","fotos":[["karaoke","Bewijs van vorige maand. Ik won niet. Er was geen wedstrijd."]],"zeg":"Om de hoek zit een karaokebar met de slechtste microfoon van de stad. Eén liedje. Samen, of ik eerst?","blijf":["Nog even op dit podium.","Kom er dan op. Zo voelt het dus. Warm licht, en je ziet niemand. Alleen jou, nu. Dat is nieuw."], "keuzes": [
       {"knop":"Samen, op één microfoon","naar":"karaoke","m":{"zing":"samen"},"loop":"Zijn arm ligt al om je schouder voor jullie buiten zijn. Hij oefent het refrein. Ergens begint een hond mee te doen."},
       {"knop":"Hij eerst","naar":"karaoke","m":{"zing":"eerst"},"loop":"Onderweg maakt hij een lijstje met liedjes. Er staan er acht op. Zeven gaan over jou, beweert hij."} ] }
@@ -59,6 +78,17 @@
       ["Je ziet er nog steeds goed uit.","Bij tl-licht! Dat komt op de poster. Kom, we lopen. Ik weet een plek met warme samosa's en heel weinig licht."],
       ["Eerst die kus.","Kom hier. Zie je, ik maak er niet eens een grap over. De barman doet het licht alweer uit."],
       ["Naar huis, slapen.","Eerlijk, en met stijl gezegd. Ik loop mee tot de hoek en daar zwaai ik veel te lang. Slaap lekker, jij."] ] } ],
-  "geheim": {"toch":"Ik moet je nog iets geven. Het is niet grappig.","stuk":"Hij was: ‘Ik hoopte al dat jij het was.’ Geen grap. Daarom durfde ik niet."}
+  "geheim": {"toch":"Ik moet je nog iets geven. Het is niet grappig.","stuk":"Hij was: ‘Ik hoopte al dat jij het was.’ Geen grap. Daarom durfde ik niet."},
+  "standen": {
+    "plagend": {
+      "2": { "zeg":"De grote lampen gaan aan en jij hebt glitter op je neus. Ik ook, hoor ik nu. Wat is het plan?", "a": [
+        ["Zo over straat.","Ja! Twee discobollen op zoek naar friet. Als iemand kijkt, zwaai je. Koninklijk."],
+        ["Haal het eraf.","Hou stil. Nu zit het overal. Je oren doen mee. Dit is mijn beste werk."],
+        ["Naar bed, glitterneus.","Morgen zit het in je kussen en dan denk je: was dat echt? Ja. Slaap lekker."] ] } },
+    "ondeugend": {
+      "2": { "zeg":"De barman geeft me de sleutel en gaat naar huis. Eén microfoon, één rode lamp en jij. Ik voel een heel slecht idee opkomen.", "a": [
+        ["Vertel het in de microfoon.","Dan hoort de hele straat waar ik je wil zoenen. In volgorde. Eén: hier. Twee, die fluister ik toch maar. Zet het geluid uit. En de lamp."],
+        ["Ik had het eerst.","Jij hebt altijd het eerst. Daarom loop ik al de hele avond achter je aan. Kom hier. De karaokemachine zingt zelf wel verder."],
+        ["Bewaar het idee.","Dat kan ik goed. Ik zet het bij die openingszin. Kom, ik loop mee tot de hoek, met mijn handen netjes in mijn zakken."] ] } } }
 }
 } }
