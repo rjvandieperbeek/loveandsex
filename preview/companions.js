@@ -26,8 +26,8 @@
   /* Fotogalerij uit galerijen.js. Zonder foto's blijft het hele blok verborgen. */
   const gallery = window.LAS_GALLERIES[c.id];
   if (gallery) {
-    /* Geheime foto's komen er pas bij als de bezoeker op de knop klikt. */
-    const opened = new Set(gallery.photos.filter((p) => !p.secret));
+    /* Geheime foto's komen er pas bij als de bezoeker op de knop klikt of goed raadt. */
+    const opened = new Set(gallery.photos.filter((p) => !p.secret && !p.guess));
     let photos = [...opened];
     const picture = (p, sizes, lazy) => {
       const img = el("img");
@@ -110,25 +110,41 @@
       open.addEventListener("click", () => { show(photos.indexOf(p)); viewer.showModal(); });
       return open;
     };
-    const secretShot = (p) => {
+    const secretShot = (p, line) => {
       const box = el("div", "shot-secret");
-      const accept = el("button", "btn btn-gold", p.secret);
-      accept.type = "button";
-      accept.addEventListener("click", () => {
+      const reveal = () => {
         opened.add(p);
         photos = gallery.photos.filter((x) => opened.has(x));
         const open = shot(p);
         open.classList.add("shot-new");
         box.replaceWith(open);
+        line.textContent = p.say;
         open.focus({ preventScroll: true });
-      });
-      box.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 0-2.6 9.3L8 21h8l-1.4-8.7A5 5 0 0 0 12 3z"/></svg>`;
-      box.append(accept);
+      };
+      const choice = (label, hint) => {
+        const b = el("button", p.guess ? "btn btn-line" : "btn btn-gold", label);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          if (!hint) return reveal();
+          line.textContent = hint;
+          b.setAttribute("aria-disabled", "true");
+        });
+        return b;
+      };
+      const icon = p.guess ? "M10 3h4v4h-4zM9 7h6v2c3 1 4 3 4 5v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5c0-2 1-4 4-5z" : "M12 3a5 5 0 0 0-2.6 9.3L8 21h8l-1.4-8.7A5 5 0 0 0 12 3z";
+      box.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>`;
+      if (p.guess) {
+        const options = el("div", "shot-options");
+        options.append(...p.guess.options.map(([label, hint]) => choice(label, hint)));
+        box.append(options);
+      } else box.append(choice(p.secret));
       return box;
     };
     $("gallery").append(...gallery.photos.map((p) => {
       const li = el("li");
-      li.append(p.secret ? secretShot(p) : shot(p), el("p", "shot-place", p.place), el("p", "shot-say", p.say));
+      const line = el("p", "shot-say", p.guess ? p.guess.ask : p.say);
+      if (p.guess) line.setAttribute("aria-live", "polite");
+      li.append(p.secret || p.guess ? secretShot(p, line) : shot(p), el("p", "shot-place", p.place), line);
       return li;
     }));
     $("fotos").hidden = false;
