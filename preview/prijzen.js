@@ -1,5 +1,5 @@
 /* Prijzen: "Kies je avond". Eén lijst voor de homepage (#lidmaatschappen) en het profiel (dashboard.html#credits).
-   De prijzen zijn goedgekeurd, maar kopen staat uit: er wordt niets verstuurd, bewaard of betaald.
+   De knop gaat naar de kassa (kassa.html). Zijn er geen sleutels van een betaalbedrijf, dan is die een voorbeeld. De server rekent met zijn eigen lijst, PAKKETTEN in api/betalen.php.
    Elk personage heeft vijf foto's en vijf zinnen, in de volgorde van PACKS. De geheime foto van Romy en de jazzclub van Samira
    staan hier bewust niet bij, want die moet je op hun profiel zelf verdienen. */
 (() => {
@@ -33,8 +33,16 @@
   };
   const PLATE = `<svg class="plaat" viewBox="0 0 350 540" aria-hidden="true"><defs><linearGradient id="messing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d5430"/><stop offset=".35" stop-color="#e9c88c"/><stop offset=".6" stop-color="#b98549"/><stop offset="1" stop-color="#5f3c20"/></linearGradient></defs><path fill="url(#messing)" fill-rule="evenodd" d="M150 0H200A150 150 0 0 1 350 150V390A150 150 0 0 1 200 540H150A150 150 0 0 1 0 390V150A150 150 0 0 1 150 0ZM120 286L70 470H280L230 286A115 115 0 1 0 120 286Z"/></svg>`;
 
+  /* Een eigen bedrag volgt dezelfde treden als de pakketten. */
+  const sparksFor = (n) => Math.floor(n * (n >= 20 ? 25 : n >= 10 ? 20 : 15));
+  /* Onthoudt de keuze in deze browser en gaat naar de kassa. Zonder sleutel maak je die eerst. */
+  const toTill = ({ who, pack, own }) => {
+    try { sessionStorage.setItem("las-kassa", JSON.stringify(own ? { wie: who, bedrag: own.price } : { wie: who, pakket: pack })); } catch { /* opslag uit */ }
+    location.href = window.LAS.signedIn ? "kassa.html" : "account.html#registreren";
+  };
+
   /* Zet de keuze in root. onPick krijgt elke keer het gekozen pakket. */
-  window.LAS_PRICES = { PACKS, euro, mount(root, { who = "sophie", onPick } = {}) {
+  window.LAS_PRICES = { PACKS, euro, sparksFor, toTill, scene: (id, i) => photo(SCENES[id][i][0], 1086).replace("-1086.webp", ""), mount(root, { who = "sophie", onPick, onBuy } = {}) {
     const people = window.COMPANIONS;
     let person = people.find((c) => c.id === who);
     let index = 1;
@@ -110,13 +118,7 @@
       if (!b) return;
       if (b.dataset.id) person = people.find((c) => c.id === b.dataset.id);
       else if (b.dataset.i) { index = +b.dataset.i; own = null; }
-      else {
-        const a = document.createElement("a");
-        a.href = window.LAS.talkLink(person.id);
-        a.textContent = `Praat alvast gratis met ${person.name}`;
-        $(".uit").replaceChildren("Kopen kan nog niet. ", a);
-        return;
-      }
+      else if (onBuy) { onBuy({ who: person.id, pack: own ? null : index, own }); return; }
       paint();
     });
     paint();

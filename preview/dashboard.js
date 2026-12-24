@@ -117,7 +117,15 @@
     const row = (what, when, n) => { const li = el("li"); const s = el("span", "", what); if (when) s.append(el("small", "", when)); li.append(s, el("b", "", n)); return li; };
     $("log").replaceChildren(...ik.overzicht.map((c) => row(c.wat.replace(/credits/g, "vonken"), day(c.op), `${c.aantal > 0 ? "+" : "−"}${Math.abs(c.aantal)}`)), row("Over", "", String(ik.credits)));
   };
-  const draw = () => { drawHero(); drawDoors(); drawPhotos(); drawProfile(); paintBuy(); };
+  const drawPay = () => {
+    const { kassa, abo } = ik.betalen;
+    $("kassa-note").textContent = kassa === "echt" ? "Je betaalt vooraf. Er gaat nooit meer af dan je hier ziet." : kassa === "test" ? "Dit is een testkassa. Er gaat geen echt geld om." : "Echt betalen kan nog niet. De kassa is een voorbeeld.";
+    $("abo").hidden = !abo;
+    if (!abo) return;
+    $("abo-text").textContent = `${PACKS[abo.pakket].name}: ${PACKS[abo.pakket].n} vonken voor ${euro(PACKS[abo.pakket].price)} per maand.${abo.stopt ? ` Opgezegd, loopt tot ${day(abo.stopt)}.` : ""}`;
+    $("stop").hidden = !!abo.stopt; $("stop-yes").hidden = true;
+  };
+  const draw = () => { drawHero(); drawDoors(); drawPhotos(); drawProfile(); paintBuy(); drawPay(); };
 
   const page = (prof, focus = true) => {
     $("dash").hidden = prof; $("prof").hidden = !prof;
@@ -162,30 +170,31 @@
   $("undo").addEventListener("click", () => { fillKey(); $("naam").focus({ preventScroll: true }); });
   $("f-me").addEventListener("submit", (e) => { e.preventDefault(); send("change", picked(), $("r-me"), "Bewaard. Dit is nu jouw sleutel."); });
 
-  /* Vonken kopen (in de code heten ze credits). De pakketten staan in prijzen.js. Kopen staat uit: er wordt niets verstuurd, bewaard of betaald.
-     Een eigen bedrag volgt dezelfde treden als de pakketten. */
-  const { PACKS, euro, mount } = window.LAS_PRICES;
+  /* Vonken kopen (in de code heten ze credits). De pakketten staan in prijzen.js, betalen gebeurt in kassa.html. */
+  const { PACKS, euro, mount, sparksFor, toTill } = window.LAS_PRICES;
   const CAPS = [15, 30, 60, 0];
-  const sparksFor = (n) => Math.floor(n * (n >= 20 ? 25 : n >= 10 ? 20 : 15));
-  $("cap").insertAdjacentHTML("beforeend", CAPS.map((n) => `<label><input type="radio" name="max" value="${n}"${n === 30 ? " checked" : ""}><span>${n ? euro(n) : "Geen"}</span></label>`).join(""));
+  $("cap").insertAdjacentHTML("beforeend", CAPS.map((n) => `<label><input type="radio" name="max" value="${n}"><span>${n ? euro(n) : "Geen"}</span></label>`).join(""));
   let choice = PACKS[1];
   function paintBuy() {
     const amount = Number($("amount").value);
     const { n, price, monthly } = choice;
-    const cap = Number(document.querySelector("#cap :checked").value);
+    const cap = ik.betalen.maximum, left = cap - ik.betalen.uitgegeven / 100;
+    document.querySelector(`#cap [value="${cap}"]`).checked = true;
     $("own-price").textContent = euro(amount);
     $("amount").setAttribute("aria-valuetext", `${euro(amount)}, ${sparksFor(amount)} vonken`);
     $("amount").style.setProperty("--p", `${(amount - 5) / .7}%`);
-    const over = cap && price > cap;
-    const rest = cap - price;
+    const over = cap && price > left;
+    const rest = left - price;
     $("total").classList.toggle("over", !!over);
     $("total").textContent = over
-      ? `${euro(price)} is meer dan je maximum van ${euro(cap)} per maand. Dan stopt de aankoop.`
+      ? `${euro(price)} past deze maand niet binnen je maximum van ${euro(cap)}. Dan stopt de aankoop.`
       : `${n} vonken voor ${euro(price)}${monthly ? " per maand" : ""}.${!cap ? "" : rest < PACKS[0].price ? " Daarmee zit je deze maand aan je maximum." : ` Daarna kun je deze maand nog ${euro(Math.round(rest * 100) / 100)} uitgeven.`}`;
   }
-  const prices = mount($("prijzen"), { onPick: (p) => { choice = p; paintBuy(); } });
+  const prices = mount($("prijzen"), { onPick: (p) => { choice = p; if (ik) paintBuy(); }, onBuy: toTill });
   const pickOwn = () => prices.own(sparksFor(+$("amount").value), +$("amount").value);
-  $("cap").addEventListener("input", paintBuy);
+  $("cap").addEventListener("change", async (e) => { const r = await send("maximum", { maximum: Number(e.target.value) }, $("r-cap"), "Je maximum is bewaard."); if (!r.ok) paintBuy(); });
+  $("stop").addEventListener("click", () => { $("stop").hidden = true; $("stop-yes").hidden = false; $("stop-yes").focus(); });
+  $("stop-yes").addEventListener("click", async () => { const r = await send("opzeggen", {}, $("r-abo"), "Je maandpakket is opgezegd. Je vonken houd je."); if (!r.ok) $("stop-yes").hidden = false; });
   $("amount").addEventListener("input", pickOwn);
   for (const [id, d] of [["less", -1], ["more", 1]]) $(id).addEventListener("click", () => { $("amount").value = +$("amount").value + d; pickOwn(); });
 

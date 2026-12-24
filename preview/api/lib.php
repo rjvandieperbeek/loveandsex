@@ -69,7 +69,7 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
-        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 4) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 5) {
             upgrade($db);
         }
         return;
@@ -103,7 +103,8 @@ function schema(PDO $db): void
 
 /* Versie 2: wanneer de leeftijd is gecontroleerd. De geboortedatum zelf wordt nooit bewaard.
    Versie 3: de AI-chat. Alleen aantallen en tijden, nooit tekst en nooit met welk personage.
-   Versie 4: gratis en betaalde credits apart, en de potjes voor de AI-kosten. Alles van voor die tijd, ook de testcredits, telt als gratis. */
+   Versie 4: gratis en betaalde credits apart, en de potjes voor de AI-kosten. Alles van voor die tijd, ook de testcredits, telt als gratis.
+   Versie 5: bestellingen en abonnementen. Wist iemand het account, dan blijft de bestelling zonder naam staan voor de boekhouding. */
 function upgrade(PDO $db): void
 {
     $columns = function (string $table, array $list) use ($db) {
@@ -135,7 +136,17 @@ function upgrade(PDO $db): void
     foreach ($db->query('SELECT email, confirmed_at FROM las_users WHERE confirmed_at IS NOT NULL')->fetchAll() as $u) {
         $q->execute([gift_hash($u['email']), $u['confirmed_at']]);
     }
-    $db->exec('INSERT INTO las_meta (version) VALUES (4)');
+    $columns('las_users', ['pay_max INT NOT NULL DEFAULT 30']);
+    $db->exec("CREATE TABLE IF NOT EXISTS las_orders (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, nr CHAR(32) NOT NULL UNIQUE, user_id INT UNSIGNED NULL, pack TINYINT NULL, credits INT NOT NULL, cents INT NOT NULL,
+        monthly TINYINT NOT NULL, provider VARCHAR(16) NOT NULL, ref VARCHAR(120) NOT NULL UNIQUE, test TINYINT NOT NULL, state VARCHAR(8) NOT NULL,
+        created_at BIGINT NOT NULL, agreed_at BIGINT NULL, checked_at BIGINT NOT NULL DEFAULT 0, paid_at BIGINT NULL, INDEX (user_id, state),
+        FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE SET NULL)" . TABLE);
+    $db->exec("CREATE TABLE IF NOT EXISTS las_abos (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NULL, pack TINYINT NOT NULL, provider VARCHAR(16) NOT NULL, ref VARCHAR(120) NOT NULL UNIQUE,
+        test TINYINT NOT NULL, state VARCHAR(8) NOT NULL, created_at BIGINT NOT NULL, ends_at BIGINT NULL,
+        FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE SET NULL)" . TABLE);
+    $db->exec('INSERT INTO las_meta (version) VALUES (5)');
 }
 
 /* Eén code per mailbox: naam+iets@ telt als naam@, en bij Gmail tellen punten niet mee. */
@@ -304,6 +315,7 @@ function clean_up(): void
     run('DELETE FROM las_attempts WHERE at < ?', [$now - 86400]);
     run('DELETE FROM las_ai_calls WHERE at < ?', [$now - 2 * 86400]);
     run('DELETE FROM las_gifts WHERE at < ?', [$now - 365 * 86400]);
+    run("DELETE FROM las_orders WHERE state IN ('open', 'mislukt') AND created_at < ?", [$now - 30 * 86400]);
     run('DELETE FROM las_users WHERE confirmed_at IS NULL AND created_at < ?', [$now - 2 * 86400]);
 }
 

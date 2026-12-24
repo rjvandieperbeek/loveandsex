@@ -77,7 +77,7 @@ cast.forEach(c=>{const b=btn('',null,()=>evening(c)),im=el('img');b.dataset.id=c
 evening(cast[0]);
 
 /* 5. Prijzen, uit prijzen.js */
-window.LAS_PRICES.mount($('#prijzen'));
+window.LAS_PRICES.mount($('#prijzen'), { onBuy: window.LAS_PRICES.toTill });
 
 const nav=$('#menu'),bg=$('.burger');bg.onclick=()=>{const o=nav.classList.toggle('open');bg.setAttribute('aria-expanded',o);bg.textContent=o?'Sluiten':'Menu'};
 nav.onclick=e=>{if(e.target.closest('a')&&nav.classList.contains('open'))bg.click()};

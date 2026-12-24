@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 require __DIR__ . '/chat.php';
+require __DIR__ . '/betalen.php';
 
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
@@ -80,7 +81,7 @@ function profile(array $u): array
 {
     return [
         'naam' => $u['name'], 'mail' => $u['email'], 'avond' => $u['mood'], 'deur' => $u['door'], 'sinds' => (int) $u['created_at'],
-        'leeftijd' => $u['age_checked_at'] !== null, 'onthoud' => $u['remember_at'] !== null, 'credits' => balance((int) $u['id']), 'gratis' => balance((int) $u['id'], 'gratis'), 'ai' => ai_info($u),
+        'leeftijd' => $u['age_checked_at'] !== null, 'onthoud' => $u['remember_at'] !== null, 'credits' => balance((int) $u['id']), 'gratis' => balance((int) $u['id'], 'gratis'), 'ai' => ai_info($u), 'betalen' => pay_info($u),
         'gesprekken' => run('SELECT companion AS id, messages AS berichten, last_at AS laatst FROM las_contacts WHERE user_id = ? ORDER BY last_at DESC', [$u['id']])->fetchAll(),
         'overzicht' => run("SELECT CAST(SUM(amount) AS SIGNED) AS aantal, MAX(reason) AS wat, MAX(created_at) AS op FROM las_credits WHERE user_id = ?
             GROUP BY IF(reason = 'Berichten', CONCAT('dag', FLOOR(created_at / 86400)), id) HAVING aantal <> 0 ORDER BY op DESC, MAX(id) DESC LIMIT 50", [$u['id']])->fetchAll(),
@@ -234,6 +235,13 @@ function reset_pass(array $in): never
     answer(['ok' => true, 'ik' => profile($u)]);
 }
 
+function me(): never
+{
+    $u = user(true);
+    settle_orders($u);
+    answer(['ok' => true, 'ik' => profile($u)]);
+}
+
 function logout(): never
 {
     if (is_string($_COOKIE[COOKIE] ?? null)) {
@@ -296,6 +304,9 @@ function export(): never
         'gesprekken' => array_map(fn ($c) => ['met' => $c['id'], 'aantal_berichten' => $c['berichten'], 'laatste' => $day($c['laatst'])], $p['gesprekken']),
         'vonken' => $p['credits'], 'waarvan_gratis' => $p['gratis'],
         'vonkenoverzicht' => array_map(fn ($c) => ['aantal' => $c['aantal'], 'wat' => $c['wat'], 'op' => $day($c['op'])], $p['overzicht']),
+        'eigen_maximum_per_maand' => (int) $u['pay_max'],
+        'bestellingen' => array_map(fn ($o) => ['nummer' => $o['nr'], 'vonken' => $o['credits'], 'bedrag_in_centen' => $o['cents'], 'per_maand' => (bool) $o['monthly'], 'test' => (bool) $o['test'], 'betaald' => $day($o['paid_at'])],
+            run("SELECT * FROM las_orders WHERE user_id = ? AND state = 'betaald' ORDER BY id", [$u['id']])->fetchAll()),
     ]]);
 }
 
@@ -303,6 +314,7 @@ function delete_account(array $in): never
 {
     $u = user(true);
     check_pass($u, $in);
+    stop_paying((int) $u['id']);
     run('DELETE FROM las_users WHERE id = ?', [$u['id']]);
     cookie(COOKIE, '', 1);
     answer(['ok' => true]);
@@ -325,10 +337,15 @@ try {
         'forgot' => forgot($in),
         'reset' => reset_pass($in),
         'logout' => logout(),
-        'me' => answer(['ok' => true, 'ik' => profile(user(true))]),
+        'me' => me(),
         'seen' => seen($in),
         'ai' => ai_consent($in),
         'chat' => chat($in),
+        'koop' => buy($in),
+        'akkoord' => agree_order($in),
+        'bestelling' => order_state($in),
+        'maximum' => set_max($in),
+        'opzeggen' => cancel_subscription(),
         'change' => change($in),
         'remember' => remember($in),
         'password' => change_pass($in),

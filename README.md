@@ -3,7 +3,7 @@
 Premium Dutch-language AI companion platform for adults (18+).
 
 ## Current stage
-The root (`index.html`) is a Coming Soon page. The site itself is a preview in `/preview/`, protected by a login on the server. It has real accounts (PHP and MySQL, see below). The live AI chat is built for Sophie but stays off until a key is set on the server. There is no payment processing. The age notice is kept in sessionStorage and favourites in localStorage.
+The root (`index.html`) is a Coming Soon page. The site itself is a preview in `/preview/`, protected by a login on the server. It has real accounts (PHP and MySQL, see below). The live AI chat is built for Sophie but stays off until a key is set on the server. Buying is built for Stripe but takes no real money (see Payments). The age notice is kept in sessionStorage and favourites in localStorage.
 
 ## Design direction
 Deep espresso / aubergine / near-black, champagne gold, ivory, editorial typography and cinematic photography. Avoid neon, vulgar styling and generic adult-site visuals.
@@ -34,23 +34,33 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - When changing answers or words, keep every companion reachable as an outcome in all three filters.
 
 ## AI chat
-- Visitors see credits as *vonken* (1 vonk = 1 message). Code, API and database keep the word credits. The price list stands in `dashboard.js` (`PACKS`) and on the homepage (`#lidmaatschappen`); change both. Buying is off.
+- Visitors see credits as *vonken* (1 vonk = 1 message). Code, API and database keep the word credits. The price list stands in `prijzen.js` (`PACKS`) and, for the server, in `api/betalen.php` (`PAKKETTEN`); change both, the test compares them.
 - `preview/api/chat.php` handles a message: checks, reserves one credit, asks the AI, then settles or refunds. `preview/api/personages.php` holds the instructions per companion; only companions listed there can be live (now Sophie).
 - Off by default. To turn it on, add to `private/loveandsex-config.php` on the server (never here): `'ai_provider' => 'openai'` or `'grok'`, plus `'openai_key'` and/or `'grok_key'`. Optional: `'ai_compare' => true` (with both keys: switch provider inside the room), `'ai_day_max' => 200` (messages per day for the whole site), `'ai_stop' => true` (emergency stop).
 - Abuse limits are constants at the top of `chat.php`. All spending goes through one database lock in `reserve()`. Anything that adds credits must run on the server; there is no way to transfer them.
 - Costs (`preview/api/kosten.php`): before every message the highest possible cost is set aside; if there is not enough, nothing goes to the AI. History is trimmed so a message can never cost more than `PLAFOND` (1.2 cent), counting every byte a visitor types as a token. Afterwards the real usage is booked, also when the message failed. Cost records hold numbers only.
-  - Paid credits (`kind = 'betaald'`) exist only through `add_paid_credits()`, which puts 1.2 cent per credit in the pot `las_ai_pot`. Nothing calls it yet: the payment provider will, on the server, with the payment number. Move that money to the prepaid AI balance as well.
+  - Paid credits (`kind = 'betaald'`) exist only through `add_paid_credits()`, which puts 1.2 cent per credit in the pot `las_ai_pot`. Only `add_bought()` in `api/betalen.php` calls it, after a confirmed real payment. Move that money to the prepaid AI balance as well.
   - Free credits use a separate daily pot: 50 cent for the whole site, `'ai_free_day'` in cents changes it.
   - Update `TARIEF` first when a price or model changes. `KOERS` counts a dollar as a full euro. Prices exclude VAT.
   - Grok can charge $0.05 for a request it refuses, more than one credit brings in. The pot must hold that amount before a Grok message goes out.
 - Conversation text is never stored or logged. The browser holds the history, signed by the server so it cannot be altered.
 - Tests: `NEP_AI=/path/mode php -S 127.0.0.1:8098 .github/tests/nep-ai.php` (with `PHP_CLI_SERVER_WORKERS=8`), then with the setup above but `PHP_CLI_SERVER_WORKERS=14`, an empty MariaDB database and the same `NEP_AI`: `php .github/tests/chat.php http://localhost:8099/preview/ /path/mail_file`. The test rewrites the config file, so use a copy.
 
+## Payments
+- Flow: `prijzen.js` stores the choice in sessionStorage (`las-kassa`), `kassa.html` shows the till. `kassa.js` and `kassa.css` are the design ("Steek het licht aan": every bought vonk flies to the candle), `kassa-pagina.js` talks to the server and Stripe, `kassa-proef.js` is the pretend till that shows while no provider is connected.
+- Server: `api/betalen.php` (orders, monthly maximum, subscriptions; knows no provider) and `api/stripe.php` (everything specific to Stripe, without a library). Another provider gets its own file with the same functions and its own pay object with `mount()` and `confirm()`.
+- Settings in `private/loveandsex-config.php`: `stripe_secret_key` and `stripe_public_key`. Without them the till is only an example. With test keys (`sk_test_`, `pk_test_`) no real money moves and the vonken count as free ones, so they put nothing in the AI pot. Live keys are ignored unless `'pay_live' => true` is set too. `'pay_stop' => true` closes the till.
+- Only Stripe's own answer counts as proof of payment (amount, currency, order number and test/live must match). It is asked when the customer returns, and again at the next visit if they did not. Each payment is credited once (`ref`).
+- Stripe gets the number of vonken, the amount, the e-mail address and an order number. Never the companion, not even in the return address.
+- `api/melding.php` receives Stripe's messages (setting `stripe_webhook`). It cannot be reached behind the /preview password, so monthly renewals do not arrive there.
+- Before real payments: written approval from Stripe for this kind of site, and separately for iDEAL | Wero (own ban on adult content); webhook with `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid` and `customer.subscription.deleted`; what happens to vonken after a refund or chargeback; Apple Pay domain; VAT; terms, privacy statement, withdrawal text and cancelling checked by a lawyer; company details on the site.
+- Tests: `NEP_STRIPE=/path/stand PHP_CLI_SERVER_WORKERS=8 php -S 127.0.0.1:8097 .github/tests/nep-stripe.php`, then with the setup from Accounts (at least 9 workers, an empty database, a copy of the config): `NEP_STRIPE=/path/stand NEP_STRIPE_POORT=8097 php .github/tests/betalen.php http://localhost:8099/preview/ /path/mail_file`.
+
 ## Important
 - AI companions are fictional adult characters.
 - Never commit API keys, passwords, database credentials, private user data, or chat logs.
 - Age confirmation is a lightweight front-end notice, not robust age assurance or legal compliance.
-- No payment provider is connected. The AI provider is off until a key is set on the server.
+- No real payments: live Stripe keys do nothing without `pay_live`, which needs the owner's explicit approval. The AI provider is off until a key is set on the server.
 
 
 ## Companion preview
