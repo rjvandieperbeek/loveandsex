@@ -386,7 +386,7 @@ const vraagToestemming = (tekst) => {
 
 /* De teksten in de wolkjes, passend bij live of vooraf geschreven. */
 const uitleg = () => {
-  $("pc-tekst").textContent = live() ? "Wat je zelf typt kost 1 credit per bericht. Komt er geen antwoord, dan gaat er niets af. Kiezen, spelen, meelopen en foto's zijn vrij."
+  $("pc-tekst").textContent = live() ? "Wat je zelf typt kost 1 vonk per bericht. Komt er geen antwoord, dan gaat er niets af. Kiezen, spelen, meelopen en foto's zijn vrij."
     : "Deze avond is vooraf geschreven, dus er gaat niets af.";
   $("pa-tekst").textContent = `Het personage is verzonnen en er zit geen mens achter. ${live() ? `Op wat je zelf typt, antwoordt kunstmatige intelligentie (${namen("naam")}). Dat kan fout zijn. De rest van de avond is vooraf geschreven.` : "De antwoorden zijn vooraf geschreven."} Afspreken in het echt kan niet.`;
   $("pa-stop").hidden = !live() || !ik.ai.akkoord;
@@ -401,10 +401,10 @@ const teken = () => {
   const c = Math.max(0, Math.min(1, Math.sqrt(credits / 140)));
   $("kamer").className = `kamer ${wie}${op() ? " op" : bijna() ? " bijna" : ""}${S.klaar && !live() ? " klaar" : ""}`;
   $("kamer").style.setProperty("--c", c);
-  $("credits").textContent = credits; $("credits-w").textContent = credits === 1 ? "credit" : "credits";
-  $("pc-n").textContent = `Nog ${credits} ${credits === 1 ? "credit" : "credits"}`;
+  $("credits").textContent = credits; $("credits-w").textContent = credits === 1 ? "vonk" : "vonken";
+  $("pc-n").textContent = `Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}`;
   $("vorm").hidden = op(); $("tegoed").hidden = gast; $("inlog").hidden = !gast;
-  $("onder-tekst").textContent = gast ? "Het eerste hoofdstuk is vrij, zonder account. Alles is vooraf geschreven." : op() ? "Je credits zijn op. Kiezen, spelen en meelopen blijven vrij." : bijna() ? `De kaars is bijna op: nog ${credits === 1 ? "1 bericht" : `${credits} berichten`}. Kiezen blijft vrij.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}Kiezen is vrij. Zelf typen is 1 credit.` : "Vooraf geschreven avond. Er gaan nu geen credits af.";
+  $("onder-tekst").textContent = gast ? "Het eerste hoofdstuk is vrij, zonder account. Alles is vooraf geschreven." : op() ? `Je vonken zijn op. ${mens(wie).name} houdt je plek warm. Kiezen, spelen en meelopen blijven vrij.` : bijna() ? `De kaars brandt laag. Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}. Kiezen blijft vrij.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}Kiezen is vrij. Zelf typen is 1 vonk per bericht.` : "Vooraf geschreven avond. Er gaan nu geen vonken af.";
 };
 
 /* Vraag om een foto: de volgende uit de galerij die nog niet is gestuurd. Verborgen foto's komen alleen via de avond zelf. */

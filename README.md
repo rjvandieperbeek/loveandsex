@@ -34,6 +34,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - When changing answers or words, keep every companion reachable as an outcome in all three filters.
 
 ## AI chat
+- Visitors see credits as *vonken* (1 vonk = 1 message). Code, API and database keep the word credits. The price list stands in `dashboard.js` (`PACKS`) and on the homepage (`#lidmaatschappen`); change both. Buying is off.
 - `preview/api/chat.php` handles a message: checks, reserves one credit, asks the AI, then settles or refunds. `preview/api/personages.php` holds the instructions per companion; only companions listed there can be live (now Sophie).
 - Off by default. To turn it on, add to `private/loveandsex-config.php` on the server (never here): `'ai_provider' => 'openai'` or `'grok'`, plus `'openai_key'` and/or `'grok_key'`. Optional: `'ai_compare' => true` (with both keys: switch provider inside the room), `'ai_day_max' => 200` (messages per day for the whole site), `'ai_stop' => true` (emergency stop).
 - Abuse limits are constants at the top of `chat.php`. All spending goes through one database lock in `reserve()`. Anything that adds credits must run on the server; there is no way to transfer them.
