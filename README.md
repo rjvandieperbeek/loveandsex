@@ -16,7 +16,11 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - Database settings live on the server in `private/loveandsex-config.php`, next to the public folder and never in this repository. It returns an array with `db_host`, `db_name`, `db_user` and `db_pass`. Optional: `mail_from`, `site_url`, and for tests `mail_file` (writes mail to a file instead of sending it).
 - Sign-up asks for a date of birth; the server checks 18+ and stores only when that was checked, never the date. Older accounts are asked once. This is self-declared, not age verification.
 - New accounts must confirm their e-mail address and get 100 test credits. Free credits are given once per mailbox, also after deleting the account. Messages per companion are only counted with the user's consent; message text is never stored.
-- `preview/kamer.html#<slug>` (`kamer.js`, `kamer.css`) is the companion's room: the chat for signed-in visitors. Guests get the sample conversation on the profile. Replies are prewritten, unless the server says the companion is live (see AI chat).
+- `preview/kamer.html#<slug>` (`kamer.js`, `kamer.css`) is the companion's room for signed-in visitors: one evening that moves through three places. Guests get the sample conversation on the profile.
+  - `preview/avond/<slug>.json` holds everything of an evening: places, lines, sent photos, cards, game and the secret in three pieces. The format is explained at the top of `kamer.js`. Everything in it is prewritten and always free; the secret can never be missed.
+  - `spellen.js` holds the games, `leven.js` the depth, weather and sound (generated, no files). `images/avond/<photo>-ruimte.webp` and `-lijf.webp` are the background and the cut-out of a photo; the person is never distorted.
+  - Romy's key photo and Samira's jazz photo only appear after the bet or the right guess.
+  - When the companion is live, only what a visitor types goes to the AI and costs 1 credit. The page sends the place and choices as numbers; `api/avond.php` looks up the lines itself.
 - The account pages load no Analytics or other outside scripts; a Content-Security-Policy enforces that.
 - API tests: start an empty MySQL/MariaDB database (host with port), export `LAS_CONFIG`, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
 

@@ -1,0 +1,63 @@
+{
+"haar": "Zijn",
+"hem": "hem",
+"denkt": "Malik neemt even de tijd",
+"leeg": "Zeg het Malik rustig",
+"begin": "repetitie",
+"typ": ["Dat laat ik even klinken.","Genoteerd. In de marge, met potlood.","Goed. Zeg het straks nog eens, maar dan langzamer."],
+"plekken": {
+"repetitie": {
+  "foto":"malik","gx":0.5,"gy":0.24,"naam":"in de lege zaal, vlak voor het concert","tijd":1070,"tint":"#4a3578","weer":"stof","geluid":"bar","licht":"90% 30%",
+  "stappen": [
+    { "zeg":"Je bent vroeg. Het orkest is even weg, het concert is vanavond. Kom eens staan waar ik altijd sta. Wat hoor je?", "a": [
+      ["Niets.","Precies. Negenhonderd stoelen die hun mond houden. Dat is het mooiste geluid dat ik ken. Tot jij iets zei.",{"m":{"hoort":"niets"},"weet":"Je hoorde de stilte in een lege zaal."}],
+      ["Jou.","Goed antwoord. Daar zou ik zelfs van uit de maat raken. Een beetje.",{"m":{"hoort":"hem"},"weet":"In een lege zaal hoorde je alleen hem."}],
+      ["Mijn eigen hart.","Ik ook, van hier. Iets sneller dan wandeltempo. Wij noemen dat andante. We zien vanavond wel wat het wordt.",{"m":{"hoort":"hart"},"weet":"In een lege zaal hoorde je je eigen hart."}] ] },
+    { "zeg":"Ik wil weten wat je in je hebt. Ik geef de maat aan, jij tikt mee. Halverwege laat ik je los en moet je het zelf volhouden.", "a": [
+      ["Geef maar aan.",null,{"spel":{"soort":"maat","win":"Kijk eens aan. Ik liet los, en jij ging gewoon door. Dat kunnen er in mijn orkest maar drie.","verlies":"Je raakte uit de maat. Dat doen mensen als ze aan iets anders denken. Ik vraag je straks wel waaraan.","wint":{"m":{"maat":"vast"},"weet":"Je hield de maat vast toen hij losliet."},"verliest":{"m":{"maat":"uit"},"weet":"Je raakte uit de maat. Door hem."}}}],
+      ["Ik kijk liever naar je handen.","Dat doen er vanavond negenhonderd. Jij bent de eerste die het hardop zegt. Ik zal ze goed gebruiken.",{"weet":"Je keek liever naar zijn handen."}] ] },
+    { "zeg":"Dit is de partituur van vanavond. Alles staat erin, behalve wat ik denk. Vraag maar iets.", "a": [
+      ["Waarom staat daar iets met potlood?","Jij kijkt goed. Dat heeft in het orkest nog niemand gevraagd. Kom dichterbij, dan zeg ik het zacht.",{"stuk":1}],
+      ["Wat denk je dan?","Dat ik nog een uur heb voor de zaal volloopt. En dat ik dat uur liever aan jou geef dan aan mijn strikje."],
+      ["Ben je zenuwachtig?","Altijd. Het zit in mijn linkerhand. Hou hem even vast, dan merkt niemand het.",{"m":{"hand":1},"weet":"Je hield zijn hand vast voor het concert."}] ] } ],
+  "geheim": {"toch":"Er is één ding dat je moet weten voordat je vanavond luistert.","stuk":"In de partituur staat één maat die niet van de componist is."},
+  "afslag": { "fotos":[["zaal","Zo zit ik er straks bij, als iedereen weg is. De stoel naast me hou ik vrij."]],"zeg":"Om elf uur is de zaal weer leeg. Dan wil ik maar van één iemand horen wat die ervan vond. Blijf je?","blijf":["Nog even hier blijven staan.","Blijf. Ik doe alsof ik mijn muziek nakijk. Het enige wat ik nakijk, ben jij."], "keuzes": [
+      {"knop":"Ga op de derde rij zitten","naar":"zaal","loop":"Negenhonderd mensen staan op, klappen en gaan naar huis. Eén stoel op de derde rij blijft bezet. De jouwe."},
+      {"knop":"Luister vanuit de coulissen","naar":"zaal","m":{"coulissen":1},"weet":"Je luisterde vanuit de coulissen.","loop":"Je staat in het donker tussen de gordijnen. Twee uur lang kijkt hij bij elke stilte één keer opzij."} ] }
+},
+"zaal": {
+  "foto":"malik-zaal","gx":0.46,"gy":0.17,"naam":"in de lege concertzaal, na het applaus","tijd":1385,"tint":"#5e1f2c","weer":"stof","geluid":"bar","licht":"76% 4%",
+  "stappen": [
+    { "zeg":[["coulissen",1,"Ik zag je staan, tussen die gordijnen. Drie keer. "],["coulissen",0,"Derde rij, vierde stoel. Ik wist de hele avond waar je zat. "],"Nu ben ik van jou. Wat vond je het mooist?"], "a": [
+      ["De stilte voor het slot.","Die duurde vier tellen. Ik wilde er acht. Toen dacht ik: niet te gulzig, Malik. Er komt nog een avond achteraan."],
+      ["Jouw rug.","Daar heb ik negenhonderd getuigen voor. Kom zitten, nu krijg je de voorkant. En mijn volle aandacht.",{"weet":"Je keek twee uur lang naar zijn rug."}],
+      ["Er zat één vreemde maat in.","Zeg het niet zo hard. Kom hier. Jij hebt beter geluisterd dan de recensent.",{"stuk":1}] ] },
+    { "zeg":"Ik heb drie bladen uit mijn map gehaald. Trek er één. Dat wordt het tempo voor de rest van de avond.", "a": [
+      ["Ik trek een blad.",null,{"spel":{"soort":"kaarten","kaarten":[["Adagio","‘Langzaam.’ Dan maak ik nu dit strikje los, en daar doe ik een volle minuut over. Kijk maar. Ik ben nog niet op de helft.","Je trok het blad ‘Adagio’. Langzaam dus."],["Fermate","‘Zo lang als je wilt.’ Dan blijf ik je aankijken tot een van ons iets zegt. Ik kan dit heel lang volhouden.","Je trok het blad ‘Fermate’. Zo lang als je wilt."],["Da capo","‘Terug naar het begin.’ Goed. Hallo, ik ben Malik. De stoel naast me is vrij. Schuif hem deze keer maar wat dichterbij.","Je trok het blad ‘Da capo’. Opnieuw, maar dichterbij."]]}}],
+      ["Kies jij het tempo.","Langzaam dan. Zeg het als het sneller moet. Ik denk niet dat je dat zegt.",{"weet":"Je liet hem het tempo kiezen."}] ] },
+    { "zeg":[["maat","vast","Vanmiddag bleef je in de maat, ook zonder mij. "],["maat","uit","Vanmiddag raakte je uit de maat. Je hebt nog niet gezegd waar je aan dacht. "],["hand",1,"En mijn linkerhand trilt niet meer, dankzij jou. "],"Ik geef zelden complimenten. Wil je er één?"], "a": [
+      ["Ja. Eén goede.","Je luistert met je hele gezicht. Ik moest twee keer wegkijken, anders was het orkest zonder mij verdergegaan.",{"weet":"Je luistert met je hele gezicht, zei hij."}],
+      ["Geef hem maar aan jezelf.","Haha. Goed dan. Malik, uitstekend gezelschap heb je uitgekozen vanavond. Dank je. Dat vond ik zelf ook."],
+      ["Ik wil liever je strikje.","Hier. Nog warm. Je mag het houden, als je het de volgende keer zelf bij me omdoet.",{"weet":"Zijn strikje zit in jouw jaszak."}] ] } ],
+  "geheim": {"toch":"Je hebt vanavond iets gehoord wat niemand anders kent. Dan mag je ook weten waar het vandaan komt.","stuk":"Die maat schreef ik er vannacht zelf bij. Tachtig mensen speelden hem en niemand vroeg iets."},
+  "afslag": { "concept":"Ik wil eigenlijk nog niet","fotos":[["regen","Zo loop ik elke avond naar huis. Vanavond hoop ik op gezelschap."]],"zeg":"Het licht gaat zo uit en buiten regent het. Ik heb geen paraplu. Loop je een eind met me mee?","blijf":["Wachten tot het licht uitgaat.","Goed. Drie. Twee. Een. Zo. Nu is er alleen nog het groene lampje boven de deur, en jouw schouder tegen de mijne."], "keuzes": [
+      {"knop":"Loop samen de regen in","naar":"regen","loop":"De artiestendeur valt achter jullie dicht. Hij gaat aan de straatkant lopen en past zijn stap aan de jouwe aan."} ] }
+},
+"regen": {
+  "foto":"malik-regen","gx":0.47,"gy":0.23,"naam":"op straat, ver na middernacht","tijd":1490,"tint":"#3c3350","weer":"regen","geluid":"regen","licht":"8% 5%",
+  "stappen": [
+    { "zeg":"Loop eens iets langzamer. Dit is het enige stuk van de dag zonder applaus, en ik wil het niet te snel uit hebben.", "a": [
+      ["Geef me je arm.","Met plezier. Zo. Nu lopen we in dezelfde maat. Een orkest doet daar een week over.",{"weet":"Jullie liepen gearmd, precies in de maat."}],
+      ["Je wordt nat.","Jij ook. Er loopt een druppel langs je slaap en ik hou me in. Inhouden is mijn vak. Tot het moment daar is."],
+      ["Lopen we wel goed?","Nee. We zijn al twee keer langs mijn deur gekomen. Ik dacht: ik zeg maar niets.",{"weet":"Je liep twee keer langs zijn deur zonder het te weten."}] ] },
+    { "zeg":{"eerst":[["hoort","hart","Vanmiddag hoorde je je eigen hart. Blijf eens staan. Wat hoor je nu?"],["hoort","hem","Vanmiddag hoorde je in die lege zaal alleen mij. Blijf eens staan. Wat hoor je nu?"],["hoort","niets","Vanmiddag hoorde je niets, en dat was goed. Blijf eens staan. Wat hoor je nu?"],"Blijf eens staan. Wat hoor je nu?"]}, "a": [
+      ["Een ritme dat ik ken.","Daar. Nu heb je het. Luister nog eens, het zit onder de regen.",{"stuk":1}],
+      ["Vooral jou, heel dichtbij.","Dan praat ik zachter. Zo moet je nog dichterbij komen. Ik leid graag, maar ik heb ook geduld."],
+      ["Dat je me wilt zoenen.","Dat hoorde je goed. Ik tel niet af. Jij geeft het teken.",{"weet":"Je hoorde dat hij je wilde zoenen."}] ] },
+    { "concept":"Kom mee naar","zeg":"Dit is een goed moment voor het slot. Of voor een reprise. Zeg jij het maar.", "a": [
+      ["Geef me een zachte laatste noot.","Kom hier. Eén hand in je nek, de regen doet de rest. Wat er daarna komt, staat in geen enkele partituur."],
+      ["Een reprise. Van voren af aan.","Dan breng ik je thuis via de langste straat die ik ken. En als je ooit weer aanklopt, doe ik alsof ik verrast ben."],
+      ["Ik moet nu echt slapen.","Dan is dit het slot, en het is een mooi slot. Ga slapen. Ik loop door, met jou nog in mijn hoofd."] ] } ],
+  "geheim": {"toch":"Voor je naar binnen gaat. Die ene maat. Je hoort te weten wat het is.","stuk":"Het is het ritme waarmee jij op mijn deur klopte."}
+}
+} }

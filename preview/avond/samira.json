@@ -1,0 +1,63 @@
+{
+"haar": "Haar",
+"hem": "haar",
+"denkt": "Samira laat je even wachten",
+"leeg": "Plaag Samira terug",
+"begin": "flesjes",
+"typ": ["Typte je dat in één keer goed, of heb je het eerst gewist?","Mmm. Die zin blijft nog even hangen.","Jij bent veel minder onschuldig dan je klinkt."],
+"plekken": {
+"flesjes": {
+  "foto":"samira","gx":0.54,"gy":0.26,"naam":"in haar atelier, tussen driehonderd flesjes","tijd":1160,"tint":"#7a2a5a","weer":"stof","geluid":"stil","licht":"4% 30%",
+  "stappen": [
+    { "zeg":"Blijf daar even staan. Ik ruik je al vanaf de deur. Regen, wol, en iets waar je over twijfelt. Wat is het?", "a": [
+      ["Of ik dichterbij mag.","Dat mag. Langzaam. Geuren worden zenuwachtig van haast. Ik ook, maar op een leuke manier.",{"weet":"Je vroeg of je dichterbij mocht."}],
+      ["Of jij te vertrouwen bent.","Nee. Maar ik ben wel heel eerlijk over wat ik van plan ben. Dat is zeldzamer.",{"weet":"Je vroeg of ze te vertrouwen was. Nee, zei ze."}],
+      ["Ik twijfel nergens over.","Dat is een leugen met een heel mooie stem. Kom binnen. Ik vind de waarheid er zo wel uit."] ] },
+    { "zeg":"Drie strookjes. Op elk zit een geur die iets met mensen doet. Trek er één, dan kijken we of het klopt.", "a": [
+      ["Ik trek een strookje.",null,{"spel":{"soort":"kaarten","kaarten":[["Vijg","Vijg. Daar word je eerlijk van. Dus. Waar keek je net naar, toen je dacht dat ik het niet zag? Precies. Daar dus.","Je trok vijg. Daar word je eerlijk van."],["Peper","Roze peper. Daar word je brutaal van. Het werkt binnen een minuut. O, je bent al begonnen, ik zie het aan je kin.","Je trok roze peper. Daar word je brutaal van."],["Amber","Amber. Daar blijf je van hangen. Ik doe er niets voor. Ik sta alleen heel dichtbij en praat steeds zachter.","Je trok amber. Daar blijf je van hangen."]]}}],
+      ["Ik ruik liever aan jou.","Dat is geen strookje, dat is een voorstel. Mijn pols dan. Meer krijg je niet voor het eten.",{"weet":"Je rook liever aan haar pols dan aan haar strookjes."}] ] },
+    { "foto":["stoel","Vanmiddag, op bezoek bij Amara. Ze vroeg waarom ik zo lachte. Ik zei: ik krijg vanavond bezoek."],"zeg":"Je kijkt nu naar die foto, maar net keek je langs me heen. Naar het kastje met het slot.", "a": [
+      ["Wat zit erin?","Dat vraagt iedereen. Ik zeg altijd: iets gevaarlijks. Jij krijgt het echte antwoord.",{"stuk":1}],
+      ["Waar is de sleutel?","Aan het kettinkje om mijn hals. Je ogen waren er al voordat je het vroeg. Nog niet.",{"weet":"Je ontdekte waar het sleuteltje hangt."}],
+      ["Ik keek gewoon naar jou.","Slecht gelogen en goed gemikt. Daar krijg je een punt voor. Ik geef er zelden een."] ] } ],
+  "geheim": {"toch":"Je vraagt niet door over dat kastje. Dat vind ik verdacht netjes. Goed dan.","stuk":"Er staat één flesje achter slot. Het is leeg."},
+  "afslag": { "fotos":[["tafel","Zo zit ik er over een uur bij. Die lege stoel is geen decoratie."]],"zeg":"Ik heb een tafel voor twee, en ik heb gezegd dat je onderweg was. Maak me geen leugenaar.","blijf":["Eerst nog één flesje ruiken.","Deze dan. Ogen dicht. Nee, ik sta niet ineens dichterbij. Dat is de geur. Zeg ik."], "keuzes": [
+      {"knop":"Schuif bij haar aan tafel","naar":"tafel","loop":"Ze legt haar zijden sjaal om je schouders. Er hangt iets warms in wat je nog niet kunt thuisbrengen."} ] }
+},
+"tafel": {
+  "foto":"samira-tafel","gx":0.42,"gy":0.17,"naam":"aan tafel, de kaarsen half op","tijd":1310,"tint":"#7a3d22","weer":"stof","geluid":"bar","licht":"4% 34%",
+  "stappen": [
+    { "zeg":"De mensen hiernaast vragen zich af of we ruzie hebben of verliefd zijn. Zullen we ze laten raden?", "a": [
+      ["Ruzie. Kijk boos.","Zo? Nee, nu lach je. Wij zijn waardeloos in ruzie. Dan wordt het dus dat andere.",{"weet":"Jullie zijn waardeloos in ruzie."}],
+      ["Verliefd. Geef me je hand.","De ober glimlacht al. En jij houdt hem nog steeds vast, terwijl de ober allang weg is.",{"weet":"Je hield haar hand vast, ook toen niemand meer keek."}],
+      ["Laat ze maar kijken.","Ik hou van mensen die geen uitleg geven. Schuif je stoel dichterbij. Nu hebben ze pas iets om over te praten."] ] },
+    { "zeg":"Wat ik nu ga zeggen, fluister ik. Buig voorover. Verder. Zo. Wat wil je van me weten?", "a": [
+      ["Waarom is dat flesje leeg?","Je hebt erover nagedacht. Tussen het brood en de wijn door. Dat doet iets met me.",{"stuk":1}],
+      ["Wat je nu denkt.","Dat er olijfolie op je onderlip zit en dat ik een servet heb. En dat ik je dat servet niet ga geven."],
+      ["Niets. Blijf maar zo.","Zo hou ik het heel lang vol. Het eten wordt koud. Het enige hier dat koud wordt, trouwens."] ] },
+    { "zeg":"Eerlijk ruilen. Jij zegt me iets wat je vanavond dacht en niet zei. Daarna doe ik hetzelfde.", "a": [
+      ["Dat ik je wil zoenen.","En ik dacht: hoelang nog voor een van ons het zegt. Jij won. Nog niet. Maar het staat genoteerd.",{"m":{"zoen":1},"weet":"Je zei aan tafel dat je haar wilde zoenen."}],
+      ["Dat ik bijna niet durfde.","En ik had bijna afgezegd. Kijk ons eens zitten. Twee lafaards met een heel goede smaak.",{"weet":"Jullie durfden allebei bijna niet."}],
+      ["Dat je gevaarlijk bent.","Ik maak luchtjes. Hoe gevaarlijk kan ik zijn? Goed, die blik was oneerlijk. Ik neem hem terug. Nee, toch niet."] ] } ],
+  "geheim": {"toch":"Je bord is leeg en je vragen zijn op. Dan ben ik aan de beurt. Het gaat over dat flesje.","stuk":"Ik bewaar het voor een geur die ik nooit kon namaken."},
+  "afslag": { "raad":{"opties":[["Zeep","Zeep? Zo onschuldig heeft nog nooit iemand me ingeschat. Kom dichterbij en probeer het nog eens."],["Saffraan"],["Munt","Dat is mijn thee, niet mijn hals. Nog een keer, en nu met je ogen dicht."]],"zeg":"Ik draag vanavond één geur. Hij hangt ook in die sjaal om je schouders. Raad hem, dan laat ik zien waar ik je straks mee naartoe neem.","dicht":"Deze foto gaat open als je haar geur raadt.","goed":"Saffraan. Goed geroken. Dan heb je dit verdiend.","weet":"Je raadde haar geur: saffraan."},"fotos":[["jazz","De band is dan al naar huis, en mijn glas is nog halfvol. Er is plaats naast me."]],"zeg":"Een trap naar beneden, achter een gordijn. Er komt bijna niemand. Durf je?","blijf":["Eerst nog een toetje.","Eén lepeltje, twee monden. Ik tel niet wie het meeste krijgt. Jij wel, zie ik."], "keuzes": [
+      {"knop":"Volg haar naar de jazzclub","naar":"jazz","loop":"Een trap naar beneden, een zwaar gordijn, een knikje naar de portier. Ze ruikt naar saffraan, en ze weet dat jij dat nu weet."} ] }
+},
+"jazz": {
+  "foto":"samira-jazz","gx":0.42,"gy":0.17,"naam":"in de jazzclub, na het laatste nummer","tijd":1460,"tint":"#1f2f5e","weer":"rook","geluid":"plaat","licht":"50% 84%",
+  "stappen": [
+    { "zeg":"De pianist liet zijn laatste akkoord nog even hangen en ging naar huis. Wat doen we met al die stilte?", "a": [
+      ["Dansen zonder band.","Dan neurie ik. Vals, dus kom dicht tegen me aan, dan hoort niemand het. Jij wel. Sorry daarvoor.",{"weet":"Jullie dansten op haar valse geneurie."}],
+      ["Jij op het podium.","Met die microfoon? ‘Dit nummer is voor degene in de groene stoel.’ De rest van de tekst weet ik niet. Het ging om die ene zin.",{"weet":"Ze kondigde een nummer aan, alleen voor jou."}],
+      ["Niets. Gewoon luisteren.","Dan hoor je het ijs in mijn glas, en mijn armband op de leuning. En dat ik een klein beetje sneller adem dan net."] ] },
+    { "zeg":"Kijk, mijn kettinkje. Het sleuteltje hangt er niet meer aan. Je mag me iets vragen.", "a": [
+      ["Zit er nu iets in dat flesje?","Kom dichterbij, dan ruik je het antwoord. Hier, achter mijn oor.",{"stuk":1}],
+      ["Waar is het gebleven?","In jouw jaszak, sinds het eten. Jij merkt veel, maar niet alles. Dat vind ik ook weleens fijn.",{"weet":"Haar sleuteltje zit in jouw jaszak."}],
+      ["Waarom laat je mij dit zien?","Omdat je twijfelde bij mijn deur en toch binnenkwam. De meesten doen maar één van die twee."] ] },
+    { "concept":"Nu","zeg":[["zoen",1,"Aan tafel zei je dat je me wilde zoenen. Ik zei: nog niet. "],"Het is laat, en ik ben in een gulle bui. Zeg eens wat je wilt."], "a": [
+      ["Een zoen.","Nu wel. Kom hier. De barman doet het licht uit, die kent me al langer. De rest blijft tussen ons en de saffraan."],
+      ["Je sjaal, als herinnering.","Die hangt al de hele avond om je schouders. Ik kom hem zelf wel een keer ophalen.",{"weet":"Haar sjaal hangt nog om je schouders."}],
+      ["Mijn bed, ik val om.","Dat is ook een antwoord. Dan krijg je één kus op je wang, en vannacht ruikt je kussen naar mij. Slaap lekker."] ] } ],
+  "geheim": {"toch":"Ik heb het sleuteltje vanavond gebruikt. Jij was erbij en je had niets door.","stuk":"Het flesje is vol: saffraan, kaarsvet en jouw jas. Ik noem de geur ‘Nog niet’."}
+}
+} }

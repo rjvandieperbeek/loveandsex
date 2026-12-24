@@ -1,0 +1,84 @@
+{
+"leeg": "Schrijf Sophie iets terug",
+"typ": ["Zo. Die had ik niet zien aankomen.","Die onthoud ik. Voor straks.","Daar moet ik even van bijkomen. Kijk niet zo."],
+"begin": "raam",
+"haar": "Haar",
+"hem": "haar",
+"denkt": "Sophie lacht en typt",
+"plekken": {
+"raam": {
+  "foto":"sophie","gx":0.49,"gy":0.34,"naam":"aan het raam, bij kaarslicht","tijd":1300,"tint":"#7a3d22","weer":"stof","geluid":"bar","licht":"3% 40%",
+  "stappen": [
+    { "zeg":"Hey, daar ben je. Deze stoel is nog vrij. Hoe was jouw dag? Eerlijk antwoord, ik prik er toch doorheen.", "a": [
+      ["Druk. Ik ben blij dat ik zit.","Dan hoef je hier even niks. Alleen naar mij kijken. Dat doe je trouwens al.",{"m":{"dag":"druk"},"weet":"Je kwam binnen na een drukke dag."}],
+      ["Leuk. En hij wordt net leuker.","O, jij begint meteen. Goed. Dan ga ik rechtop zitten.",{"m":{"dag":"leuk"},"weet":"Je flirtte al in je eerste zin."}],
+      ["Eerst jij.","Ik ben twee keer verkeerd gelopen. En toch precies op tijd. Raar hè?",{"m":{"dag":"jij"},"weet":"Over je eigen dag zei je niets."}] ] },
+    { "concept":"Je hebt mooie","zeg":"Spelletje. We kijken elkaar tien tellen aan, zonder iets te zeggen. Wie als eerste beweegt, trakteert.", "a": [
+      ["Kom maar op.",null,{"spel":{"soort":"kijk","duur":10,"win":"Tien. Je hield vol. Ik ook, al keek ik bij zeven heel even naar je mond. Ik trakteer.","verlies":"Ha, jij bewoog! Geeft niks, ik vond het bij vier al lastig. Jij trakteert.","wint":{"m":{"keek":"won"},"weet":"Je keek haar tien tellen aan."},"verliest":{"m":{"keek":"verloor"},"weet":"Jij trakteert nog een keer."}}}],
+      ["Ik verlies liever meteen.","Slim. Dan heb ik de hele avond iets van je tegoed. Dat vergeet ik niet.",{"m":{"keek":"verloor"},"weet":"Ze heeft nog iets van je tegoed."}] ] },
+    { "foto":["cafe","Vanochtend, half negen. Toen wist ik nog niet dat jij vanavond binnen zou lopen."],"zeg":"Drie viltjes. Ik schreef er iets op toen jij je jas ophing. Draai er één om.", "a": [
+      ["Ik draai er één om.",null,{"spel":{"soort":"kaarten","kaarten":[["Ruil","‘Ruil iets.’ Jij mijn sjaal, ik jouw koude handen. Geef maar. Mijn zakken zijn warm.","Jullie ruilden: haar sjaal voor jouw koude handen."],["Beken","‘Beken iets kleins.’ Ik begin. Ik heb mijn stoel al twee keer dichter naar je toe geschoven. Je zag het niet.","Ze schoof haar stoel twee keer stiekem dichterbij."],["Durf","‘Durf iets.’ Ogen dicht, hand open. Zo. Dat was een kus in je handpalm. Bewaar hem maar, voor buiten.","Ze gaf je een kus in je handpalm."]]}}],
+      ["Wat schreef je op?","Drie dingen die ik niet hardop durf. Daar zijn viltjes voor. En jij nu ook."] ] },
+    { "zeg":"Nu jij. Vraag me iets wat je eigenlijk niet durft.", "a": [
+      ["Is die stoel echt toevallig vrij?","Je let op. Goed, dan krijg je iets wat ik normaal voor me hou.",{"stuk":1}],
+      ["Wat dacht je toen ik binnenkwam?","‘Eindelijk.’ En daarna: doe normaal, Sophie."],
+      ["Waarom word je nu rood?","Kaarslicht. Dat doet het bij iedereen. Alleen bij jou niet, merk ik."] ] } ],
+  "geheim": {"toch":"Er is nog iets. Je vroeg er niet naar, maar ik wil het toch kwijt.","stuk":"Die stoel was nooit toevallig vrij."},
+  "afslag": { "concept":"Ik wil eigenlijk niet dat je al","zeg":"Loop je een stukje met me mee? Het is droog. Bijna.","blijf":["Nog even hier blijven.","Ook goed. Dan vraag ik om nog een kaars. Zeg het maar als je zin hebt om te lopen."],"fotos":[["gracht","Die jas trek ik zo weer aan. Er past nog een hand bij in de zak."]], "keuzes": [
+      {"knop":"Pak haar hand","naar":"gracht","loop":"Ze trekt haar jas aan en laat je hand niet los. Buiten ruikt het naar regen."} ] }
+},
+"gracht": {
+  "foto":"sophie-gracht","gx":0.5,"gy":0.15,"naam":"langs de gracht, de lampen net aan","tijd":1345,"tint":"#6b4526","weer":"regen","geluid":"regen","licht":"10% 4%",
+  "stappen": [
+    { "zeg":"Eén keer omkijken is toeval. Dit was de derde keer. Loop ik te snel?", "a": [
+      ["Nee. Ik kijk nog.","Naar de gracht, neem ik aan. Niet? Dan loop ik nog even voor je uit. Expres.",{"weet":"Je liep met opzet een stukje achter haar."}],
+      ["Geef me een arm.","Zo. Nu lopen we allebei scheef, en het kan me niets schelen.",{"m":{"arm":1},"weet":"Je gaf haar een arm in de regen."}],
+      ["Je hebt het koud.","Een beetje. Ik was benieuwd hoelang het zou duren voor je het zag. Zeventien minuten.",{"weet":"Je zag dat ze het koud had."}] ] },
+    { "zeg":"Drie dingen, eentje is gelogen. Ik kan een raam openen met mijn tenen. Ik heb ooit een zwaan gezoend. Ik weet precies waar we heen lopen.", "a": [
+      ["Dat raam is gelogen.","Mis! Tweede verdieping, sleutels vergeten. Het was de zwaan. Hij wilde wel, ik niet."],
+      ["Die zwaan is gelogen.","Klopt. Hij wilde wel, ik niet. Jij hebt me door, en dat vind ik irritant leuk.",{"weet":"Je prikte zo door haar leugen heen."}],
+      ["Je hebt geen idee waar we zijn.","Mis. Dat laat ik je alleen denken, zodat je dichtbij blijft lopen. En kijk eens hoe dichtbij."] ] },
+    { "zeg":{"eerst":[["dag","druk","Je zei dat je dag druk was. Je schouders zakten pas bij de tweede brug. Waar denk je nu aan?"],["dag","leuk","Je zei dat je dag net leuker werd. Is dat nog zo? Waar denk je nu aan?"],["dag","jij","Je hebt nog steeds niks over jouw dag verteld. Dat is me heus opgevallen. Dus: waar denk je nu aan?"],"Niet nadenken, meteen zeggen: waar denk je nu aan?"]}, "a": [
+      ["Dat jij de weg hier best kent.","Betrapt. Kom hier, dan fluister ik het. Dichterbij. Nog iets.",{"stuk":1}],
+      ["Dat ik je wil zoenen.","Dat hoorde ik al twee bruggen lang. Vraag het straks nog eens, als we binnen zijn.",{"m":{"zoen":1},"weet":"Je zei op de brug dat je haar wilde zoenen."}],
+      ["Aan niets. Dit is genoeg.","Dat is het liefste wat iemand vandaag tegen me zei. Mijn enige andere gesprek was met een zwaan, maar toch.",{"weet":"Je had genoeg aan gewoon samen lopen."}] ] } ],
+  "geheim": {"toch":"Ik moet nog iets bekennen, voor het harder gaat regenen.","stuk":"Op de gracht liep ik expres verkeerd."},
+  "afslag": { "concept":"Zullen we gewoon naar mijn","zeg":"Nu regent het echt. Links is mijn huis, met een plaat die blijft hangen. Rechts een hotelbar met één lege bank. Jij kiest.","blijf":["Blijven staan in de regen.","Gek. Goed, nog even dan. Er hangt een druppel aan je wenkbrauw, en ik zeg niet wat ik daarmee wil doen."],"fotos":[["vinyl","Links. Mijn kleed, mijn kaarsen, mijn ene goede plaat."],["sleutel","Rechts. Voor deze jurk had ik nog geen goede reden. Tot nu."]], "keuzes": [
+      {"knop":"Links, naar haar huis","naar":"vinyl","loop":"Haar voordeur klemt. Dat doet hij altijd, zegt ze, en ze leunt er lachend tegenaan."},
+      {"knop":"Rechts, de hotelbar in","naar":"hotel","loop":"Jullie rennen het laatste stuk. In de draaideur is eigenlijk maar plaats voor één."} ] }
+},
+"vinyl": {
+  "foto":"sophie-vinyl","gx":0.52,"gy":0.27,"naam":"bij haar thuis, kant B","tijd":1395,"tint":"#5c2536","weer":"stof","geluid":"plaat","licht":"10% 9%",
+  "stappen": [
+    { "concept":"Blijf. Blijf. Blijf.","zeg":"Deze plaat slaat altijd over op het woord ‘blijf’. Kijken of je de hint nu wel snapt.", "a": [
+      ["Welke hint?","Echt? Dan zet ik hem nog een keer op. Ik heb de hele avond, en maar één plaat."],
+      ["Dan blijf ik nog even.","Goed zo. Er ligt een kussen voor je. Mijn schouder zit lekkerder."],
+      ["Dans met me.","Op één vierkante meter, tussen de kaarsen. Handen hier. Pas op je mouw. En op mij.",{"weet":"Jullie dansten op één vierkante meter."}] ] },
+    { "zeg":{"eerst":[["zoen",1,"Op de brug zei je iets over zoenen. We zijn nu binnen. Dus. Wat wil je?"],["arm",1,"Buiten had ik je arm. Die mis ik nu al een kwartier. Dus. Wat wil je?"],"Je bent stil. Ik hoor je denken, dwars door de plaat heen. Wat wil je?"]}, "a": [
+      ["Mag ik je zoenen?","Ja. Nu zeg ik even niks meer. Jij ook niet."],
+      ["Die plaat eens van dichtbij bekijken.","Waarom? Er is niks mis mee. Blijf zitten. Hé. Niet naar de naald kijken!",{"stuk":1}],
+      ["Nog even zo blijven zitten.","Dan leg ik mijn hoofd hier neer. Je hart gaat sneller dan de plaat. Ik zeg verder niks."] ] },
+    { "concept":"Ik vind je echt heel","zeg":"De kaarsen zijn bijna op. Nieuwe pakken, of laten we het donker worden?", "a": [
+      ["Laat het donker worden.","Dan hoor je alleen nog de plaat, en mij. Kom dichterbij. De rest vertel ik niet, die mag je zelf bedenken."],
+      ["Pak nieuwe kaarsen.","Dan moet ik opstaan, en ik zat net zo goed tegen je aan. Nog vijf minuten. Daarna haal ik ze. Misschien."],
+      ["Ik moet zo gaan.","Dat mag. Ik loop mee tot de deur. Daar doe ik er alleen heel lang over om je jas recht te trekken. Slaap lekker straks."] ] } ],
+  "geheim": {"toch":"Het laatste stukje. Niet lachen.","stuk":"En die plaat slaat niet over. Ik til zelf de naald op."}
+},
+"hotel": {
+  "foto":"sophie-sleutel","gx":0.5,"gy":0.18,"naam":"in de hotelbar, bijna middernacht","tijd":1422,"tint":"#64202a","weer":"stof","geluid":"bar","licht":"50% 10%",
+  "stappen": [
+    { "concept":"Ik heb iets gedaan","zeg":"Kamer 27. Ik heb de sleutel, jij hebt vijf minuten om te twijfelen.", "a": [
+      ["Ik twijfel niet.","Dat zei je snel. Ik had een heel plan voor die vijf minuten. Dan drinken we rustig ons glas leeg en kijk jij steeds naar die sleutel."],
+      ["Wat is er in kamer 27?","Uitzicht op de gracht, een veel te zachte stoel, en straks wij. Vooral dat laatste vind ik een sterk punt."],
+      ["Nog vier minuten nu.","Je telt mee. Dat vind ik leuker dan ik wil toegeven.",{"weet":"Je telde de minuten hardop af."}] ] },
+    { "zeg":[["zoen",1,"Op de brug zei je iets over zoenen. "],"Er kijkt hier niemand. Nou ja, de pianist. Wat zou je doen als hij even wegkeek?"], "a": [
+      ["Je zoenen.","Hij kijkt nu weg. Ik heb hem tien euro gegeven. Kom hier."],
+      ["Vragen wanneer je die kamer hebt geboekt.","O nee. Jij bent echt gevaarlijk. Het bonnetje zit in mijn tas, dus liegen heeft geen zin.",{"stuk":1}],
+      ["Je haar achter je oor doen.","Dat deed je net al, met je ogen. Nu graag echt."] ] },
+    { "zeg":"De sleutel ligt precies tussen ons in. Wie pakt hem?", "a": [
+      ["Ik.","Kijk. Hij is nog warm van mijn hand. Tweede verdieping, zachtjes op de trap. De rest van de avond blijft achter die deur."],
+      ["Jij.","Dan loop ik voor je uit en kijk ik één keer om. Dat is deze keer geen toeval. En verder vertel ik niks."],
+      ["Laten we hem teruggeven.","Dat vind ik misschien nog leuker. Dan breng jij me naar huis, via de lange weg, en bewaren we kamer 27."] ] } ],
+  "geheim": {"toch":"Voor je naar die sleutel kijkt, moet je nog één ding weten.","stuk":"En kamer 27 had ik vanmorgen al geboekt."}
+}
+} }
