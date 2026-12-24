@@ -1,0 +1,22 @@
+/* De kaart van vanavond, op de homepage en het dashboard. Tot de kaart om is, zit het personage in het donker. */
+.kv{--breed:min(1320px,100% - clamp(40px,8vw,120px));position:relative;overflow:hidden;background:radial-gradient(60% 80% at 74% 50%,color-mix(in oklab,var(--k,#7a3d22) 55%,#1a0e0c),transparent),#1a0e0c}
+.kv-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(28px,5vw,80px);width:var(--breed);margin-inline:auto;min-height:600px}
+.kv h2{font-size:clamp(2.3rem,4.4vw,3.9rem)}.kv-tekst{position:relative;z-index:1}.kv-tekst p{max-width:30em;margin-top:18px;color:var(--soft);font-size:1.15rem;line-height:1.5}.kv .acts{margin-top:28px}
+.kv-beeld{align-self:stretch;display:grid;align-items:center;justify-items:start}
+.kv-foto{position:absolute;inset:0 0 0 auto;width:47%;height:100%;object-fit:cover;object-position:var(--x,50%) 18%;filter:brightness(.07);transition:filter 1.6s .3s;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
+.om .kv-foto{filter:none}
+.kv-kaart{position:relative;z-index:1;width:min(290px,72vw);aspect-ratio:.7;padding:0;border:0;background:none;color:inherit;font:inherit;perspective:1200px;rotate:-4deg;cursor:pointer;transition:rotate .5s,translate .3s}
+.kv-kaart:hover{translate:0 -6px}.om .kv-kaart{rotate:-2deg;cursor:default;translate:none}
+.kv-kaart>span{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.8,.3,1)}.om .kv-kaart>span{transform:rotateY(180deg)}
+.kv-kaart :is(i,b){position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.kv-kaart i{display:grid;place-items:center;border:9px solid #f7ecdc;background:repeating-linear-gradient(45deg,rgba(255,224,170,.16) 0 2px,transparent 2px 13px),repeating-linear-gradient(-45deg,rgba(255,224,170,.16) 0 2px,transparent 2px 13px),color-mix(in oklab,var(--k,#7a3d22) 78%,#1a0b0a)}
+.kv-kaart em{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#f7ecdc;color:#3a1a14;font:600 1.6rem/1 var(--serif);font-variant-numeric:lining-nums}
+.kv-kaart b{display:flex;flex-direction:column;gap:16px;padding:30px 26px 24px;transform:rotateY(180deg);background:#f7ecdc;color:#2b1710;text-align:left;font-weight:400}
+.kv-kaart strong{font:600 1.75rem/1.1 var(--serif)}.kv-kaart q{quotes:none;font:500 1.38rem/1.42 var(--serif)}.kv-kaart small{margin-top:auto;font:italic 500 1.5rem/1 var(--serif);color:color-mix(in oklab,var(--k,#7a3d22) 70%,#3a1408)}
+@media(max-width:860px){
+  .kv-in{grid-template-columns:1fr;gap:0;padding-top:52px;min-height:0}
+  .kv-beeld{position:relative;justify-items:center;align-items:end;min-height:560px;margin:26px calc(50% - 50vw) 0;padding-bottom:34px}
+  .kv-foto{inset:0;width:100%;object-position:var(--x,50%) 0;-webkit-mask-image:linear-gradient(transparent,#000 18%);mask-image:linear-gradient(transparent,#000 18%)}
+  .om .kv-beeld{min-height:760px}.kv-kaart{width:min(270px,70vw)}
+}
+@media(prefers-reduced-motion:reduce){.kv *{transition:none!important}}

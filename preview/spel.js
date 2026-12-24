@@ -17,10 +17,8 @@ const filterKlik=doe=>qa('#filter button').forEach(b=>b.onclick=()=>{qa('#filter
 const plaat=w=>`<img class="foto" src="images/companions/${w.id}-1086.webp" alt="${esc(w.alt)}" style="--x:${w.x}">`;
 const haar=w=>w.man?'hem':'haar',ze=w=>w.man?'hij':'ze';
 
-/* Verder na afloop: ingelogd naar de kamer, anders eerst een sleutel maken of het voorbeeldgesprek lezen */
-const verder=(w,knop,regel)=>LAS.signedIn
-  ?`<a class="goud" id="in" href="kamer.html#${w.id}" data-regel="${esc(regel)}">${knop}</a>`
-  :`<a class="goud" href="account.html#registreren">Maak een sleutel en ga verder</a><a class="link" href="companions.html?profile=${w.id}#gesprek">Lees een voorbeeldgesprek</a>`;
+/* Verder na afloop: de kamer in. Zonder account speel je daar het eerste hoofdstuk */
+const verder=(w,knop,regel)=>`<a class="goud" id="in" href="${LAS.talkLink(w.id)}" data-regel="${esc(regel)}">${knop}</a>${LAS.signedIn?'':'<p class="klein">Het eerste hoofdstuk is vrij, zonder account.</p>'}`;
 const verderKlik=w=>{const a=q('#in');if(a)a.onclick=()=>{try{sessionStorage.setItem('las-meegenomen',JSON.stringify({wie:w.id,regel:a.dataset.regel}))}catch{/* opslag uit */}}};
 
 /* ---------- De eerste ontmoeting ---------- */

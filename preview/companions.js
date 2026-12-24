@@ -152,8 +152,7 @@
     $("to-gallery").hidden = false;
   }
 
-  /* Ingelogd ga je naar de kamer, anders naar het voorbeeldgesprek hieronder. */
-  if (signedIn) { $("profile-cta").href = talkLink(c.id); $("profile-cta").textContent = `Praat met ${c.name}`; }
+  $("profile-cta").href = talkLink(c.id); $("profile-cta").textContent = signedIn ? `Praat met ${c.name}` : "Speel het eerste hoofdstuk";
 
   /* Voorbeeldgesprek met vooraf geschreven antwoorden: eerst opening en replies, daarna LAS_TALKS uit gesprekken.js. */
   const messages = $("messages");
