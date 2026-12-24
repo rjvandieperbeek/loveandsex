@@ -12,22 +12,28 @@
   /* Favorieten: alleen lokaal in deze browser, er gaat niets naar een server. */
   const FAV_KEY = "las-favorites";
   const readFavorites = () => {
-    try { const v = JSON.parse(localStorage.getItem(FAV_KEY)); return Array.isArray(v) ? v : []; }
+    /* Een personage dat niet meer bestaat telt niet mee. */
+    try { const v = JSON.parse(localStorage.getItem(FAV_KEY)); return Array.isArray(v) ? v.filter((id) => window.COMPANIONS.some((c) => c.id === id)) : []; }
     catch { return []; }
   };
+  /* Alle hartjes en de teller in de kop luisteren hiernaar. */
+  const favoritesChanged = () => document.dispatchEvent(new Event("las:favorites"));
   const toggleFavorite = (id) => {
     const list = readFavorites();
     const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
-    try { localStorage.setItem(FAV_KEY, JSON.stringify(next)); } catch { return false; }
-    return next.includes(id);
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(next)); } catch { return; }
+    favoritesChanged();
   };
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11-8.5 11Z"/></svg>';
   const favoriteButton = (c) => {
     const b = el("button", "fav");
     b.type = "button";
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11-8.5 11Z"/></svg>';
+    b.innerHTML = HEART;
     b.setAttribute("aria-label", `${c.name} als favoriet bewaren`);
-    b.setAttribute("aria-pressed", String(readFavorites().includes(c.id)));
-    b.addEventListener("click", () => b.setAttribute("aria-pressed", String(toggleFavorite(c.id))));
+    const paint = () => b.setAttribute("aria-pressed", String(readFavorites().includes(c.id)));
+    paint();
+    document.addEventListener("las:favorites", paint);
+    b.addEventListener("click", () => toggleFavorite(c.id));
     return b;
   };
 
@@ -94,9 +100,29 @@
     show("a");
   };
 
-  window.LAS = { el, portrait, card, favoriteButton, playStory, reduceMotion };
+  window.LAS = { el, portrait, card, favoriteButton, readFavorites, toggleFavorite, playStory, reduceMotion };
 
   document.querySelectorAll("[data-year]").forEach((n) => { n.textContent = new Date().getFullYear(); });
+
+  /* Hartje met teller in de kop, op elke pagina */
+  const favLink = el("a", "fav-link");
+  favLink.href = "favorieten.html";
+  favLink.innerHTML = HEART;
+  const favCount = el("span");
+  favLink.append(favCount);
+  if (document.body.classList.contains("favorites-page")) favLink.setAttribute("aria-current", "page");
+  const paintCount = () => {
+    const n = readFavorites().length;
+    favCount.textContent = n || "";
+    favLink.classList.toggle("has-favorites", n > 0);
+    favLink.setAttribute("aria-label", n ? `Favorieten, ${n} bewaard` : "Favorieten");
+  };
+  paintCount();
+  document.addEventListener("las:favorites", paintCount);
+  document.querySelector(".menu-toggle, .burger")?.before(favLink);
+  /* Ook bijwerken na een wijziging in een ander tabblad of na de terugknop. */
+  addEventListener("storage", (e) => { if (e.key === FAV_KEY || e.key === null) favoritesChanged(); });
+  addEventListener("pageshow", (e) => { if (e.persisted) favoritesChanged(); });
 
   /* Mobiel menu */
   const toggle = document.querySelector(".menu-toggle");
