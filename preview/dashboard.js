@@ -31,11 +31,14 @@
 
   const drawDoors = () => {
     $("doors-note").textContent = ik.onthoud
-      ? "Hoe meer je met iemand praat, hoe verder de deur openstaat."
-      : "Wil je dat deuren verder opengaan als je met iemand praat? Zet dat aan bij Mijn profiel.";
+      ? "Ze staan allemaal op een kier. Hoe meer je met iemand praat, hoe verder de deur opengaat."
+      : "Ze staan allemaal op een kier. Wil je dat ze verder opengaan als je met iemand praat? Zet dat aan bij Mijn profiel.";
     $("doors").innerHTML = DOORS.map((d) => {
       const m = messages(d.id);
-      return `<a class="mini" href="${talkLink(d.id)}" style="--tint:${d.color};--a:${m ? Math.min(66, 16 + m * 2) : 0};--o:1;--x:${d.x}"><span class="frame"><span class="room"><img src="images/${d.photo}-640.webp" width="640" height="853" alt="" loading="lazy"></span><span class="door"><i class="pan a"></i><i class="pan b"></i><i class="pan c"></i>${KNOCKER}<span class="lock"></span></span></span><strong>${d.name}</strong><small>${m ? plural(m) : ik.onthoud ? "Nog dicht" : ""}</small></a>`;
+      const mine = d.id === ik.deur;
+      const a = Math.min(70, (mine ? 58 : 15) + m * 2);
+      const note = m ? plural(m) : mine ? "Verwacht je" : "Klop eens aan";
+      return `<a class="mini" href="${talkLink(d.id)}" style="--tint:${d.color};--a:${a};--o:1;--x:${d.x}"><span class="frame"><span class="room"><img src="images/${d.photo}-640.webp" width="640" height="853" alt="" loading="lazy"></span><span class="door"><i class="pan a"></i><i class="pan b"></i><i class="pan c"></i>${KNOCKER}<span class="lock"></span></span></span><strong>${d.name}</strong><small>${note}</small></a>`;
     }).join("");
   };
 
@@ -44,7 +47,7 @@
   const drawTale = () => {
     const d = DOORS[today % DOORS.length];
     $("story").style.setProperty("--tint", d.color);
-    $("s-img").src = `images/${d.photo}-1086.webp`;
+    $("s-img").src = `images/${d.tale}-1086.webp`;
     $("s-who").textContent = `Het avondverhaal van ${d.name}`;
     $("s-title").textContent = window.LAS_STORIES[d.id].place;
     playStory($("s-scene"), d.id, { gold: "btn line", line: "btn line", ends: () => {
@@ -56,7 +59,11 @@
 
   /* Geheime foto's en raadspelletjes uit galerijen.js blijven op het profiel van het personage. */
   const photoOf = (d) => {
-    const list = window.LAS_GALLERIES[d.id].photos.filter((p) => !p.secret && !p.guess);
+    /* Niet dezelfde foto als groot bovenaan of bij het verhaal. */
+    const shown = [room.photo, DOORS[today % DOORS.length].tale];
+    const free = window.LAS_GALLERIES[d.id].photos.filter((p) => !p.secret && !p.guess);
+    const fresh = free.filter((p) => !shown.includes(`galerij/${d.id}-${p.file}`));
+    const list = fresh.length ? fresh : free;
     const p = list[today % list.length];
     return { ...p, src: `images/galerij/${d.id}-${p.file}-640.webp`, d };
   };
@@ -96,9 +103,7 @@
     $("n-fav").textContent = readFavorites().length;
     $("i-mail").textContent = $("u-hidden").value = ik.mail;
     $("i-since").textContent = day(ik.sinds);
-    $("naam").value = ik.naam;
-    $("deur").value = ik.deur;
-    document.querySelector(`#moods [value="${ik.avond}"]`).checked = true;
+    fillKey();
     $("onthoud").checked = ik.onthoud;
     const top = Math.max(1, ...ik.gesprekken.map((g) => g.berichten));
     $("bars-box").hidden = !total;
@@ -111,7 +116,7 @@
     const row = (what, when, n) => { const li = el("li"); const s = el("span", "", what); if (when) s.append(el("small", "", when)); li.append(s, el("b", "", n)); return li; };
     $("log").replaceChildren(...ik.overzicht.map((c) => row(c.wat, day(c.op), `${c.aantal > 0 ? "+" : "−"}${Math.abs(c.aantal)}`)), row("Over", "", String(ik.credits)));
   };
-  const draw = () => { drawHero(); drawDoors(); drawPhotos(); drawProfile(); };
+  const draw = () => { drawHero(); drawDoors(); drawPhotos(); drawProfile(); paintBuy(); };
 
   const page = (prof, focus = true) => {
     $("dash").hidden = prof; $("prof").hidden = !prof;
@@ -133,14 +138,64 @@
     return r;
   };
 
+  /* De sleutel aanpassen: elke keuze is meteen te zien, bewaren kan zodra er iets veranderd is. */
   $("moods").insertAdjacentHTML("beforeend", moodChoices("avond"));
-  $("deur").append(...DOORS.map((d) => new Option(`De deur van ${d.name}`, d.id)));
-  const formKey = () => drawKey($("profkey"), $("naam").value.trim(), document.querySelector("#moods :checked").value, $("deur").value);
-  $("f-me").addEventListener("input", () => { formKey(); $("r-me").textContent = ""; });
-  $("f-me").addEventListener("submit", (e) => {
-    e.preventDefault();
-    send("change", { naam: $("naam").value.trim(), avond: document.querySelector("#moods :checked").value, deur: $("deur").value }, $("r-me"), "Bewaard. Je sleutel is bijgewerkt.");
-  });
+  $("stones").insertAdjacentHTML("beforeend", `<div>${DOORS.map((d) =>
+    `<label style="--tint:${d.color}"><input type="radio" name="deur" value="${d.id}"><img src="images/companions/${d.id}-klein.webp" width="112" height="112" alt=""><span>${d.name}</span></label>`).join("")}</div>`);
+  const picked = () => ({ naam: $("naam").value.trim(), avond: document.querySelector("#moods :checked").value, deur: document.querySelector("#stones :checked").value });
+  const paintKey = () => {
+    const p = picked();
+    drawKey($("profkey"), p.naam, p.avond, p.deur);
+    $("prof").style.setProperty("--tint", door(p.deur).color);
+    const changed = p.naam !== ik.naam || p.avond !== ik.avond || p.deur !== ik.deur;
+    $("keep").disabled = !changed || !p.naam;
+    $("undo").hidden = !changed;
+  };
+  function fillKey() {
+    $("naam").value = ik.naam;
+    document.querySelector(`#moods [value="${ik.avond}"]`).checked = true;
+    document.querySelector(`#stones [value="${ik.deur}"]`).checked = true;
+    paintKey();
+  }
+  $("f-me").addEventListener("input", () => { paintKey(); $("r-me").textContent = ""; });
+  $("undo").addEventListener("click", () => { fillKey(); $("naam").focus({ preventScroll: true }); });
+  $("f-me").addEventListener("submit", (e) => { e.preventDefault(); send("change", picked(), $("r-me"), "Bewaard. Dit is nu jouw sleutel."); });
+
+  /* Credits bijkopen: alleen een voorbeeld. Prijzen zijn verzonnen, er wordt niets verstuurd, bewaard of betaald.
+     Wie meer neemt, betaalt per bericht minder; een eigen bedrag volgt dezelfde treden als de pakketten. */
+  const PACKS = [[7.5, 100], [15, 250], [30, 600]];
+  const CAPS = [15, 30, 60, 0];
+  const euro = (n) => `€ ${n % 1 ? n.toFixed(2).replace(".", ",") : n}`;
+  const creditsFor = (n) => Math.floor(n / (n >= 30 ? .05 : n >= 15 ? .06 : .075) + 1e-6);
+  const candle = (n) => `<i class="mini-candle" style="--h:${Math.round(10 + Math.min(1, n / 900) * 34)}px"></i>`;
+  $("packs").insertAdjacentHTML("beforeend", PACKS.map(([price, n], i) =>
+    `<label><input type="radio" name="pakket" value="${price}"${i ? "" : " checked"}>${candle(n)}<span><strong>${n} credits</strong><small>${n} berichten</small></span><b>${euro(price)}</b></label>`).join("")
+    + `<label><input type="radio" name="pakket" value="own">${candle(333)}<span><strong>Zelf kiezen</strong><small>Tussen € 5 en € 75</small></span></label>`);
+  $("cap").insertAdjacentHTML("beforeend", CAPS.map((n) => `<label><input type="radio" name="max" value="${n}"${n === 30 ? " checked" : ""}><span>${n ? euro(n) : "Geen"}</span></label>`).join(""));
+  function paintBuy() {
+    const choice = document.querySelector("#packs :checked").value;
+    const own = choice === "own";
+    const price = Number(own ? $("amount").value : choice);
+    const cap = Number(document.querySelector("#cap :checked").value);
+    const n = creditsFor(price);
+    $("own").hidden = !own;
+    $("own-price").textContent = euro(+$("amount").value);
+    $("amount").setAttribute("aria-valuetext", `${euro(+$("amount").value)}, ${creditsFor(+$("amount").value)} credits`);
+    $("amount").style.setProperty("--p", `${($("amount").value - 5) / .7}%`);
+    $("packs").lastElementChild.querySelector("i").style.setProperty("--h", `${Math.round(10 + Math.min(1, creditsFor(+$("amount").value) / 900) * 34)}px`);
+    /* De kaars links groeit mee met de keuze. */
+    const then = (ik?.credits || 0) + n;
+    $("grow").style.setProperty("--c", Math.min(1, Math.sqrt(then / 1800)));
+    $("grow-text").textContent = `Zo hoog brandt je kaars met deze keuze: ${then} credits.`;
+    const over = cap && price > cap;
+    $("total").classList.toggle("over", !!over);
+    $("total").textContent = over
+      ? `${euro(price)} is meer dan je maximum van ${euro(cap)} per maand. Dan stopt de aankoop.`
+      : `${n} credits voor ${euro(price)}.${cap ? ` Daarna kun je deze maand nog ${euro(cap - price)} uitgeven.` : ""}`;
+  }
+  $("buy").addEventListener("input", paintBuy);
+  for (const [id, d] of [["less", -1], ["more", 1]]) $(id).addEventListener("click", () => { $("amount").value = +$("amount").value + d; paintBuy(); });
+
   $("onthoud").addEventListener("change", async (e) => {
     const on = e.target.checked;
     const r = await send("remember", { onthoud: on }, $("r-own"), on ? "Vanaf nu gaan je deuren verder open." : "Uitgezet. De telling is gewist.");

@@ -11,8 +11,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; object-src 'none'">
   <meta name="description" content="Je eigen dashboard en profiel bij LoveAndSex.nl.">
   <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="account.css?v=20261224h">
-  <link rel="stylesheet" href="dashboard.css?v=20261224h">
+  <link rel="stylesheet" href="account.css?v=20261224i">
+  <link rel="stylesheet" href="dashboard.css?v=20261224i">
 </head>
 <body data-no-age-gate>
 <svg class="defs" width="0" height="0" aria-hidden="true"><linearGradient id="goud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c6"/><stop offset=".45" stop-color="#dcb06a"/><stop offset="1" stop-color="#8f6230"/></linearGradient></svg>
@@ -50,42 +50,20 @@
 
   <main id="prof" hidden>
   <section class="id" aria-labelledby="p-name">
-    <div class="wide"><h1 id="p-name" tabindex="-1"></h1><p class="soft">Jouw sleutel, gemaakt van je naam en je eigen keuzes.</p>
-      <div class="key" id="profkey" aria-hidden="true"></div>
-      <dl class="stats"><div><dd id="n-left"></dd><dt>credits over</dt></div><div><dd id="n-msg"></dd><dt>berichten gestuurd</dt></div><div><dd id="n-door"></dd><dt>deuren open</dt></div><div><dd id="n-fav"></dd><dt>favorieten in deze browser</dt></div></dl></div>
-  </section>
-
-  <section class="band" id="gegevens">
-    <div class="wide two">
+    <div class="wide">
+      <h1 id="p-name" tabindex="-1"></h1><p class="soft">Jouw sleutel. Verander hem zo vaak je wilt.</p>
       <form id="f-me">
-        <h2>Je gegevens</h2>
-        <dl class="rows">
-          <div><dt>E-mailadres</dt><dd id="i-mail"></dd></div>
-          <div><dt>Leeftijd</dt><dd>18 jaar of ouder, zelf bevestigd</dd></div>
-          <div><dt>Lid sinds</dt><dd id="i-since"></dd></div>
-        </dl>
-        <p class="f"><label for="naam">Naam op je sleutel</label><input id="naam" type="text" maxlength="16" autocomplete="off" required></p>
-        <fieldset class="moods" id="moods"><legend>Waar heb je zin in? Je sleutel verandert mee.</legend></fieldset>
-        <p class="f"><label for="deur">Kleur van je steen</label><select id="deur"></select></p>
-        <button class="btn gold">Bewaar</button><p class="soft" id="r-me" role="status"></p>
+        <div class="maker">
+          <div class="key" id="profkey" aria-hidden="true"></div>
+          <div>
+            <p class="f"><label for="naam">Naam op je sleutel</label><input id="naam" type="text" maxlength="16" autocomplete="off" required></p>
+            <fieldset class="moods" id="moods"><legend>Waar heb je zin in?</legend></fieldset>
+          </div>
+        </div>
+        <fieldset class="stones" id="stones"><legend>De deur en de steen in je sleutel</legend></fieldset>
+        <div class="save" id="save"><button class="btn gold" id="keep" disabled>Bewaar mijn sleutel</button><button type="button" class="link" id="undo" hidden>Zet terug</button><p class="soft" id="r-me" role="status"></p></div>
       </form>
-      <div>
-        <h2>In eigen hand</h2>
-        <ul class="rows">
-          <li><label for="onthoud">Onthoud met wie ik praat<small>We tellen alleen hoeveel berichten je stuurt, niet wat erin staat. Dit kan iets zeggen over je voorkeur. Zet je het uit, dan wissen we de telling.</small></label><input type="checkbox" id="onthoud"></li>
-          <li><span>Alles wat we van je bewaren</span><button type="button" class="link" id="download">Downloaden</button></li>
-        </ul>
-        <p class="soft" id="r-own" role="status"></p>
-        <details><summary>Wachtwoord wijzigen</summary><form id="f-pass">
-          <input type="text" autocomplete="username" id="u-hidden" hidden>
-          <p class="f"><label for="oud-pass">Huidig wachtwoord</label><input id="oud-pass" type="password" autocomplete="current-password" maxlength="200" required></p>
-          <p class="f"><label for="nieuw-pass">Nieuw wachtwoord</label><input id="nieuw-pass" type="password" autocomplete="new-password" maxlength="200" required aria-describedby="h-nieuw"><span class="hint" id="h-nieuw">Minstens 10 tekens. Op andere apparaten word je uitgelogd.</span></p>
-          <button class="btn gold">Wijzig wachtwoord</button><p class="soft" id="r-pass" role="status"></p></form></details>
-        <details><summary>Account wissen</summary><form id="f-del">
-          <p class="soft">We wissen je account, je credits en je telling meteen. Dit kan niet ongedaan worden gemaakt.</p>
-          <p class="f"><label for="del-pass">Wachtwoord</label><input id="del-pass" type="password" autocomplete="current-password" maxlength="200" required></p>
-          <button class="btn line">Wis mijn account voorgoed</button><p class="soft" id="r-del" role="status"></p></form></details>
-      </div>
+      <dl class="stats"><div><dd id="n-left"></dd><dt>credits over</dt></div><div><dd id="n-msg"></dd><dt>berichten gestuurd</dt></div><div><dd id="n-door"></dd><dt>deuren verder open</dt></div><div><dd id="n-fav"></dd><dt>favorieten in deze browser</dt></div></dl>
     </div>
   </section>
 
@@ -96,19 +74,64 @@
         <p class="soft">Straks kost één bericht aan een personage 1 credit. Nu zijn de gesprekken vooraf geschreven en gaat er niets af. Rondkijken, foto's en verhalen zijn vrij.</p>
         <h3>Overzicht</h3><ul class="rows" id="log"></ul>
         <div id="bars-box"><h3>Berichten per gesprek</h3><ul class="bars" id="bars"></ul></div>
+        <div class="grow" id="grow"><div class="candle" aria-hidden="true"><i class="halo"></i><i class="wax"><i class="flame"></i><i class="wick"></i><i class="drip"></i></i><i class="dish"></i></div><p id="grow-text"></p></div>
       </div>
-      <div class="buy"><h3>Credits bijkopen</h3><p>Dat kan nog niet. Je kunt hier niets betalen.</p><p class="soft">Als kopen opengaat, betaal je één keer per pakket, zonder abonnement. Je stelt dan ook zelf een maximumbedrag per maand in.</p></div>
+      <!-- Voorbeeld: er is geen betaling en deze keuzes gaan niet naar de server. -->
+      <div class="buy" id="buy">
+        <h3>Jij bepaalt of je bijkoopt</h3>
+        <p class="soon"><strong>Nog niet beschikbaar.</strong> Je kunt alvast kijken hoe het wordt. De prijzen zijn een voorbeeld.</p>
+        <fieldset id="packs"><legend>Kies een pakket of je eigen bedrag</legend></fieldset>
+        <div class="own" id="own" hidden>
+          <label for="amount">Jouw bedrag</label>
+          <div class="pick"><button type="button" id="less" aria-label="1 euro minder">−</button><output for="amount" id="own-price"></output><button type="button" id="more" aria-label="1 euro meer">+</button></div>
+          <input type="range" id="amount" min="5" max="75" step="1" value="20">
+        </div>
+        <fieldset class="chips" id="cap"><legend>Mijn maximum per maand</legend></fieldset>
+        <p class="total" id="total" role="status"></p>
+        <button type="button" class="btn gold" id="pay" disabled>Kopen kan nog niet</button>
+        <p class="soft">Straks betaal je één keer per aankoop. Geen abonnement en nooit automatisch.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="gegevens">
+    <div class="wide two">
+      <div>
+        <h2>Je gegevens</h2>
+        <dl class="rows">
+          <div><dt>E-mailadres</dt><dd id="i-mail"></dd></div>
+          <div><dt>Leeftijd</dt><dd>18 jaar of ouder, zelf bevestigd</dd></div>
+          <div><dt>Lid sinds</dt><dd id="i-since"></dd></div>
+        </dl>
+        <details><summary>Wachtwoord wijzigen</summary><form id="f-pass">
+          <input type="text" autocomplete="username" id="u-hidden" hidden>
+          <p class="f"><label for="oud-pass">Huidig wachtwoord</label><input id="oud-pass" type="password" autocomplete="current-password" maxlength="200" required></p>
+          <p class="f"><label for="nieuw-pass">Nieuw wachtwoord</label><input id="nieuw-pass" type="password" autocomplete="new-password" maxlength="200" required aria-describedby="h-nieuw"><span class="hint" id="h-nieuw">Minstens 10 tekens. Op andere apparaten word je uitgelogd.</span></p>
+          <button class="btn gold">Wijzig wachtwoord</button><p class="soft" id="r-pass" role="status"></p></form></details>
+      </div>
+      <div>
+        <h2>In eigen hand</h2>
+        <ul class="rows">
+          <li><label for="onthoud">Onthoud met wie ik praat<small>We tellen alleen hoeveel berichten je stuurt, niet wat erin staat. Dit kan iets zeggen over je voorkeur. Zet je het uit, dan wissen we de telling.</small></label><input type="checkbox" class="switch" id="onthoud"></li>
+          <li><span>Alles wat we van je bewaren</span><button type="button" class="link" id="download">Downloaden</button></li>
+        </ul>
+        <p class="soft" id="r-own" role="status"></p>
+        <details><summary>Account wissen</summary><form id="f-del">
+          <p class="soft">We wissen je account, je credits en je telling meteen. Dit kan niet ongedaan worden gemaakt.</p>
+          <p class="f"><label for="del-pass">Wachtwoord</label><input id="del-pass" type="password" autocomplete="current-password" maxlength="200" required></p>
+          <button class="btn line">Wis mijn account voorgoed</button><p class="soft" id="r-del" role="status"></p></form></details>
+      </div>
     </div>
   </section>
   </main>
   <footer class="foot"><p><strong>18+</strong> Alle companions zijn fictieve AI-personages.</p><nav aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><a href="mailto:contact@loveandsex.nl">Contact</a></nav></footer>
 </div>
 <main class="wait" id="wait"><p id="wait-text" role="status">Even je deur openen...</p><p id="wait-acts" hidden><button type="button" class="btn gold" id="retry">Probeer opnieuw</button></p></main>
-<script src="companions-data.js?v=20261224h"></script>
-<script src="app.js?v=20261224h"></script>
-<script src="verhalen.js?v=20261224h"></script>
-<script src="galerijen.js?v=20261224h"></script>
-<script src="sleutel.js?v=20261224h"></script>
-<script src="dashboard.js?v=20261224h"></script>
+<script src="companions-data.js?v=20261224i"></script>
+<script src="app.js?v=20261224i"></script>
+<script src="verhalen.js?v=20261224i"></script>
+<script src="galerijen.js?v=20261224i"></script>
+<script src="sleutel.js?v=20261224i"></script>
+<script src="dashboard.js?v=20261224i"></script>
 </body>
 </html>
