@@ -25,6 +25,7 @@ Profiles: `preview/companions.html?profile=<slug>` with `sophie`, `malik`, `amar
 - `companions-data.js`: all companion texts, used by the homepage and the profiles. `color`, `focus` (horizontal crop) and `hello` (first line) are used by the homepage panels.
 - `home.css` and `home.js`: the homepage only (hero chat with Sophie, portrait panels, three-question test, choice story). All replies are prewritten.
 - `app.js`: shared menu, age notice, favourites and cards.
+- `favorieten.html` and `favorieten.js`: the visitor's saved favourites, read from localStorage. The heart with the counter in every header comes from `app.js`.
 - `companions.js`: the profile page and its scripted sample conversation.
 - `gesprekken.js`: the longer scripted conversations, continuing from `opening` and `replies` in `companions-data.js`, and the follow-up of the homepage chat with Sophie.
 - `verhalen.js`: one choose-your-path evening per companion, used on the homepage and the profiles.
