@@ -5,6 +5,9 @@ declare(strict_types=1);
 
 const STRIPE_VERSIE = '2026-11-18.endive'; /* hoort bij js.stripe.com/endive/stripe.js in kassa-pagina.js */
 
+/* De enige betaalkeuzes in de kassa. Stripe toont hiervan alleen wat in het Stripe-dashboard aanstaat en bij de betaling past. */
+const STRIPE_KEUZES = ['ideal', 'card', 'bancontact'];
+
 /* 'test', 'echt' of null (uit). Een echte sleutel doet niets zonder 'pay_live' => true, en beide sleutels moeten van dezelfde soort zijn. */
 function stripe_aan(): ?string
 {
@@ -42,7 +45,7 @@ function stripe_start(array $order, string $email): ?array
     $price = ['currency' => 'eur', 'unit_amount' => $order['cents'], 'product_data' => ['name' => "{$order['credits']} vonken"]];
     $body = [
         'ui_mode' => 'elements', 'mode' => $order['monthly'] ? 'subscription' : 'payment', 'customer_email' => $email,
-        'client_reference_id' => $order['nr'], 'metadata' => ['nr' => $order['nr']],
+        'client_reference_id' => $order['nr'], 'metadata' => ['nr' => $order['nr']], 'allowed_payment_method_types' => STRIPE_KEUZES,
         'line_items' => [['quantity' => 1, 'price_data' => $price + ($order['monthly'] ? ['recurring' => ['interval' => 'month']] : [])]],
         'return_url' => page_url("kassa.html?bestelling={$order['nr']}"),
     ];
