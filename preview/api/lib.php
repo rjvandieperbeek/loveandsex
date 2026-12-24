@@ -1,0 +1,237 @@
+<?php
+/* Gedeelde onderdelen van de accounts: instellingen, database, sessies, limieten en mail.
+   De databasegegevens staan NIET hier, maar in private/loveandsex-config.php naast de openbare map. */
+declare(strict_types=1);
+
+const COOKIE = 'las_sessie';
+const COOKIE_PENDING = 'las_wacht';
+const COOKIE_PATH = '/preview/';
+const TERMS = '2026-12-24';
+const TEST_CREDITS = 100;
+const COMPANIONS = ['sophie', 'romy', 'malik', 'amara', 'ravi', 'yuna', 'mateo', 'samira'];
+const MOODS = ['verras', 'rust', 'spanning', 'lachen'];
+
+/* Een fout die de bezoeker mag zien. */
+final class Refused extends Exception
+{
+    public function __construct(public int $status, public string $error, string $message, public ?string $field = null)
+    {
+        parent::__construct($message);
+    }
+}
+
+function config(): array
+{
+    static $config = null;
+    if ($config !== null) {
+        return $config;
+    }
+    /* preview/api/lib.php -> preview -> httpdocs -> map daarnaast */
+    $file = getenv('LAS_CONFIG') ?: dirname(__DIR__, 3) . '/private/loveandsex-config.php';
+    if (!@is_file($file) || !@is_readable($file)) {
+        throw new Refused(503, 'setup', 'Accounts zijn nog niet aangesloten: het instellingenbestand is niet gevonden.');
+    }
+    $config = include $file;
+    foreach (['db_host', 'db_name', 'db_user', 'db_pass'] as $key) {
+        if (!is_array($config) || !is_string($config[$key] ?? null) || $config[$key] === '') {
+            $config = null;
+            throw new Refused(503, 'setup', "Accounts zijn nog niet aangesloten: $key ontbreekt in het instellingenbestand.");
+        }
+    }
+    return $config;
+}
+
+function db(): PDO
+{
+    static $db = null;
+    if ($db) {
+        return $db;
+    }
+    $c = config();
+    [$host, $port] = array_pad(explode(':', $c['db_host'], 2), 2, '');
+    try {
+        $db = new PDO(
+            "mysql:host=$host;" . (ctype_digit($port) ? "port=$port;" : '') . "dbname={$c['db_name']};charset=utf8mb4",
+            $c['db_user'],
+            $c['db_pass'],
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]
+        );
+    } catch (PDOException $e) {
+        error_log('LAS database: code ' . $e->getCode());
+        throw new Refused(503, 'setup', 'Accounts zijn nog niet aangesloten: de database is niet bereikbaar. Klopt wat er in het instellingenbestand staat?');
+    }
+    schema($db);
+    return $db;
+}
+
+/* Maakt de tabellen de eerste keer vanzelf aan. Tijden zijn seconden sinds 1970. */
+function schema(PDO $db): void
+{
+    if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
+        return;
+    }
+    $end = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    foreach ([
+        'CREATE TABLE IF NOT EXISTS las_users (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, email VARCHAR(190) NOT NULL UNIQUE, name VARCHAR(16) NOT NULL,
+            mood VARCHAR(16) NOT NULL, door VARCHAR(16) NOT NULL, pass_hash VARCHAR(255) NOT NULL, pending_hash CHAR(64) NULL,
+            adult_at BIGINT NOT NULL, terms VARCHAR(16) NOT NULL, remember_at BIGINT NULL, created_at BIGINT NOT NULL,
+            confirmed_at BIGINT NULL, last_login BIGINT NULL)',
+        'CREATE TABLE IF NOT EXISTS las_sessions (
+            hash CHAR(64) PRIMARY KEY, user_id INT UNSIGNED NOT NULL, created_at BIGINT NOT NULL, expires_at BIGINT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)',
+        'CREATE TABLE IF NOT EXISTS las_tokens (
+            hash CHAR(64) PRIMARY KEY, user_id INT UNSIGNED NOT NULL, kind VARCHAR(8) NOT NULL, expires_at BIGINT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)',
+        'CREATE TABLE IF NOT EXISTS las_contacts (
+            user_id INT UNSIGNED NOT NULL, companion VARCHAR(16) NOT NULL, messages INT UNSIGNED NOT NULL, last_at BIGINT NOT NULL,
+            PRIMARY KEY (user_id, companion), FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)',
+        'CREATE TABLE IF NOT EXISTS las_credits (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NOT NULL, amount INT NOT NULL, reason VARCHAR(40) NOT NULL,
+            created_at BIGINT NOT NULL, FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)',
+        'CREATE TABLE IF NOT EXISTS las_attempts (
+            id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, bucket CHAR(64) NOT NULL, at BIGINT NOT NULL, INDEX (bucket, at), INDEX (at))',
+        'CREATE TABLE IF NOT EXISTS las_meta (version INT NOT NULL)',
+    ] as $sql) {
+        $db->exec($sql . $end);
+    }
+}
+
+function run(string $sql, array $values = []): PDOStatement
+{
+    $q = db()->prepare($sql);
+    $q->execute($values);
+    return $q;
+}
+
+function token(): string
+{
+    return bin2hex(random_bytes(32));
+}
+
+function hashed(string $token): string
+{
+    return hash('sha256', $token);
+}
+
+/* Telt pogingen. IP- en e-mailadressen staan alleen als onomkeerbare code in de tabel. */
+function limit(string $what, string $who, int $max, int $seconds): string
+{
+    $bucket = hash_hmac('sha256', "$what|$who", 'las|' . config()['db_pass']);
+    run('INSERT INTO las_attempts (bucket, at) VALUES (?, ?)', [$bucket, time()]);
+    if ((int) run('SELECT COUNT(*) FROM las_attempts WHERE bucket = ? AND at > ?', [$bucket, time() - $seconds])->fetchColumn() > $max) {
+        throw new Refused(429, 'wait', 'Dat waren veel pogingen achter elkaar. Wacht even en probeer het straks opnieuw.');
+    }
+    return $bucket;
+}
+
+function forget(string $bucket): void
+{
+    run('DELETE FROM las_attempts WHERE bucket = ?', [$bucket]);
+}
+
+function ip(): string
+{
+    return (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+}
+
+function cookie(string $name, string $value, int $expires): void
+{
+    setcookie($name, $value, ['expires' => $expires, 'path' => COOKIE_PATH, 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+}
+
+function start_session(int $user, bool $stay): void
+{
+    if (is_string($_COOKIE[COOKIE] ?? null)) {
+        run('DELETE FROM las_sessions WHERE hash = ?', [hashed($_COOKIE[COOKIE])]);
+    }
+    $token = token();
+    $end = time() + ($stay ? 30 * 86400 : 12 * 3600);
+    run('INSERT INTO las_sessions VALUES (?, ?, ?, ?)', [hashed($token), $user, time(), $end]);
+    run('UPDATE las_users SET last_login = ? WHERE id = ?', [time(), $user]);
+    cookie(COOKIE, $token, $stay ? $end : 0);
+}
+
+function user(): array
+{
+    $token = $_COOKIE[COOKIE] ?? null;
+    $user = is_string($token) ? run(
+        'SELECT u.* FROM las_sessions s JOIN las_users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires_at > ? AND u.confirmed_at IS NOT NULL',
+        [hashed($token), time()]
+    )->fetch() : false;
+    if (!$user) {
+        throw new Refused(401, 'login', 'Je bent niet ingelogd.');
+    }
+    return $user;
+}
+
+function find_user(string $email): ?array
+{
+    return run('SELECT * FROM las_users WHERE email = ?', [$email])->fetch() ?: null;
+}
+
+function pass_hash(string $pass): string
+{
+    return password_hash($pass, defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT);
+}
+
+/* Even traag bij een onbekend adres, zodat het tempo niet verraadt of iemand een account heeft. */
+function pass_ok(string $pass, ?string $hash): bool
+{
+    if ($hash === null) {
+        pass_hash($pass);
+        return false;
+    }
+    return password_verify($pass, $hash);
+}
+
+function make_token(int $user, string $kind, int $seconds): string
+{
+    run('DELETE FROM las_tokens WHERE user_id = ? AND kind = ?', [$user, $kind]);
+    $token = token();
+    run('INSERT INTO las_tokens VALUES (?, ?, ?, ?)', [hashed($token), $user, $kind, time() + $seconds]);
+    return $token;
+}
+
+function read_token(string $token, string $kind): array
+{
+    $user = run(
+        'SELECT u.* FROM las_tokens t JOIN las_users u ON u.id = t.user_id WHERE t.hash = ? AND t.kind = ? AND t.expires_at > ?',
+        [hashed($token), $kind, time()]
+    )->fetch();
+    if (!$user) {
+        throw new Refused(410, 'token', 'Deze link is verlopen of al gebruikt.');
+    }
+    return $user;
+}
+
+function clean_up(): void
+{
+    $now = time();
+    run('DELETE FROM las_sessions WHERE expires_at < ?', [$now]);
+    run('DELETE FROM las_tokens WHERE expires_at < ?', [$now]);
+    run('DELETE FROM las_attempts WHERE at < ?', [$now - 86400]);
+    run('DELETE FROM las_users WHERE confirmed_at IS NULL AND created_at < ?', [$now - 2 * 86400]);
+}
+
+/* De link wijst altijd naar de eigen site en staat achter een #, zodat hij niet in serverlogboeken komt. */
+function link_to(string $hash): string
+{
+    return (config()['site_url'] ?? 'https://loveandsex.nl/preview/') . "account.html#$hash";
+}
+
+function send_mail(string $to, string $subject, string $text): void
+{
+    $from = config()['mail_from'] ?? 'noreply@loveandsex.nl';
+    if (isset(config()['mail_file'])) {
+        file_put_contents(config()['mail_file'], json_encode([$to, $subject, $text]) . "\n", FILE_APPEND);
+        return;
+    }
+    $headers = [
+        'From' => "LAS <$from>", 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding' => 'base64', 'Auto-Submitted' => 'auto-generated',
+    ];
+    if (!@mail($to, mb_encode_mimeheader($subject, 'UTF-8', 'B'), chunk_split(base64_encode($text)), $headers, "-f$from")) {
+        error_log('LAS mail: versturen mislukt');
+    }
+}

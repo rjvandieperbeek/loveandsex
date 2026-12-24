@@ -3,57 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#140d0e">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Accounts bij LoveAndSex.nl zijn nog in ontwikkeling.">
   <title>Account: LoveAndSex.nl</title>
-  <link rel="preload" href="fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261224g">
-  <link rel="stylesheet" href="../cookies/cookies.css?v=1">
+  <meta name="theme-color" content="#160d0c">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
+  <!-- Alleen eigen bestanden: op deze pagina's laden we bewust geen Analytics of andere scripts van buiten. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <meta name="description" content="Maak je eigen sleutel of log in bij LoveAndSex.nl.">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="account.css?v=20261224h">
 </head>
-<body class="text-page">
-  <a class="skip" href="#inhoud">Naar de inhoud</a>
-  <header class="site-header">
-    <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11-8.5 11Z"/></svg>LoveAndSex.nl</a>
-    <button class="menu-toggle" type="button" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
-    <div class="menu" id="menu">
-      <nav aria-label="Hoofdnavigatie">
-        <a href="index.html">Home</a>
-        <a href="index.html#companions">AI-companions</a>
-        <a href="index.html#test">Met wie klikt het?</a>
-        <a href="index.html#hoe-werkt-het">Hoe werkt het?</a>
-        <a href="index.html#lidmaatschappen">Lidmaatschappen</a>
-      </nav>
-      <div class="menu-account">
-        <a href="account.html" aria-current="page">Inloggen</a>
-        <a class="btn btn-gold btn-small" href="account.html#registreren">Registreren</a>
-      </div>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true"><linearGradient id="goud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c6"/><stop offset=".45" stop-color="#dcb06a"/><stop offset="1" stop-color="#8f6230"/></linearGradient></svg>
+<div class="stage" id="stage">
+  <div class="wall" aria-hidden="true"></div>
+  <div class="floor" aria-hidden="true"></div>
+  <header><a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11-8.5 11Z"/></svg>LoveAndSex.nl</a></header>
+
+  <div class="scene">
+    <div class="lamp" aria-hidden="true"></div>
+    <div class="spill" aria-hidden="true"></div>
+    <div class="frame">
+      <div class="room"><img id="photo" width="1086" height="1448" alt=""></div>
+      <div class="door" id="door" aria-hidden="true"><i class="pan a"></i><i class="pan b"></i><i class="pan c"></i><span class="plate" id="plate"></span><span class="lock"><i></i></span></div>
+      <button class="knock" id="knock" type="button">Klop aan</button>
     </div>
-  </header>
-  <main id="inhoud" class="wrap prose">
-    <h1>Accounts zijn nog niet open</h1>
-    <p class="lead" id="registreren">Inloggen en registreren kan nog niet. We bouwen dit pas in als je gegevens en gesprekken goed beschermd zijn.</p>
-    <p>Rondkijken kan nu al zonder account. <a href="favorieten.html">Je favorieten</a> blijven in deze browser staan en worden nergens naartoe gestuurd.</p>
-    <div class="actions"><a class="btn btn-gold" href="index.html#companions">Bekijk de companions</a></div>
+    <p class="say" id="say" aria-live="polite"></p>
+  </div>
+
+  <!-- data-on noemt de schermen waarin een onderdeel zichtbaar is, zie VIEWS in account.js. -->
+  <main id="main">
+    <div class="tabs" data-on="1 2 3 in"><button type="button" id="tab-new">Account maken</button><button type="button" id="tab-in">Inloggen</button></div>
+    <h1 id="title" tabindex="-1"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="key" id="key" role="img" aria-label="Je sleutel" data-on="1 2 3 sent confirm"></div>
+    <form id="form" novalidate>
+      <p class="step" id="step" data-on="1 2 3"></p>
+      <fieldset class="who" id="who" data-on="1 in"><legend>Wie doet er voor je open?</legend></fieldset>
+      <p class="f" data-on="1"><label for="naam">Hoe mogen we je noemen?</label><input id="naam" type="text" maxlength="16" autocomplete="off" aria-describedby="h-naam e-naam"><span class="hint" id="h-naam">Je naam vormt de sleutel. Een bijnaam mag ook.</span><span class="err" id="e-naam"></span></p>
+      <fieldset class="moods" id="moods" data-on="2"><legend>Waar heb je zin in?</legend></fieldset>
+      <p class="f" data-on="3 in forgot"><label for="mail">E-mailadres</label><input id="mail" type="email" inputmode="email" autocomplete="username" maxlength="190" aria-describedby="e-mail"><span class="err" id="e-mail"></span></p>
+      <p class="f" id="f-pass" data-on="3 in reset"><label for="pass" id="l-pass">Wachtwoord</label><span class="pw"><input id="pass" type="password" maxlength="200" aria-describedby="h-pass e-pass"><button type="button" id="eye" aria-pressed="false">Toon</button></span><span class="hint" id="h-pass" data-on="3 reset">Minstens 10 tekens. Een korte zin werkt goed.</span><span class="err" id="e-pass"></span></p>
+      <p class="f" data-on="in"><label class="check"><input id="blijf" type="checkbox"><span>Houd me 30 dagen ingelogd op dit apparaat.</span></label></p>
+      <p class="f" data-on="3"><label class="check"><input id="oud" type="checkbox" aria-describedby="e-oud"><span>Ik ben 18 jaar of ouder en ga akkoord met de <a href="voorwaarden.html" target="_blank">voorwaarden</a>. In de <a href="privacy.html" target="_blank">privacyverklaring</a> staat wat we bewaren.</span></label><span class="err" id="e-oud"></span></p>
+      <p class="f" data-on="3"><label class="check"><input id="onthoud" type="checkbox"><span>Onthoud met wie ik praat, zodat mijn deuren verder opengaan. Dat kan iets zeggen over mijn voorkeur. Mag je overslaan en later uitzetten.</span></label></p>
+      <p class="err" id="e-form" role="alert"></p>
+      <div class="send" data-on="1 2 3 in confirm forgot reset"><button class="btn line" type="button" id="prev" data-on="2 3 forgot">Terug</button><button class="btn gold" id="go"></button></div>
+      <p class="under" data-on="in"><button type="button" class="link" id="forgot">Wachtwoord vergeten?</button></p>
+      <p class="under" data-on="sent forgotten"><button type="button" class="link" id="to-in">Naar inloggen</button></p>
+    </form>
   </main>
-  <footer class="site-footer">
-    <div class="wrap footer-top">
-      <a class="brand" href="index.html">LoveAndSex.nl</a>
-      <nav aria-label="Voettekst">
-        <a href="privacy.html">Privacy</a>
-        <a href="voorwaarden.html">Algemene voorwaarden</a>
-        <a href="18plus.html">18+</a>
-        <button class="cookie-link" type="button" data-cookie-settings>Cookies</button>
-        <a href="mailto:contact@loveandsex.nl">Contact</a>
-      </nav>
+
+  <section class="inside" id="inside" aria-labelledby="hello" hidden>
+    <img class="blur" id="blur" alt="">
+    <img class="big" id="big" width="1086" height="1448" alt="">
+    <div class="welcome">
+      <div class="key" id="mykey" aria-hidden="true"></div>
+      <p id="hi"></p>
+      <h2 id="hello" tabindex="-1"></h2>
+      <div class="acts"><a class="btn gold" href="dashboard.html">Naar mijn dashboard</a></div>
     </div>
-    <div class="wrap footer-note">
-      <p><strong>18+</strong> Alle companions zijn fictieve AI-personages. Er zit geen echte persoon achter een profiel of gesprek.</p>
-      <p>© <span data-year>2026</span> LoveAndSex.nl</p>
-    </div>
-  </footer>
-  <script src="../cookies/cookies.js?v=1"></script>
-  <script src="companions-data.js?v=20261224g"></script>
-  <script src="app.js?v=20261224g"></script>
+  </section>
+</div>
+<footer class="foot"><p><strong>18+</strong> Alle companions zijn fictieve AI-personages.</p><nav aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><a href="mailto:contact@loveandsex.nl">Contact</a></nav></footer>
+<script src="companions-data.js?v=20261224h"></script>
+<script src="app.js?v=20261224h"></script>
+<script src="sleutel.js?v=20261224h"></script>
+<script src="account.js?v=20261224h"></script>
 </body>
 </html>

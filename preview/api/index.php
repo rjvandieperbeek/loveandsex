@@ -1,0 +1,323 @@
+<?php
+/* Accounts van de preview. Alles gaat via POST met JSON: api/index.php?do=<actie>. */
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+
+ini_set('display_errors', '0');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex');
+
+/* Stuurt het antwoord, en laat daarna pas de mail versturen: zo is het tempo altijd gelijk. */
+function answer(array $data, int $status = 200, ?callable $after = null): never
+{
+    http_response_code($status);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    if ($after) {
+        foreach (['litespeed_finish_request', 'fastcgi_finish_request'] as $finish) {
+            if (function_exists($finish)) {
+                $finish();
+                break;
+            }
+        }
+        $after();
+    }
+    exit;
+}
+
+function text(array $in, string $key, int $max = 200): string
+{
+    $value = $in[$key] ?? '';
+    if (!is_string($value) || strlen($value) > $max * 4 || !mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > $max) {
+        throw new Refused(400, 'input', 'Dit is te lang of niet leesbaar.', $key);
+    }
+    return $value;
+}
+
+function email(array $in): string
+{
+    $mail = mb_strtolower(trim(text($in, 'mail', 190)));
+    if (!filter_var($mail, FILTER_VALIDATE_EMAIL)) {
+        throw new Refused(400, 'input', 'Vul een geldig e-mailadres in, zoals naam@voorbeeld.nl.', 'mail');
+    }
+    return $mail;
+}
+
+function name(array $in): string
+{
+    $name = trim(preg_replace('/[\p{C}\s]+/u', ' ', text($in, 'naam', 40)));
+    if ($name === '' || mb_strlen($name) > 16) {
+        throw new Refused(400, 'input', 'Vul een naam in van 1 tot 16 tekens.', 'naam');
+    }
+    return $name;
+}
+
+function choice(array $in, string $key, array $options): string
+{
+    if (!in_array($in[$key] ?? null, $options, true)) {
+        throw new Refused(400, 'input', 'Deze keuze kennen we niet.', $key);
+    }
+    return $in[$key];
+}
+
+function new_pass(array $in, string $key, string $email): string
+{
+    $pass = text($in, $key);
+    $low = mb_strtolower($pass);
+    if (mb_strlen($pass) < 10) {
+        throw new Refused(400, 'input', 'Gebruik minstens 10 tekens. Een korte zin werkt goed.', $key);
+    }
+    if (count(array_unique(mb_str_split($low))) < 4 || str_contains($low, explode('@', $email)[0]) && strlen(explode('@', $email)[0]) > 3
+        || preg_match('/^(1234567890?|qwertyuiop|wachtwoord|welkom|password|loveandsex)[\d!.?]*$/', $low)) {
+        throw new Refused(400, 'input', 'Dit wachtwoord is te makkelijk te raden. Kies iets anders.', $key);
+    }
+    return $pass;
+}
+
+function profile(array $u): array
+{
+    $left = (int) run('SELECT COALESCE(SUM(amount), 0) FROM las_credits WHERE user_id = ?', [$u['id']])->fetchColumn();
+    return [
+        'naam' => $u['name'], 'mail' => $u['email'], 'avond' => $u['mood'], 'deur' => $u['door'], 'sinds' => (int) $u['created_at'],
+        'onthoud' => $u['remember_at'] !== null, 'credits' => $left,
+        'gesprekken' => run('SELECT companion AS id, messages AS berichten, last_at AS laatst FROM las_contacts WHERE user_id = ? ORDER BY last_at DESC', [$u['id']])->fetchAll(),
+        'overzicht' => run('SELECT amount AS aantal, reason AS wat, created_at AS op FROM las_credits WHERE user_id = ? ORDER BY id DESC LIMIT 50', [$u['id']])->fetchAll(),
+    ];
+}
+
+/* Controleert het huidige wachtwoord bij gevoelige acties. */
+function check_pass(array $u, array $in): void
+{
+    $bucket = limit('pass', (string) $u['id'], 10, 900);
+    if (!pass_ok(text($in, 'pass'), $u['pass_hash'])) {
+        throw new Refused(403, 'pass', 'Dit wachtwoord klopt niet.', 'pass');
+    }
+    forget($bucket);
+}
+
+function mail_confirm(string $email, string $token): void
+{
+    send_mail($email, 'Je sleutel ligt klaar', "Hoi,\n\nJe sleutel is klaar. Open deze link om je e-mailadres te bevestigen:\n\n" . link_to("bevestig=$token")
+        . "\n\nDe link werkt 24 uur. Heb jij dit niet aangevraagd? Dan hoef je niets te doen en verdwijnt de aanvraag vanzelf.\n");
+}
+
+function register(array $in): never
+{
+    limit('register', ip(), 10, 3600);
+    $email = email($in);
+    $name = name($in);
+    $mood = choice($in, 'avond', MOODS);
+    $door = choice($in, 'deur', COMPANIONS);
+    $pass = new_pass($in, 'pass', $email);
+    if (($in['oud'] ?? false) !== true) {
+        throw new Refused(400, 'input', 'Alleen wie 18 jaar of ouder is, komt binnen.', 'oud');
+    }
+    limit('mail', $email, 5, 3600);
+    clean_up();
+
+    $hash = pass_hash($pass);
+    $pending = token();
+    $confirm = null;
+    $known = find_user($email);
+    if (!$known || !$known['confirmed_at']) {
+        $now = time();
+        /* confirmed_at staat niet in de lijst: een bevestigd account kan hier nooit overschreven worden. */
+        run('INSERT IGNORE INTO las_users (email, name, mood, door, pass_hash, adult_at, terms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [$email, $name, $mood, $door, $hash, $now, TERMS, $now]);
+        run('UPDATE las_users SET name = ?, mood = ?, door = ?, pass_hash = ?, pending_hash = ?, adult_at = ?, terms = ?, remember_at = ?, created_at = ? WHERE email = ? AND confirmed_at IS NULL',
+            [$name, $mood, $door, $hash, hashed($pending), $now, TERMS, ($in['onthoud'] ?? false) === true ? $now : null, $now, $email]);
+        $known = find_user($email);
+        if ($known && !$known['confirmed_at']) {
+            $confirm = make_token((int) $known['id'], 'confirm', 86400);
+        }
+    }
+    cookie(COOKIE_PENDING, $pending, time() + 86400);
+    /* Zelfde antwoord bij een bestaand account: alleen de eigenaar van het adres hoort dat, per mail. */
+    answer(['ok' => true], 200, fn () => $confirm
+        ? mail_confirm($email, $confirm)
+        : send_mail($email, 'Je hebt al een sleutel', "Hoi,\n\nMet dit e-mailadres is net geprobeerd een account te maken, maar je hebt er al een. Inloggen doe je hier:\n\n" . link_to('inloggen')
+            . "\n\nWachtwoord vergeten? Dat kun je daar opnieuw instellen. Was jij dit niet? Dan hoef je niets te doen.\n"));
+}
+
+/* Wie de link opent in een andere browser dan waarin het account is gemaakt, vult ook het wachtwoord in.
+   Zo kan niemand een account op andermans adres laten bevestigen en er daarna zelf in. */
+function confirm(array $in): never
+{
+    limit('token', ip(), 30, 900);
+    $token = text($in, 'token');
+    $u = read_token($token, 'confirm');
+    $cookie = $_COOKIE[COOKIE_PENDING] ?? '';
+    if (!is_string($cookie) || !$u['pending_hash'] || !hash_equals($u['pending_hash'], hashed($cookie))) {
+        if (text($in, 'pass') === '') {
+            answer(['ok' => false, 'error' => 'need_pass', 'message' => 'Vul het wachtwoord in dat je net hebt gekozen.', 'field' => 'pass'], 403);
+        }
+        check_pass($u, $in);
+    }
+    $db = db();
+    $db->beginTransaction();
+    if (run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']])->rowCount()) {
+        run('INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)', [$u['id'], TEST_CREDITS, 'Testcredits', time()]);
+    }
+    run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
+    $db->commit();
+    cookie(COOKIE_PENDING, '', 1);
+    start_session((int) $u['id'], false);
+    answer(['ok' => true, 'ik' => profile($u)]);
+}
+
+function login(array $in): never
+{
+    limit('login-ip', ip(), 30, 900);
+    $email = email($in);
+    $bucket = limit('login', $email . '|' . ip(), 8, 900);
+    limit('login-mail', $email, 100, 3600);
+    $u = find_user($email);
+    if (!pass_ok(text($in, 'pass'), $u['pass_hash'] ?? null)) {
+        throw new Refused(403, 'pass', 'Dit e-mailadres en wachtwoord horen niet bij elkaar.', 'pass');
+    }
+    forget($bucket);
+    if (!$u['confirmed_at']) {
+        limit('mail', $email, 5, 3600);
+        $token = make_token((int) $u['id'], 'confirm', 86400);
+        answer(['ok' => false, 'error' => 'confirm', 'message' => 'Je e-mailadres is nog niet bevestigd. We hebben je een nieuwe mail gestuurd.'], 403, fn () => mail_confirm($email, $token));
+    }
+    clean_up();
+    start_session((int) $u['id'], ($in['blijf'] ?? false) === true);
+    answer(['ok' => true, 'ik' => profile($u)]);
+}
+
+function forgot(array $in): never
+{
+    limit('forgot', ip(), 10, 3600);
+    $email = email($in);
+    limit('mail', $email, 5, 3600);
+    $u = find_user($email);
+    $token = $u ? make_token((int) $u['id'], 'reset', 3600) : null;
+    answer(['ok' => true], 200, $token ? fn () => send_mail($email, 'Een nieuwe sleutel',
+        "Hoi,\n\nMet deze link kies je een nieuw wachtwoord:\n\n" . link_to("herstel=$token") . "\n\nDe link werkt een uur. Heb jij dit niet aangevraagd? Dan verandert er niets.\n") : null);
+}
+
+function reset_pass(array $in): never
+{
+    limit('token', ip(), 30, 900);
+    $u = read_token(text($in, 'token'), 'reset');
+    $hash = pass_hash(new_pass($in, 'pass', $u['email']));
+    $db = db();
+    $db->beginTransaction();
+    run('UPDATE las_users SET pass_hash = ? WHERE id = ?', [$hash, $u['id']]);
+    if (run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']])->rowCount()) {
+        run('INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)', [$u['id'], TEST_CREDITS, 'Testcredits', time()]);
+    }
+    run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
+    run('DELETE FROM las_sessions WHERE user_id = ?', [$u['id']]);
+    $db->commit();
+    start_session((int) $u['id'], false);
+    answer(['ok' => true, 'ik' => profile($u)]);
+}
+
+function logout(): never
+{
+    if (is_string($_COOKIE[COOKIE] ?? null)) {
+        run('DELETE FROM las_sessions WHERE hash = ?', [hashed($_COOKIE[COOKIE])]);
+    }
+    cookie(COOKIE, '', 1);
+    answer(['ok' => true]);
+}
+
+/* Telt een bericht. Alleen het aantal, nooit de tekst, en alleen met toestemming. */
+function seen(array $in): never
+{
+    $u = user();
+    $id = choice($in, 'wie', COMPANIONS);
+    if ($u['remember_at'] !== null) {
+        limit('seen', (string) $u['id'], 600, 3600);
+        run('INSERT INTO las_contacts VALUES (?, ?, 1, ?) ON DUPLICATE KEY UPDATE messages = messages + 1, last_at = VALUES(last_at)', [$u['id'], $id, time()]);
+    }
+    answer(['ok' => true]);
+}
+
+function change(array $in): never
+{
+    $u = user();
+    run('UPDATE las_users SET name = ?, mood = ?, door = ? WHERE id = ?', [name($in), choice($in, 'avond', MOODS), choice($in, 'deur', COMPANIONS), $u['id']]);
+    answer(['ok' => true, 'ik' => profile(user())]);
+}
+
+function remember(array $in): never
+{
+    $u = user();
+    $on = ($in['onthoud'] ?? false) === true;
+    run('UPDATE las_users SET remember_at = ? WHERE id = ?', [$on ? time() : null, $u['id']]);
+    if (!$on) {
+        run('DELETE FROM las_contacts WHERE user_id = ?', [$u['id']]);
+    }
+    answer(['ok' => true, 'ik' => profile(user())]);
+}
+
+function change_pass(array $in): never
+{
+    $u = user();
+    check_pass($u, $in);
+    run('UPDATE las_users SET pass_hash = ? WHERE id = ?', [pass_hash(new_pass($in, 'nieuw', $u['email'])), $u['id']]);
+    run('DELETE FROM las_sessions WHERE user_id = ?', [$u['id']]);
+    run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
+    start_session((int) $u['id'], false);
+    answer(['ok' => true]);
+}
+
+function export(): never
+{
+    $u = user();
+    $day = fn ($t) => $t === null ? null : gmdate('Y-m-d H:i:s', (int) $t) . ' UTC';
+    $p = profile($u);
+    answer(['ok' => true, 'gegevens' => [
+        'naam' => $u['name'], 'emailadres' => $u['email'], 'stemming' => $u['mood'], 'deur' => $u['door'],
+        'account_gemaakt' => $day($u['created_at']), 'emailadres_bevestigd' => $day($u['confirmed_at']), 'laatst_ingelogd' => $day($u['last_login']),
+        'bevestigd_18_plus' => $day($u['adult_at']), 'voorwaarden_versie' => $u['terms'], 'onthoud_gesprekken_sinds' => $day($u['remember_at']),
+        'gesprekken' => array_map(fn ($c) => ['met' => $c['id'], 'aantal_berichten' => $c['berichten'], 'laatste' => $day($c['laatst'])], $p['gesprekken']),
+        'credits' => $p['credits'],
+        'creditoverzicht' => array_map(fn ($c) => ['aantal' => $c['aantal'], 'wat' => $c['wat'], 'op' => $day($c['op'])], $p['overzicht']),
+    ]]);
+}
+
+function delete_account(array $in): never
+{
+    $u = user();
+    check_pass($u, $in);
+    run('DELETE FROM las_users WHERE id = ?', [$u['id']]);
+    cookie(COOKIE, '', 1);
+    answer(['ok' => true]);
+}
+
+try {
+    /* Alleen onze eigen pagina's mogen dit aanroepen: andere sites kunnen deze kop niet meesturen. */
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $own = $origin === '' || preg_replace('#^https?://#', '', $origin) === ($_SERVER['HTTP_HOST'] ?? '');
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($_SERVER['HTTP_X_LAS'] ?? '') !== '1' || !$own) {
+        throw new Refused(405, 'method', 'Zo kan dit niet worden opgevraagd.');
+    }
+    $in = json_decode((string) file_get_contents('php://input', false, null, 0, 10000), true);
+    $in = is_array($in) ? $in : [];
+    match ($_GET['do'] ?? '') {
+        'register' => register($in),
+        'confirm' => confirm($in),
+        'login' => login($in),
+        'forgot' => forgot($in),
+        'reset' => reset_pass($in),
+        'logout' => logout(),
+        'me' => answer(['ok' => true, 'ik' => profile(user())]),
+        'seen' => seen($in),
+        'change' => change($in),
+        'remember' => remember($in),
+        'password' => change_pass($in),
+        'export' => export(),
+        'delete' => delete_account($in),
+        default => throw new Refused(404, 'unknown', 'Dit bestaat niet.'),
+    };
+} catch (Refused $e) {
+    answer(['ok' => false, 'error' => $e->error, 'message' => $e->getMessage(), 'field' => $e->field], $e->status);
+} catch (Throwable $e) {
+    error_log('LAS: ' . get_class($e) . ' ' . $e->getMessage() . ' ' . basename($e->getFile()) . ':' . $e->getLine());
+    answer(['ok' => false, 'error' => 'server', 'message' => 'Er ging iets mis bij ons. Probeer het zo nog eens.'], 500);
+}

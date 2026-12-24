@@ -3,13 +3,20 @@
 Premium Dutch-language AI companion platform for adults (18+).
 
 ## Current stage
-The root (`index.html`) is a Coming Soon page. The site itself is a static preview in `/preview/`, protected by a login on the server. There is no live AI chat, account system, payment processing or server-side storage. The age notice is kept in sessionStorage and favourites in localStorage.
+The root (`index.html`) is a Coming Soon page. The site itself is a preview in `/preview/`, protected by a login on the server. It has real accounts (PHP and MySQL, see below). There is no live AI chat and no payment processing. The age notice is kept in sessionStorage and favourites in localStorage.
 
 ## Design direction
 Deep espresso / aubergine / near-black, champagne gold, ivory, editorial typography and cinematic photography. Avoid neon, vulgar styling and generic adult-site visuals.
 
 ## Run locally
 Run `python3 -m http.server` in the repository root and open `/preview/`. There is no build step. Preview fonts are self-hosted in `preview/fonts/` (Playfair Display and DM Sans, SIL Open Font License).
+
+## Accounts
+- `preview/account.html` (sign-up, login, reset) and `preview/dashboard.html` (dashboard and profile) use `preview/sleutel.js` and talk to `preview/api/index.php`. Tables are created automatically on first use. Needs PHP 8.1 or newer.
+- Database settings live on the server in `private/loveandsex-config.php`, next to the public folder and never in this repository. It returns an array with `db_host`, `db_name`, `db_user` and `db_pass`. Optional: `mail_from`, `site_url`, and for tests `mail_file` (writes mail to a file instead of sending it).
+- New accounts must confirm their e-mail address and get 100 test credits. Nothing spends credits yet. Messages per companion are only counted with the user's consent; message text is never stored.
+- These two pages load no Analytics or other outside scripts; a Content-Security-Policy enforces that.
+- Tests: start an empty MySQL/MariaDB database, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
 
 ## Important
 - AI companions are fictional adult characters.
