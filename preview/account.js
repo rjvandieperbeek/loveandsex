@@ -10,6 +10,8 @@
   const VIEWS = {
     1: { title: "Maak je eigen sleutel", go: "Verder", open: 9 },
     2: { title: "Maak je eigen sleutel", go: "Verder", open: 19 },
+    age: { title: "Zet eenmalig je slot", go: "Open het slot", open: 9 },
+    young: { title: "Je kunt nog niet naar binnen", open: 0 },
     3: { title: "Maak je eigen sleutel", go: "Maak mijn sleutel", open: 29 },
     sent: { title: "Kijk in je mail", open: 60 },
     confirm: { title: "Je sleutel ligt klaar", go: "Draai de sleutel om", open: 9 },
@@ -31,7 +33,9 @@
   $("moods").insertAdjacentHTML("beforeend", moodChoices("avond", mood));
 
   const open = (deg) => { stage.style.setProperty("--a", deg); stage.style.setProperty("--o", Math.min(1, deg / 80).toFixed(2)); };
-  const say = (text) => { $("say").textContent = text; };
+  /* Zolang de leeftijd niet klopt of nog gevraagd wordt, wordt er niet geflirt. */
+  const quiet = () => view === "young" || view === "age";
+  const say = (text) => { $("say").textContent = quiet() ? "" : text; };
   const name = () => $("naam").value.trim();
   const mailOk = () => /^\S+@\S+\.\S+$/.test($("mail").value.trim());
   const key = () => {
@@ -40,8 +44,67 @@
   };
 
   /* Elk goed ingevuld veld zet de deur verder open. */
+  /* Het cijferslot. Typen of draaien (knoppen, slepen, pijltjes). Het begint leeg. */
+  const RINGS = [["dag", 1, 31], ["maand", 1, 12], ["jaar", 1900, new Date().getFullYear()]];
+  const born = () => {
+    const [dag, maand, jaar] = RINGS.map(([id]) => Number($(id).value));
+    const d = new Date(jaar, maand - 1, dag);
+    return jaar >= 1900 && d.getDate() === dag && d.getMonth() === maand - 1 && d <= new Date() ? { dag, maand, jaar } : null;
+  };
+  const showBorn = () => {
+    const b = born();
+    $("born").textContent = b ? new Date(b.jaar, b.maand - 1, b.dag).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }) : "";
+  };
+  const turnRing = ([id, min, max], by) => {
+    const now = Number($(id).value);
+    let next = now ? now + by : id === "jaar" ? max : min;
+    if (next > max) next = id === "jaar" ? max : min;
+    if (next < min) next = id === "jaar" ? min : max;
+    $(id).value = id === "jaar" ? next : String(next).padStart(2, "0");
+    $(id).dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  RINGS.forEach((ring, i) => {
+    const input = $(ring[0]);
+    const box = input.parentElement;
+    input.addEventListener("beforeinput", (e) => { if (e.data && /\D/.test(e.data)) e.preventDefault(); });
+    input.addEventListener("focus", () => input.select());
+    input.addEventListener("input", (e) => {
+      error("geboren", ""); showBorn();
+      /* Vol, of een cijfer dat niet anders kan (dag 4 t/m 9, maand 2 t/m 9)? Dan door naar de volgende ring. */
+      if (e.isTrusted && i < 2 && (input.value.length === 2 || Number(input.value) > (i ? 1 : 3)) && !e.inputType?.startsWith("delete")) $(RINGS[i + 1][0]).focus();
+    });
+    input.addEventListener("blur", () => { if (i < 2 && Number(input.value)) input.value = input.value.padStart(2, "0"); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); turnRing(ring, e.key === "ArrowUp" ? 1 : -1); }
+      if (e.key === "Backspace" && !input.value && i) $(RINGS[i - 1][0]).focus();
+    });
+    let y = null, moved = false, hold;
+    const stop = () => { y = null; clearInterval(hold); };
+    box.addEventListener("pointerdown", (e) => {
+      y = e.clientY; moved = false;
+      const by = Number(e.target.dataset.turn);
+      if (by) { e.preventDefault(); turnRing(ring, by); const t0 = Date.now(); hold = setInterval(() => { if (Date.now() - t0 > 400) turnRing(ring, by); }, 70); }
+    });
+    addEventListener("pointermove", (e) => {
+      if (y === null || Math.abs(e.clientY - y) < 14) return;
+      clearInterval(hold);
+      if (!moved) { moved = true; input.blur(); }
+      turnRing(ring, e.clientY < y ? 1 : -1); y = e.clientY;
+    });
+    for (const end of ["pointerup", "pointercancel"]) addEventListener(end, stop);
+  });
+  /* Vraagt de server of de leeftijd klopt. true = het slot is open. */
+  const openLock = async () => {
+    if (!born()) { error("geboren", "Vul een geldige datum in: dag, maand en jaar."); (RINGS.map(([id]) => $(id)).find((n) => !n.value) || $("dag")).focus(); return null; }
+    const r = await send("age", { geboren: born() });
+    if (!r.ok) return null;
+    $("dial").classList.add("open");
+    await wait(750);
+    return r;
+  };
+
   const settle = () => {
-    const done = { 1: [name()], 3: [mailOk(), $("pass").value.length >= 10, $("oud").checked], in: [mailOk(), $("pass").value] }[view] || [];
+    const done = { 1: [name()], 2: [born()], age: [born()], 3: [mailOk(), $("pass").value.length >= 10, $("akkoord").checked], in: [mailOk(), $("pass").value] }[view] || [];
     open(VIEWS[view].open + (view === "in" ? 25 : 10) * done.filter(Boolean).length);
   };
 
@@ -65,9 +128,9 @@
   };
   const shake = (cls) => { stage.classList.remove(cls); void stage.offsetWidth; stage.classList.add(cls); };
 
-  const FIELDS = ["naam", "mail", "pass", "oud"];
-  const error = (id, text) => { $(`e-${id}`).textContent = text; $(id)?.setAttribute("aria-invalid", String(!!text)); };
-  const clear = () => { FIELDS.forEach((id) => error(id, "")); $("e-form").textContent = ""; };
+  const FIELDS = ["naam", "mail", "pass", "akkoord"];
+  function error(id, text) { $(`e-${id}`).textContent = text; $(id)?.setAttribute("aria-invalid", String(!!text)); }
+  const clear = () => { [...FIELDS, "geboren"].forEach((id) => error(id, "")); $("e-form").textContent = ""; };
   const refuse = (id, text) => { error(id, text); $(id).focus(); };
 
   const show = (next, focus = true) => {
@@ -85,6 +148,14 @@
     $("l-pass").textContent = view === "reset" ? "Nieuw wachtwoord" : "Wachtwoord";
     $("pass").autocomplete = view === "in" || view === "confirm" ? "current-password" : "new-password";
     settle();
+    $("dial").classList.remove("open");
+    if (view === "age") $("lead").textContent = "Nieuw: we vragen iedereen een keer naar de geboortedatum. Liever niet? Mail dan contact@loveandsex.nl, dan wissen we je account.";
+    $("knock").disabled = quiet();
+    if (quiet()) say("");
+    if (view === "young") {
+      for (const [id] of RINGS) $(id).value = "";
+      $("lead").textContent = "LoveAndSex.nl is alleen voor mensen van 18 jaar en ouder. We bewaren je geboortedatum niet. Heb je je vergist? Probeer het morgen opnieuw of mail contact@loveandsex.nl.";
+    }
     if (focus) $("title").focus({ preventScroll: true });
   };
   const start = (next) => { $("pass").value = ""; show(next); say(door.knock); };
@@ -123,6 +194,7 @@
     ], { duration: 1500, fill: "forwards" });
   };
   const enter = async (ik, withKey) => {
+    if (!ik.leeftijd) { $("pass").value = ""; $("naam").value = ik.naam; show("age"); return; }
     signedIn(true);
     try { localStorage.removeItem("las-wacht"); } catch { /* opslag uit */ }
     if (calm) { location.href = "dashboard.html"; return; }
@@ -150,7 +222,9 @@
     const r = await api(what, data);
     busy = false; $("go").disabled = false;
     if (r.ok) return r;
+    if (r.error === "young") { signedIn(false); try { sessionStorage.removeItem("las-adult-confirmed"); localStorage.removeItem("las-wacht"); } catch { /* opslag uit */ } $("pass").value = ""; show("young"); return r; }
     if (r.error === "need_pass") { $("f-pass").hidden = false; $("lead").textContent = "Je opent de link in een andere browser. Vul daarom nog één keer je wachtwoord in."; $("pass").focus(); return r; }
+    if (r.field === "geboren" && !$("dial").hidden) { error("geboren", r.message); return r; }
     if (r.field && FIELDS.includes(r.field) && !$(r.field).closest("[data-on]").hidden) refuse(r.field, r.message);
     else $("e-form").textContent = r.message;
     if (r.error === "pass") { open(4); shake("jam"); say(door.wrong); $("pass").value = ""; }
@@ -160,19 +234,22 @@
 
   const ACTIONS = {
     1: () => { if (!name()) return refuse("naam", "Vul een naam in, dan krijgt je sleutel vorm."); show("2"); say(door.named.replace("{n}", name())); },
-    2: () => { show("3"); say("Nu alleen nog het slot."); },
+    2: async () => { if (await openLock()) { show("3"); say("Het slot is open. Nu alleen nog je gegevens."); } },
+    age: async () => { const r = await openLock(); if (r) enter(r.ik, false); },
     3: async () => {
       if ($("pass").value.length < 10) error("pass", "Gebruik minstens 10 tekens. Een korte zin werkt goed.");
-      if (!$("oud").checked) error("oud", "Alleen wie 18 jaar of ouder is, komt binnen.");
+      if (!$("akkoord").checked) error("akkoord", "Ga akkoord met de voorwaarden om verder te gaan.");
       if (!mailOk()) error("mail", "Vul een geldig e-mailadres in, zoals naam@voorbeeld.nl.");
       const bad = document.querySelector("#form [aria-invalid=true]");
       if (bad) return bad.focus();
       const data = { naam: name(), avond: mood, deur: door.id };
-      const r = await send("register", { ...data, mail: $("mail").value.trim(), pass: $("pass").value, oud: true, onthoud: $("onthoud").checked });
+      const r = await send("register", { ...data, mail: $("mail").value.trim(), pass: $("pass").value, geboren: born(), akkoord: true, onthoud: $("onthoud").checked });
       if (!r.ok) return;
       /* Tot de bevestiging onthoudt alleen deze browser hoe de sleutel eruitziet. */
       try { localStorage.setItem("las-wacht", JSON.stringify(data)); } catch { /* opslag uit */ }
       $("pass").value = "";
+      for (const [id] of RINGS) $(id).value = "";
+      showBorn();
       show("sent"); say("Je sleutel is onderweg.");
       $("lead").textContent = `We hebben een mail gestuurd naar ${$("mail").value.trim()}. Open de link daarin en je bent binnen. Niets gekregen? Kijk ook bij ongewenste mail.`;
     },
@@ -217,5 +294,5 @@
 
   let known = false;
   try { known = localStorage.getItem("las-in") === "1"; } catch { /* opslag uit */ }
-  if (known && !token) api("me").then((r) => { if (r.ok) location.replace("dashboard.html"); else if (r.error === "login") signedIn(false); });
+  if (known && !token) api("me").then((r) => { if (r.ok && r.ik.leeftijd) location.replace("dashboard.html"); else if (r.ok) enter(r.ik, false); else if (r.error === "login") signedIn(false); });
 })();

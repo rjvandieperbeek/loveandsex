@@ -132,7 +132,7 @@
   const send = async (what, data, status, done) => {
     status.textContent = "Even geduld...";
     const r = await api(what, data);
-    if (r.error === "login") { leave(); return r; }
+    if (r.error === "login" || r.error === "age") { leave(); return r; }
     status.textContent = r.ok ? done : r.message;
     if (r.ik) { ik = r.ik; draw(); }
     return r;
@@ -232,6 +232,7 @@
     $("wait-text").textContent = "Even je deur openen...";
     const r = await api("me");
     if (r.error === "login") { leave(); return; }
+    if (r.ok && !r.ik.leeftijd) { location.replace("account.html#leeftijd"); return; }
     if (!r.ok) { $("wait-text").textContent = r.message; $("wait-acts").hidden = false; return; }
     ik = r.ik;
     signedIn(true);
