@@ -9,11 +9,10 @@
 <meta name="description" content="Ontmoet acht fictieve AI-companions, elk met een eigen karakter. Voor volwassenen, 18+.">
 <link rel="preload" as="image" type="image/webp" href="images/companions/sophie-1086.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-<link rel="stylesheet" href="home.css?v=20261224x">
+<link rel="stylesheet" href="home.css?v=20261225a">
 <link rel="stylesheet" href="../cookies/cookies.css?v=1">
-<link rel="stylesheet" href="kaart.css?v=20261224x">
-<link rel="stylesheet" href="prijzen.css?v=20261224x">
-<link rel="stylesheet" href="merk.css?v=20261224x">
+<link rel="stylesheet" href="prijzen.css?v=20261225a">
+<link rel="stylesheet" href="merk.css?v=20261225a">
 <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/icoon-180.png">
 </head>
@@ -21,10 +20,10 @@
 <div class="page">
 <header class="top">
   <a class="brand" href="index.html"><img src="images/logo.svg" width="261" height="48" alt="LoveAndSex.nl"></a>
-  <button class="burger" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <button class="burger" type="button" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
   <nav id="menu" aria-label="Hoofdnavigatie">
     <a href="#companions">AI-companions</a><a href="#test">Met wie klikt het?</a><a href="#hoe-werkt-het">Hoe werkt het?</a><a href="#lidmaatschappen">Prijzen</a>
-    <span class="acc"><a href="account.html">Inloggen</a><a class="btn gold small" href="account.html#registreren">Registreren</a></span>
+    <span class="acc"><a href="account.html">Inloggen</a><a class="btn gold small" href="account.html#registreren">Account maken</a></span>
   </nav>
 </header>
 
@@ -47,14 +46,7 @@
   </div>
 </section>
 
-<section class="values" aria-label="Voordelen">
-  <p><strong>Persoonlijke connectie</strong> Een karakter dat bij je past</p>
-  <p><strong>Exclusieve beleving</strong> Personages die je alleen hier ontmoet</p>
-  <p><strong>Altijd beschikbaar</strong> Ook midden in de nacht</p>
-  <p><strong>Discreet en veilig</strong> Privacy is het uitgangspunt</p>
-</section>
-
-<section class="kv" id="vanavond" aria-label="De kaart van vanavond"><div class="kv-in" id="kaart"></div></section>
+<p class="gratis">Rondkijken, verhalen en foto's zijn gratis. Met een account krijg je 5 vonken om te proberen.</p>
 
 <section class="cast" id="companions">
   <div class="wrap head"><h2>Wie kijkt jou het langst aan?</h2><p>Kies een gezicht en lees de eerste zin.</p></div>
@@ -62,10 +54,12 @@
 </section>
 
 <section class="test" id="test">
-  <a class="test-deuren" id="test-deuren" href="ontmoeting.html" tabindex="-1" aria-hidden="true"></a>
-  <div class="wrap test-in">
-    <div><h2>Met wie klikt het?</h2><p>Achter één van deze deuren wil iemand jou ontmoeten. Vijf van hen stellen je een vraag, daarna doet er één open.</p><div class="acts"><a class="btn gold" href="ontmoeting.html">Klop aan</a></div></div>
-    <div class="blind"><h3>Of ga op blind date</h3><p>Het licht is uit en er zit iemand tegenover je. Luister goed, raad wie het is, en dan gaat het licht aan.</p><div class="acts"><a class="btn line" href="blind-date.html">Ga in het donker zitten</a></div></div>
+  <h2>Met wie klikt het?</h2>
+  <div class="kamers">
+    <div><div class="beeld deur" id="deur"><img class="wie" alt=""><canvas width="1080" height="930" role="img" aria-label="Een houten deur met een koperen hart staat op een kier. Er valt warm licht de gang in."></canvas></div>
+      <div class="uitleg"><h3>Er staat een deur op een kier</h3><p>Beantwoord vijf vragen. Wie bij je past, doet open.</p><a class="btn gold" id="klop" href="ontmoeting.html">Klop aan</a></div></div>
+    <div><div class="beeld tafel" id="tafel"><img class="date" src="images/galerij/samira-tafel-640.webp" alt="" loading="lazy"><img class="kaars" src="images/kamers/tafel.webp" width="1080" height="930" loading="lazy" alt="Een ronde tafel met twee glazen wijn en één kaars. Tegenover je zit iemand in het donker."></div>
+      <div class="uitleg"><h3>Of ga op blind date</h3><p>Luister goed en raad wie er zit. Dan gaat het licht aan.</p><a class="btn line" href="blind-date.html">Ga in het donker zitten</a></div></div>
   </div>
 </section>
 
@@ -88,14 +82,14 @@
     <li><strong>Kies jouw companion</strong> Of laat de eerste ontmoeting voor je kiezen.</li>
     <li><strong>Speel het eerste hoofdstuk</strong> Dat kan zonder account.</li>
     <li><strong>Maak een account</strong> Met alleen de gegevens die echt nodig zijn.</li>
-    <li><strong>Ontdek meer</strong> Verhalen, galerijen en een geheugen dat jij beheert.</li>
+    <li><strong>Kom elke avond terug</strong> Op je dashboard ligt elke dag een nieuwe kaart, met een verhaal en foto's.</li>
   </ol>
 </section>
 
 <section class="plans" id="lidmaatschappen">
   <div class="wrap">
     <div id="prijzen"></div>
-    <p class="sub">Rondkijken, verhalen, foto's en vooraf geschreven avonden zijn gratis. Met een account krijg je 5 vonken om te proberen. Echt betalen kan nog niet.</p>
+    <p class="sub">Vooraf geschreven avonden kosten geen vonken. Echt betalen kan nog niet.</p>
   </div>
 </section>
 </main>
@@ -105,13 +99,12 @@
 
 </div>
 <script src="../cookies/cookies.js?v=1"></script>
-<script src="companions-data.js?v=20261224x"></script>
-<script src="gesprekken.js?v=20261224x"></script>
-<script src="verhalen.js?v=20261224x"></script>
-<script src="app.js?v=20261224x"></script>
-<script src="kaart.js?v=20261224x"></script>
-<script src="prijzen.js?v=20261224x"></script>
-<script src="home.js?v=20261224x"></script>
+<script src="companions-data.js?v=20261225a"></script>
+<script src="gesprekken.js?v=20261225a"></script>
+<script src="verhalen.js?v=20261225a"></script>
+<script src="app.js?v=20261225a"></script>
+<script src="prijzen.js?v=20261225a"></script>
+<script src="home.js?v=20261225a"></script>
 
 </body>
 </html>

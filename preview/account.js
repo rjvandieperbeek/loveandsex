@@ -32,7 +32,7 @@
   let busy = false;
   let turn = 0;
 
-  $("door").querySelector(".c").insertAdjacentHTML("afterend", KNOCKER);
+  $("door").insertAdjacentHTML("afterbegin", KNOCKER);
   $("who").insertAdjacentHTML("beforeend", DOORS.map((d) =>
     `<label title="${d.name}"><input type="radio" name="deur" value="${d.id}" aria-label="De deur van ${d.name}"${d === door ? " checked" : ""}><img src="images/companions/${d.id}-klein.webp" width="44" height="44" alt=""></label>`).join(""));
   $("moods").insertAdjacentHTML("beforeend", moodChoices("avond", mood));
@@ -44,8 +44,8 @@
   const name = () => $("naam").value.trim();
   const mailOk = () => /^\S+@\S+\.\S+$/.test($("mail").value.trim());
   const key = () => {
-    drawKey($("key"), name(), mood, door.id);
-    $("key").setAttribute("aria-label", `Je sleutel${name() ? ` met de naam ${name()}` : ""}, vorm: ${findMood(mood).name}`);
+    drawKey($("key"), name(), door.id);
+    $("key").setAttribute("aria-label", `Je sleutel${name() ? ` met de naam ${name()}` : ""}`);
   };
 
   /* Elk goed ingevuld veld zet de deur verder open. */
@@ -207,7 +207,7 @@
     $("naam").value = ik.naam; mood = ik.avond;
     if (withKey || hoofdstuk()) door = findDoor(hoofdstuk()?.wie || ik.deur);
     paintDoor();
-    drawKey($("mykey"), ik.naam, ik.avond, ik.deur);
+    drawKey($("mykey"), ik.naam, ik.deur);
     stage.classList.add("opening");
     if (withKey) { scrollTo({ top: 0, behavior: "smooth" }); open(0); turnKey(); await wait(1350); }
     open(92);
@@ -239,7 +239,7 @@
   };
 
   const ACTIONS = {
-    1: () => { if (!name()) return refuse("naam", "Vul een naam in, dan krijgt je sleutel vorm."); show("2"); say(door.named.replace("{n}", name())); },
+    1: () => { if (!name()) return refuse("naam", "Vul een naam in, dan zetten we hem op je sleutel."); show("2"); say(door.named.replace("{n}", name())); },
     2: async () => { if (await openLock()) { show("3"); say("Het slot is open. Nu alleen nog je gegevens."); } },
     age: async () => { const r = await openLock(); if (r) enter(r.ik, false); },
     3: async () => {

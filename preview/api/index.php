@@ -11,41 +11,6 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex');
 
-/* Stuurt het antwoord, en laat daarna pas de mail versturen: zo is het tempo altijd gelijk. */
-function answer(array $data, int $status = 200, ?callable $after = null): never
-{
-    http_response_code($status);
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
-    if ($after) {
-        foreach (['litespeed_finish_request', 'fastcgi_finish_request'] as $finish) {
-            if (function_exists($finish)) {
-                $finish();
-                break;
-            }
-        }
-        $after();
-    }
-    exit;
-}
-
-function text(array $in, string $key, int $max = 200): string
-{
-    $value = $in[$key] ?? '';
-    if (!is_string($value) || strlen($value) > $max * 4 || !mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > $max) {
-        throw new Refused(400, 'input', 'Dit is te lang of niet leesbaar.', $key);
-    }
-    return $value;
-}
-
-function email(array $in): string
-{
-    $mail = mb_strtolower(trim(text($in, 'mail', 190)));
-    if (!filter_var($mail, FILTER_VALIDATE_EMAIL)) {
-        throw new Refused(400, 'input', 'Vul een geldig e-mailadres in, zoals naam@voorbeeld.nl.', 'mail');
-    }
-    return $mail;
-}
-
 function name(array $in): string
 {
     $name = trim(preg_replace('/[\p{C}\s]+/u', ' ', text($in, 'naam', 40)));

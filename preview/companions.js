@@ -1,6 +1,6 @@
 /* Profielpagina: companions.html?profile=<id> */
 (() => {
-  const { el, portrait, card, favoriteButton, playStory, countMessage, talkLink, signedIn, reduceMotion } = window.LAS;
+  const { el, portrait, card, favoriteButton, playStory, talkLink, signedIn } = window.LAS;
   const all = window.COMPANIONS;
   const id = new URLSearchParams(location.search).get("profile");
   const c = all.find((x) => x.id === id) || all[0];
@@ -20,7 +20,6 @@
     row.append(el("dt", "", term), el("dd", "", text));
     $("character").append(row);
   });
-  $("talk-title").textContent = `Praat even met ${c.name}`;
   $("others").append(...all.filter((x) => x !== c).map(card));
 
   /* Fotogalerij uit galerijen.js. Zonder foto's blijft het hele blok verborgen. */
@@ -65,7 +64,7 @@
       say.textContent = p.say;
       count.textContent = `${now + 1} van ${photos.length}`;
     };
-    const talk = el("a", "btn btn-gold", `Praat met ${c.name}`);
+    const talk = el("a", "btn btn-gold", `Naar ${c.name}`);
     talk.href = talkLink(c.id);
     talk.addEventListener("click", () => viewer.close());
     const nav = el("div", "viewer-nav");
@@ -152,63 +151,7 @@
     $("to-gallery").hidden = false;
   }
 
-  $("profile-cta").href = talkLink(c.id); $("profile-cta").textContent = signedIn ? `Praat met ${c.name}` : "Speel het eerste hoofdstuk";
-
-  /* Voorbeeldgesprek met vooraf geschreven antwoorden: eerst opening en replies, daarna LAS_TALKS uit gesprekken.js. */
-  const messages = $("messages");
-  const replies = $("replies");
-  const more = window.LAS_TALKS[c.id];
-  let run = 0;
-  const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? 0 : ms));
-  const down = () => { messages.scrollTop = messages.scrollHeight; };
-  const say = (text, who) => { messages.append(el("p", `msg msg-${who}`, text)); down(); };
-  const typed = async (text, id) => {
-    const dots = el("div", "dots");
-    dots.append(el("i"), el("i"), el("i"));
-    messages.append(dots);
-    down();
-    await wait(1300);
-    if (id !== run) return;
-    dots.remove();
-    say(text, "them");
-  };
-  const step = (pairs, id, next) => replies.replaceChildren(...pairs.map(([mine, theirs], i) => {
-    const b = el("button", "reply", mine);
-    b.type = "button";
-    b.addEventListener("click", async () => {
-      replies.replaceChildren();
-      say(mine, "me");
-      countMessage(c.id);
-      await typed(theirs, id);
-      if (id !== run) return;
-      await next(i);
-      replies.querySelector("button, a")?.focus({ preventScroll: true });
-    });
-    return b;
-  }));
-  const beat = async (n, id) => {
-    if (n === more.beats.length) return finish();
-    await wait(1100);
-    if (id !== run) return;
-    await typed(more.beats[n].say, id);
-    if (id !== run) return;
-    step(more.beats[n].a, id, () => beat(n + 1, id));
-  };
-  const finish = () => {
-    const evening = el("a", "reply reply-gold", `Beleef een avond met ${c.name}`);
-    evening.href = "#avond";
-    const again = el("button", "reply", "Begin opnieuw");
-    again.type = "button";
-    again.addEventListener("click", () => { start(); replies.querySelector("button").focus({ preventScroll: true }); });
-    replies.replaceChildren(evening, again);
-  };
-  const start = () => {
-    const id = ++run;
-    messages.replaceChildren();
-    say(c.opening, "them");
-    step(c.replies, id, (i) => step(more.after[i], id, () => beat(0, id)));
-  };
-  start();
+  $("profile-cta").href = talkLink(c.id); $("profile-cta").textContent = `Naar ${c.name}`;
 
   /* Avondverhaal */
   $("evening-title").textContent = `Vanavond met ${c.name}`;
@@ -216,7 +159,7 @@
   playStory($("scene"), c.id, {
     gold: "btn btn-gold", line: "btn btn-line",
     ends: () => {
-      const a = el("a", "btn btn-gold", `Praat met ${c.name}`);
+      const a = el("a", "btn btn-gold", `Naar ${c.name}`);
       a.href = talkLink(c.id);
       return [a];
     }

@@ -10,7 +10,7 @@
 <link rel="icon" href="coming-soon/icoon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="coming-soon/icoon-180.png">
 <link rel="preload" as="image" type="image/webp" href="coming-soon/sophie.webp" fetchpriority="high">
-<link rel="stylesheet" href="coming-soon/style.css?v=3">
+<link rel="stylesheet" href="coming-soon/style.css?v=4">
 <link rel="stylesheet" href="cookies/cookies.css?v=1">
 </head>
 <body>
@@ -30,7 +30,13 @@
         <button type="button" id="again" hidden>Wat had je net gewist?</button>
       </div>
     </div>
-    <p class="intro">LoveAndSex.nl wordt een wereld van AI-companions met een eigen karakter, een eigen humor en alle tijd voor jou. We leggen de laatste hand aan je eerste avond.</p>
+    <p class="intro">LoveAndSex.nl wordt een wereld van AI-companions met een eigen karakter, een eigen humor en alle tijd voor jou.</p>
+    <form id="lijst" action="inschrijven/" method="post" novalidate>
+      <label for="mail">Zal ik je mailen als de deur opengaat?</label>
+      <div><input id="mail" name="mail" type="email" autocomplete="email" maxlength="190" placeholder="jij@voorbeeld.nl" required aria-describedby="mail-fout mail-uitleg"><button type="submit">Mail mij bij de opening</button></div>
+      <p id="mail-fout" role="alert"></p>
+      <p class="klein" id="mail-uitleg">Je krijgt één mail als we opengaan. Meld je alleen aan als je 18 of ouder bent. Afmelden kan altijd. <a href="privacy.html#inschrijving">Privacy</a></p>
+    </form>
   </div>
 </main>
 
@@ -44,5 +50,6 @@
 </footer>
 <script src="cookies/cookies.js?v=1"></script>
 <script src="coming-soon/script.js?v=1"></script>
+<script src="coming-soon/inschrijven.js?v=1"></script>
 </body>
 </html>
