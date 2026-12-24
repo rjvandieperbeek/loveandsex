@@ -4,6 +4,7 @@
    De tekst van een gesprek wordt nergens op de server bewaard of in een logboek gezet. */
 declare(strict_types=1);
 require __DIR__ . '/personages.php';
+require __DIR__ . '/avond.php';
 
 /* Beide aanbieders gebruiken dezelfde Responses-API. store = false: het gesprek wordt daar niet als gesprek opgeslagen. */
 const AANBIEDERS = [
@@ -77,11 +78,11 @@ function thread_pack(int $user, string $who, array $lines): string
     return thread_sign($user, $who, $json) . $json;
 }
 
-function thread_read(int $user, string $who, array $in): array
+function thread_read(int $user, string $who, array $in, bool $evening = false): array
 {
     $packed = $in['draad'] ?? '';
     if ($packed === '') {
-        return [['zij', PERSONAGES[$who]['opening']]];
+        return $evening ? [] : [['zij', PERSONAGES[$who]['opening']]];
     }
     if (!is_string($packed) || !hash_equals(thread_sign($user, $who, substr($packed, 64)), substr($packed, 0, 64))) {
         throw new Refused(400, 'draad', 'Dit gesprek kon niet verder. Begin het opnieuw.');
@@ -122,13 +123,13 @@ function http_json(string $url, string $key, array $body, int $seconds): ?array
 }
 
 /* Vraagt het antwoord op. Geeft [tekst of null, tokens in, tokens uit]. */
-function ask_ai(string $provider, string $who, int $user, array $lines): array
+function ask_ai(string $provider, string $who, int $user, array $lines, string $evening = ''): array
 {
     $p = AANBIEDERS[$provider];
     $body = [
         'model' => $p['model'], 'store' => false, 'max_output_tokens' => MAX_ANTWOORD, 'reasoning' => ['effort' => 'none'],
         'input' => [
-            ['role' => 'system', 'content' => PERSONAGES[$who]['gids'] . "\n" . HUISREGELS],
+            ['role' => 'system', 'content' => PERSONAGES[$who]['gids'] . $evening . "\n" . HUISREGELS],
             ...array_map(fn ($l) => ['role' => $l[0] === 'jij' ? 'user' : 'assistant', 'content' => $l[1]], $lines),
         ],
     ];
@@ -272,7 +273,14 @@ function chat(array $in): never
         throw new Refused(403, 'akkoord', 'Geef eerst toestemming om je berichten door AI te laten beantwoorden.');
     }
     check_message($asked);
-    $lines = [...thread_read($uid, $who, $in), ['jij', $asked]];
+    $evening = evening($who, $in['avond'] ?? null);
+    $lines = thread_read($uid, $who, $in, $evening !== null);
+    foreach ($evening[0] ?? [] as $l) {
+        if (!in_array($l, $lines, true)) { /* een vraag die nog openstond, zit er al in */
+            $lines[] = $l;
+        }
+    }
+    $lines = array_slice([...$lines, ['jij', $asked]], -MAX_DRAAD);
 
     ignore_user_abort(true); /* ook als de bezoeker wegklikt, moet de credit goed worden afgerond */
     set_time_limit(90);
@@ -280,7 +288,7 @@ function chat(array $in): never
     $reply = null;
     $used = [0, 0];
     try {
-        [$reply, $used[0], $used[1]] = ask_ai($provider, $who, $uid, $lines);
+        [$reply, $used[0], $used[1]] = ask_ai($provider, $who, $uid, $lines, $evening[1] ?? '');
         $blocked = $reply !== null && !safe($asked, $reply);
     } catch (Throwable $e) {
         settle($call, $uid, false, ...$used);

@@ -1,120 +1,312 @@
-/* De kamer: het gesprek met een personage, kamer.html#<id>. Alleen voor wie is ingelogd.
-   Eén bediening voor iedereen; per kamer verschillen foto, plek, kleur (companions-data.js), licht (kamer.css) en de zinnen in KAMERS.
-   De antwoorden zijn vooraf geschreven, tenzij de server zegt dat het personage live praat (ik.ai.wie). Dan gaat een bericht
-   via api/chat.php naar de AI en kost het 1 credit. De server telt de credits en bewaart de tekst van het gesprek niet. */
+/* De kamer: een avond met een personage, kamer.html#<id>. Alleen voor wie is ingelogd.
+   De avond staat in avond/<id>.json (plekken, zinnen, spelletjes, geheim), de spelletjes in spellen.js, licht en geluid in leven.js.
+   Kiezen, spelen en meelopen is vooraf geschreven en altijd vrij. Zegt de server dat het personage live praat (ik.ai.wie), dan gaat
+   wat de bezoeker zelf typt via api/chat.php naar de AI en kost het 1 credit. De server telt de credits en bewaart de tekst niet.
+
+   avond/<id>.json   stappen: { concept, foto, zeg, a: [[bezoeker, personage, opties], ...] }   concept = wat er begint te staan en weer wordt gewist
+     opties          m = wat het personage onthoudt, weet = hoe dat aan het eind op het lijstje komt, stuk = nu komt het stukje geheim van deze plek,
+                     spel = een spel uit spellen.js; win en verlies (of de kaart) zijn dan het antwoord
+     geheim          elke plek heeft één stukje. Vraagt de bezoeker er niet naar, dan komt het vanzelf (toch). Je mist het dus nooit.
+     afslag          fotos die dan worden gestuurd, en waar je heen kunt; munt = eerst een munt gooien, raad = eerst iets raden
+     tekst           een zin, of een rij stukken met een voorwaarde [sleutel, waarde, zin] over m, of { eerst: [...] } voor de eerste die klopt.
+                     waarde 0 = niet bekend, true = bekend. {sleutel} in een zin wordt ingevuld. api/avond.php leest deze teksten ook. */
 (() => {
 const $ = (id) => document.getElementById(id);
 const { el, countMessage } = window.LAS;
 const { door, api, signedIn } = window.LAS_KEY;
-const KAMERS = {
-  sophie: { foto: "companions/sophie", x: "50%", plek: "Aan het raam, bij kaarslicht", stuurt: "gracht", denkt: "Sophie lacht en typt", leeg: "Schrijf Sophie iets terug" },
-  romy: { foto: "companions/romy", x: "42%", plek: "In haar bar, na sluitingstijd", stuurt: "kaart", denkt: "Romy verzint iets brutaals", leeg: "Daag Romy uit" },
-  malik: { foto: "galerij/malik-zaal", x: "46%", plek: "In de lege concertzaal, na het applaus", stuurt: "regen", denkt: "Malik neemt even de tijd", leeg: "Zeg het Malik rustig" },
-  amara: { foto: "galerij/amara-atelier", x: "50%", plek: "In haar atelier, als iedereen naar huis is", stuurt: "lift", denkt: "Amara legt haar potlood neer", leeg: "Geef Amara weerwoord" },
-  ravi: { foto: "galerij/ravi-karaoke", x: "45%", plek: "In de karaokebar, de laatste ronde", stuurt: "backstage", denkt: "Ravi schrapt de eerste grap", leeg: "Maak Ravi aan het lachen" },
-  yuna: { foto: "companions/yuna", x: "55%", plek: "In de studio, kwart voor twee", stuurt: "ramen", denkt: "Yuna zet de muziek zachter", leeg: "Fluister iets naar Yuna" },
-  mateo: { foto: "galerij/mateo-boot", x: "42%", plek: "Aan boord, net na zonsondergang", stuurt: "werkplaats", denkt: "Mateo veegt zijn handen af", leeg: "Vertel het Mateo gewoon" },
-  samira: { foto: "companions/samira", x: "45%", plek: "In haar atelier, tussen driehonderd flesjes", stuurt: "tafel", denkt: "Samira laat je even wachten", leeg: "Plaag Samira terug" },
-};
+const { speel, schets } = window.SPELLEN;
+/* De foto achter elke deur in de gang, en de uitsnede. */
+const DEUR = { sophie: ["companions/sophie", "50%"], romy: ["companions/romy", "42%"], malik: ["galerij/malik-zaal", "46%"], amara: ["galerij/amara-atelier", "50%"], ravi: ["galerij/ravi-karaoke", "45%"], yuna: ["companions/yuna", "55%"], mateo: ["galerij/mateo-boot", "42%"], samira: ["companions/samira", "45%"] };
+const VERSIE = document.currentScript.src.split("?")[1] || "";
 const KORT = matchMedia("(prefers-reduced-motion:reduce)");
-let credits = 0, ik, wie, beurt = 0, ai = 0;   /* ai: welke aanbieder antwoordt, als er meer dan een is */
+let credits = 0, ik, wie, w, S, beurt = 0, bezig = false, ai = 0;   /* S: de avond van wie er nu is. ai: welke aanbieder antwoordt, als er meer dan een is */
 const live = () => ik.ai.wie.includes(wie);
 const op = () => live() && credits < 1;
 const bijna = () => live() && credits > 0 && credits < 4;
-const staat = {};                      /* per personage: het gesprek tot nu toe */
+const staat = {}, avonden = {};        /* per personage: de avond tot nu toe, en de teksten */
 const mens = (id) => window.COMPANIONS.find((c) => c.id === id);
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
+const plek = () => w.plekken[S.plek];
 
-/* Het gesprek: opening, een vervolg en drie stappen. Geeft de zinnen die de bezoeker nu kan kiezen. */
-const keuzes = (s) => {
-  const t = window.LAS_TALKS[wie];
-  if (live()) return s.draad ? [] : mens(wie).replies;
-  if (s.stap === 0) return mens(wie).replies;
-  if (s.stap === 1) return t.after[s.tak];
-  return t.beats[s.stap - 2]?.a || [];
+/* Teksten met een voorwaarde, zie de uitleg bovenaan. */
+const klopt = (sleutel, waarde) => { const x = S.m[sleutel]; return waarde === true ? !!x : waarde === 0 ? !x : x === waarde; };
+const tekst = (t) => {
+  if (typeof t === "string") return t.replace(/\{(\w+)\}/g, (_, k) => S.m[k] ?? "");
+  const rij = t.eerst || t, goed = rij.filter((x) => typeof x === "string" || klopt(x[0], x[1])).map((x) => tekst(typeof x === "string" ? x : x[2]));
+  return t.eerst ? goed[0] : goed.join("");
 };
+const onthoud = (o) => { if (!o) return; Object.assign(S.m, o.m); if (o.weet) S.weet.push({ plek: S.plek, tekst: o.weet }); };
 
-const naarOnder = () => { $("rol").scrollTo({ top: 1e6, behavior: KORT.matches ? "auto" : "smooth" }); };
-const toon = (node, stil) => { if (!stil) node.classList.add("nieuw"); $("lijst").append(node); naarOnder(); };
-const zeg = (soort, tekst, s) => { const n = el("p", soort, tekst); s.nodes.push(n); if (s === staat[wie]) toon(n); };
+const naarOnder = (meteen) => { $("rol").scrollTo({ top: 1e6, behavior: meteen || KORT.matches ? "auto" : "smooth" }); };
+const toon = (n) => { n.classList.add("nieuw"); $("lijst").append(n); naarOnder(); return n; };
+const klok = () => { const m = S.tijd % 1440; return $("klok").textContent = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+const warm = (x) => { S.hitte = Math.min(.48, x); $("kamer").style.setProperty("--hitte", S.hitte); };
+const stippen = (wat) => { const n = el("p", "denkt"), d = el("span"); d.append(el("i"), el("i"), el("i")); n.append(d, wat); return n; };
 
-const foto = (s, stil) => {
-  const k = KAMERS[wie], p = window.LAS_GALLERIES[wie].photos.find((q) => q.file === k.stuurt);
-  const f = el("figure", "beeld"), b = el("button"), i = el("img"), c = el("figcaption");
-  i.src = `images/galerij/${wie}-${k.stuurt}-640.webp`; i.width = 640; i.height = 853; i.alt = p.alt;
-  b.type = "button"; b.setAttribute("aria-label", "Bekijk de hele foto"); b.append(i);
-  b.onclick = () => { const heel = f.classList.toggle("heel"); b.setAttribute("aria-label", heel ? "Maak de foto kleiner" : "Bekijk de hele foto"); f.scrollIntoView({ block: "nearest" }); };
-  c.append(el("small", "", p.place), p.say); f.append(b, c);
-  s.foto = true; s.nodes.push(f); toon(f, stil);
+/* Typend moment. Met een concept zie je het personage beginnen, twijfelen en het weer wissen. Geeft false als de bezoeker intussen weg is. */
+const typt = async (lengte, mijn, concept) => {
+  if (concept && !KORT.matches) {
+    const n = toon(el("p", "zij concept")); n.setAttribute("aria-hidden", "true");
+    for (const c of concept) { n.textContent += c; await wacht(c === "." ? 260 : 45); if (mijn !== beurt) return false; }
+    naarOnder(); await wacht(950);
+    while (n.textContent) { n.textContent = n.textContent.slice(0, -1); await wacht(17); if (mijn !== beurt) return false; }
+    n.remove();
+  }
+  const d = toon(stippen(concept ? `${mens(wie).name} begint opnieuw` : w.denkt));
+  await wacht(Math.min(2000, 700 + lengte * 8)); d.remove();
+  return mijn === beurt;
 };
-
-/* Typend moment. Geeft false als de bezoeker intussen naar een andere kamer is gegaan. */
-const typt = async (tekst, mijn) => {
-  const n = el("p", "denkt"), d = el("span");
-  d.append(el("i"), el("i"), el("i")); n.append(d, KAMERS[wie].denkt); toon(n);
-  await wacht(Math.min(2300, 900 + tekst.length * 9));
-  n.remove();
+const zeg = async (t, mijn, concept) => {
+  if (!await typt(t.length, mijn, concept)) return false;
+  toon(el("p", "zij", t)); await wacht(300);
   return mijn === beurt;
 };
 
-const teken = () => {
-  const s = staat[wie], leeg = op() && !s.verhaal && !s.bezig, c = Math.max(0, Math.min(1, credits / 140));
-  $("kamer").className = `kamer ${wie}${op() ? " op" : bijna() ? " bijna" : ""}`;
-  $("kamer").style.setProperty("--c", c);
-  $("credits").textContent = credits; $("credits-w").textContent = credits === 1 ? "credit" : "credits";
-  $("pc-n").textContent = `Nog ${credits} ${credits === 1 ? "credit" : "credits"}`;
-  $("onder").hidden = leeg; $("einde").hidden = !leeg;
-  $("vorm").hidden = op();
-  $("onder").lastElementChild.textContent = op() ? "Het verhaal is vrij. Je kaars mag gewoon uit blijven." : bijna() ? `De kaars is bijna op: nog ${credits === 1 ? "1 bericht" : `${credits} berichten`}.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}1 bericht is 1 credit. Foto's en verhalen zijn vrij.` : "Vooraf geschreven gesprek. Er gaan nu geen credits af.";
-  const z = $("zinnen"); z.replaceChildren(); z.className = "zinnen"; $("tip").textContent = "";
-  const knop = (tekst, doe) => { const b = el("button", "", tekst); b.type = "button"; b.onclick = doe; z.append(b); };
-  if (s.verhaal) {
-    const [, ...k] = window.LAS_STORIES[wie].scenes[s.verhaal];
-    $("tip").textContent = k.length ? "Hoe gaat het verder?" : "";
-    k.forEach(([t, volgende]) => knop(t, () => scene(volgende, t)));
-    knop(k.length ? "Stop het verhaal" : "Terug naar het gesprek", () => { s.verhaal = null; teken(); naarOnder(); $("bericht").focus({ preventScroll: true }); });
-  } else if (!s.bezig && !op()) {
-    const k = keuzes(s);
-    if (k.length) { z.classList.add("schuif"); k.forEach((q, i) => knop(q[0], () => stuur(q[0], i))); }
-    else if (!live()) { $("tip").textContent = "Hier stopt het voorgeschreven gesprek. Je kunt nog wel:"; knop(`Het avondverhaal van ${mens(wie).name} beginnen`, () => scene("a")); knop("Opnieuw beginnen", () => { begin(wie); ga(wie); }); knop("Bij iemand anders aankloppen", gang); }
-  }
-  naarOnder();
+/* Een gestuurde foto: uit de galerij, of "portret". Zonder bestand blijft hij dicht. */
+const maakFoto = ([bestand, zegt]) => {
+  const f = el("figure", "beeld"), c = el("figcaption");
+  if (!bestand) { f.classList.add("toe"); f.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>'; c.textContent = zegt; f.append(c); return f; }
+  const p = window.LAS_GALLERIES[wie].photos.find((q) => q.file === bestand), b = el("button"), i = el("img");
+  i.src = p ? `images/galerij/${wie}-${bestand}-640.webp` : `images/companions/${wie}-640.webp`; i.width = 640; i.height = 853; i.alt = p ? p.alt : mens(wie).alt;
+  b.type = "button"; b.setAttribute("aria-label", "Bekijk de hele foto"); b.append(i);
+  b.onclick = () => { const heel = f.classList.toggle("heel"); b.setAttribute("aria-label", heel ? "Maak de foto kleiner" : "Bekijk de hele foto"); f.scrollIntoView({ block: "nearest" }); };
+  if (p) c.append(el("small", "", p.place)); c.append(zegt); f.append(b, c); f.dataset.foto = bestand;
+  return f;
 };
+const stuurFotos = async (rij, mijn) => {
+  rij = rij.filter(([b]) => !b || !S.fotos.includes(b)); if (!rij.length) return true;
+  if (!await typt(90, mijn)) return false;
+  const n = rij.map(maakFoto); rij.forEach(([b]) => { if (b) S.fotos.push(b); });
+  if (n.length > 1) { const d = el("div", "paar"); d.append(...n); toon(d); } else toon(n[0]);
+  await wacht(KORT.matches ? 300 : 1500); naarOnder();
+  return mijn === beurt;
+};
+
+/* Het geheim: drie stukjes papier, op elke plek één. */
+const tekenGeheim = () => {
+  $("g-n").textContent = `${S.stukken.length}/3`;
+  $("geheim").setAttribute("aria-label", `${w.haar} geheim, ${S.stukken.length} van 3 stukjes`); $("g-kop").textContent = `${w.haar} geheim`;
+  $("g-brief").replaceChildren(...[0, 1, 2].map((i) => el("p", S.stukken[i] ? "" : "dicht", S.stukken[i]?.tekst || (i === S.stukken.length ? "Dit stukje is nog dicht." : ""))));
+};
+const heeftStuk = () => S.stukken.some((s) => s.plek === S.plek);
+const geefStuk = async (mijn) => {
+  const t = tekst(plek().geheim.stuk), n = el("div", "snipper"); S.stukken.push({ plek: S.plek, tekst: t });
+  n.append(el("small", "", `${w.haar} geheim, stukje ${S.stukken.length} van 3`), el("p", "", t));
+  toon(n); tekenGeheim(); $("geheim").classList.remove("nieuw-stuk"); void $("geheim").offsetWidth; $("geheim").classList.add("nieuw-stuk");
+  if (!mijn) return true;
+  navigator.vibrate?.(20); await wacht(1900); return mijn === beurt;
+};
+
+/* De knoppen boven het invoerveld */
+const leeg = () => { $("zinnen").replaceChildren(); $("zinnen").className = "zinnen"; };
+const knop = (t, doe, c = "") => { const b = el("button", c, t); b.type = "button"; b.onclick = doe; $("zinnen").append(b); return b; };
+
+/* Vasthouden om mee te lopen: de ruimte beweegt mee, loslaten brengt je gewoon terug.
+   Met toetsenbord, schermlezer of 'minder beweging' is één keer drukken genoeg. */
+const meeKnop = (k, samen) => {
+  const b = knop("", null, "mee"); b.append(el("b", "", k.knop), el("small", "", `${KORT.matches ? "Tik" : "Houd vast"}${samen ? "" : " om mee te lopen"}`));
+  let v = 0, vast = false, t0 = 0, raf = 0, klaar = false;
+  const tik = (t) => {
+    const dt = Math.min(200, Math.max(0, t - t0)); t0 = t; v = Math.max(0, Math.min(1, v + dt / (vast ? 1500 : -500)));
+    b.style.setProperty("--v", v); $("kamer").style.setProperty("--p", v * v * .8);
+    if (v >= 1) { klaar = true; loop(k); return; }
+    if (vast || v > 0) raf = requestAnimationFrame(tik); else $("kamer").classList.remove("pakt");
+  };
+  b.onpointerdown = (e) => { if (e.button || KORT.matches || klaar) return; b.setPointerCapture(e.pointerId); vast = true; b.classList.add("vast"); $("kamer").classList.add("pakt"); navigator.vibrate?.(12); cancelAnimationFrame(raf); t0 = performance.now(); raf = requestAnimationFrame(tik); };
+  b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { vast = false; b.classList.remove("vast"); };
+  b.oncontextmenu = (e) => e.preventDefault();
+  b.onclick = (e) => { if (!klaar && (e.detail === 0 || KORT.matches)) { klaar = true; cancelAnimationFrame(raf); loop(k); } };
+};
+
+const afslagKnoppen = () => {
+  const a = plek().afslag, open = a.keuzes.filter((k) => !S.gehad.includes(k.naar)); leeg();
+  if (a.raad && !S.geraden) { a.raad.opties.forEach(([t, hint]) => knop(t, () => raad(t, hint))); return; }
+  if (a.munt && !S.gebleven && open.length > 1) knop("Gooi de munt", () => gooi(a), "gooi"); else open.forEach((k) => meeKnop(k, open.length > 1));
+  if (!S.gebleven) knop(a.blijf[0], () => blijf(a.blijf[0]));
+  naarOnder(true);
+};
+/* Wat er nu te kiezen valt. */
+const knoppen = () => {
+  leeg(); if (bezig || S.bezig) return;
+  const s = plek().stappen[S.stap];
+  if (S.klaar) eindKnoppen();
+  else if (s) { $("zinnen").classList.add("schuif"); s.a.forEach(([ikzelf, zij, o], i) => knop(ikzelf, () => kies(ikzelf, zij, o, i))); }
+  else afslagKnoppen();
+  naarOnder(true);
+};
+const klaarMetPraten = () => { bezig = false; knoppen(); };
+
+const blijf = async (t, antwoord) => {
+  const a = plek().afslag, mijn = stuur(t); if (!mijn) return;
+  S.gebleven = true; S.pad.push([S.plek, "blijf", 0]); S.antw = { t: antwoord || a.blijf[1] }; if (!antwoord) onthoud(a.blijf[2]);
+  if (!await zeg(S.antw.t, mijn)) return;
+  S.antw = null; klaarMetPraten();
+};
+const raad = async (t, hint) => {
+  const mijn = stuur(t), r = plek().afslag.raad; if (!mijn) return;
+  if (hint) { S.antw = { t: hint }; if (!await zeg(hint, mijn)) return; S.antw = null; klaarMetPraten(); return; }
+  S.geraden = true; S.gezegd = false; onthoud({ weet: r.weet }); $("lijst").querySelectorAll(".toe").forEach((n) => n.remove());
+  if (await zeg(r.goed, mijn)) verder(mijn);
+};
+const gooi = async (a) => {
+  const mijn = ++beurt, i = Math.random() < .5 ? 0 : 1; leeg(); bezig = true;
+  const m = el("div", "munt"), s = el("span"); s.style.setProperty("--eind", `${1800 + i * 180}deg`); s.append(el("i", "", "Kop"), el("i", "", "Munt")); m.append(s); m.setAttribute("aria-hidden", "true"); toon(m);
+  await wacht(KORT.matches ? 300 : 2200); if (mijn !== beurt) return;
+  toon(el("p", "regel", `${a.keuzes[i].kant}. De munt heeft gesproken.`)); bezig = false; leeg(); meeKnop(a.keuzes[i]);
+  knop("Toch de andere kant op", () => { onthoud({ m: { zelf: 1 }, weet: "De munt zei iets anders, jij koos zelf." }); S.gebleven = true; afslagKnoppen(); }); naarOnder();
+};
+
+/* Het volgende moment: een vraag, de afslag of het einde. S.gezegd: de vraag staat er al, dan komen alleen de knoppen terug. */
+const verder = async (mijn) => {
+  bezig = true; leeg();
+  const q = plek(), s = q.stappen[S.stap], a = q.afslag, einde = !a && S.stap === q.stappen.length - 1;
+  if (S.klaar) { klaarMetPraten(); return; }
+  if (!S.gezegd) {
+    if (!heeftStuk() && (!s || einde)) { if (!await zeg(tekst(q.geheim.toch), mijn) || !await geefStuk(mijn)) return; }
+    if (!s && !a) { slot(); return; }
+    const nu = s || (a.raad && !S.geraden ? { zeg: a.raad.zeg, fotos: [[null, a.raad.dicht]] } : a);
+    if (!await stuurFotos(nu.fotos || (nu.foto ? [nu.foto] : []), mijn) || !await zeg(tekst(nu.zeg), mijn, nu.concept)) return;
+    S.gezegd = true;
+  }
+  klaarMetPraten();
+};
+
+/* Een bericht van de bezoeker, gekozen of (als de avond vooraf geschreven is) getypt. Geeft het nummer van deze beurt, of 0 als het nu niet kan. */
+const stuur = (t) => {
+  if (bezig || S.bezig || !t) return 0;
+  bezig = true; leeg(); toon(el("p", "jij", t)); countMessage(wie);
+  S.tijd += 4; klok(); warm(S.hitte + .07); S.route.at(-1).zin = t; kijkOp();
+  return ++beurt;
+};
+const kijkOp = () => { $("lijf").classList.remove("kijkt"); void $("lijf").offsetWidth; $("lijf").classList.add("kijkt"); };
+
+const kies = async (ikzelf, zij, o, nr) => {
+  const mijn = stuur(ikzelf); if (!mijn) return;
+  const regel = [S.plek, S.stap, nr];
+  if (o?.spel) {
+    const s = o.spel, bel = $("lijst").lastChild; await wacht(500); if (mijn !== beurt) { bel.remove(); return; }
+    const uit = await speel[s.soort](s, () => mijn === beurt, w.hem, toon);
+    /* Halverwege een spel weggelopen: bij terugkomst staat de vraag er gewoon nog. */
+    if (uit === null || mijn !== beurt) { bel.remove(); S.lijst = S.lijst?.filter((n) => n !== bel); return; }
+    if (s.soort === "kaarten") { zij = s.kaarten[uit][1]; onthoud({ weet: s.kaarten[uit][2] }); } else { zij = uit ? s.win : s.verlies; onthoud(uit ? s.wint : s.verliest); }
+    if (s.soort === "schets") { const n = el("div", "vel klein-vel"); n.append(schets(!uit)); toon(n); }
+    regel.push(s.soort === "kaarten" ? uit : uit ? "win" : "verlies");
+  }
+  onthoud(o); S.stap++; S.gezegd = false; if (nr !== undefined) S.pad.push(regel);
+  S.antw = { t: tekst(zij), stuk: o?.stuk && !heeftStuk() };
+  const { t, stuk } = S.antw;
+  if (!await zeg(t, mijn)) return;
+  S.antw = null;
+  if (stuk && !await geefStuk(mijn)) return;
+  await wacht(500); if (mijn === beurt) verder(mijn);
+};
+
+const beeldVan = (foto, soort) => `images/avond/${foto}-${soort}.webp`;
+/* Zet de ruimte neer zoals hij hoort bij de plek waar we zijn. */
+const zetRuimte = () => {
+  const q = plek(), k = $("kamer").style;
+  $("ruimte").src = beeldVan(q.foto, "ruimte"); $("lijf").src = beeldVan(q.foto, "lijf");
+  document.documentElement.style.setProperty("--tint", q.tint); k.setProperty("--licht", q.licht); k.setProperty("--gx", q.gx); k.setProperty("--gy", q.gy);
+  $("waar").textContent = q.naam; klok(); LEVEN.weer(q.weer); LEVEN.plekGeluid(q.geluid, $("geluid").getAttribute("aria-pressed") === "true");
+  for (const x of q.afslag?.keuzes || []) for (const s of ["ruimte", "lijf"]) new Image().src = beeldVan(w.plekken[x.naar].foto, s);
+};
+const naarPlek = (id) => { S.plek = id; S.stap = 0; S.gezegd = S.gebleven = false; S.tijd = Math.max(S.tijd, plek().tijd); zetRuimte(); S.route.push({ id, tijd: klok(), zin: "" }); };
+
+/* Elke plek begint met een leeg blad. Wat eerder is gezegd, kun je openklappen. */
+const eerder = () => {
+  const oud = $("lijst").querySelector(".eerder"), rest = [...$("lijst").children].filter((n) => n !== oud), d = oud || el("details", "eerder");
+  if (!oud) d.append(el("summary", "", "Eerder vanavond"));
+  rest.forEach((n) => n.classList.remove("nieuw")); d.append(...rest); d.open = false; $("lijst").replaceChildren(d);
+};
+/* Van donker weer naar licht op de nieuwe plek. */
+const verloop = async (van, naar, ms) => {
+  if (KORT.matches || document.hidden) { $("kamer").style.setProperty("--p", naar); return; }
+  const t0 = performance.now();
+  await new Promise((r) => { const f = (t) => { const x = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - (1 - x) ** 3; $("kamer").style.setProperty("--p", van + (naar - van) * e); x < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
+};
+const loop = async (k) => {
+  const mijn = ++beurt; bezig = true; leeg(); S.pad.push([S.plek, "loop", plek().afslag.keuzes.indexOf(k)]); onthoud(k);
+  naarPlekStraks = k.naar;
+  $("onderweg").firstChild.textContent = k.loop; $("kamer").classList.remove("pakt"); $("kamer").classList.add("loopt"); $("onderweg").classList.add("aan");
+  await verloop(KORT.matches ? 1 : .8, 1, 500);
+  await wacht(Math.max(2300, k.loop.length * 38)); if (mijn !== beurt) return;
+  aankomst();
+  await Promise.all([$("ruimte"), $("lijf")].map((i) => i.decode().catch(() => {})));
+  if (mijn !== beurt) return;
+  $("onderweg").classList.remove("aan"); await verloop(1, 0, 1500);
+  if (mijn !== beurt) return;
+  $("kamer").classList.remove("loopt"); $("naam").focus({ preventScroll: true });
+  verder(mijn);
+};
+let naarPlekStraks = null;             /* onderweg hierheen; loopt de bezoeker weg, dan komt die daar gewoon aan */
+const aankomst = () => { const id = naarPlekStraks; naarPlekStraks = null; naarPlek(id); eerder(); toon(el("p", "regel", `${$("klok").textContent}, ${plek().naam}`)); };
+
+/* Het einde: de avond in foto's, het hele geheim en wat het personage onthoudt. */
+const splitsing = () => Object.keys(w.plekken).find((id) => { const k = w.plekken[id].afslag?.keuzes; return k && k.some((x) => x.naar !== k[0].naar); });
+const slot = () => {
+  const d = el("div", "avond"), ol = el("ol"), g = el("div", "brief"), u = el("ul");
+  g.append(el("small", "", `${w.haar} geheim`), ...S.stukken.map((s) => el("p", "", s.tekst)));
+  S.weet.filter((x, i) => S.weet.findIndex((y) => y.tekst === x.tekst) === i).slice(-4).forEach((x) => u.append(el("li", "", x.tekst)));
+  d.append(el("h2", "", "Jullie avond"), ol, g); if (u.children.length) d.append(el("h3", "", `Wat ${mens(wie).name} vanavond onthield`), u);
+  for (const r of S.route) {
+    const li = el("li"), f = el("div", "pol"), foto = w.plekken[r.id].foto;
+    for (const s of ["ruimte", "lijf"]) { const i = el("img"); i.src = beeldVan(foto, s); i.alt = ""; f.append(i); }
+    li.append(f, el("b", "", r.tijd), r.zin ? `Jij: “${r.zin}”` : w.plekken[r.id].naam); ol.append(li);
+  }
+  toon(d); S.klaar = true; bezig = false; teken(); knoppen();
+  const boven = () => $("rol").scrollTo({ top: d.offsetTop - 60, behavior: "auto" }); boven(); setTimeout(boven, 600);
+};
+const eindKnoppen = () => {
+  $("zinnen").classList.add("schuif");
+  const s = splitsing();
+  if (s && w.plekken[s].afslag.keuzes.some((k) => !S.route.some((r) => r.id === k.naar))) knop("Neem de andere afslag", () => andereAfslag(s), "gooi");
+  knop("Deze avond opnieuw", opnieuw); knop("Bij iemand anders aankloppen", gang);
+};
+/* Terug naar de splitsing; het begin van de avond blijft staan. */
+const andereAfslag = (id) => {
+  const tot = S.route.findIndex((r) => r.id === id), hier = S.route.slice(0, tot + 1).map((r) => r.id), t = tot + 1, gehad = S.route[t].id;
+  const s = nieuw(w), m = { ...S.m }; delete m.zelf;
+  Object.assign(s, { m, draad: S.draad, weet: S.weet.filter((x) => hier.includes(x.plek) && !x.tekst.includes("koos zelf")), stukken: S.stukken.filter((x) => hier.includes(x.plek)), route: S.route.slice(0, tot), pad: S.pad.filter((x) => hier.includes(x[0]) && !(x[0] === id && x[1] === "loop")), hitte: .3, gehad: [gehad] });
+  s.vanaf = s.pad.length; staat[wie] = S = s; const mijn = ++beurt;
+  $("lijst").replaceChildren(); naarPlek(id); S.stap = plek().stappen.length; S.gebleven = true; warm(.3); teken(); tekenGeheim(); verder(mijn);
+};
+const opnieuw = () => { staat[wie] = null; ga(wie); };
 
 /* Live: het bericht gaat naar de server, die een credit afboekt en de AI vraagt. Loopt de bezoeker naar een andere kamer,
    dan staat het antwoord klaar bij terugkomst. s.draad is de geschiedenis, door de server ondertekend. */
-const praat = async (tekst) => {
-  const s = staat[wie], id = wie;
-  if (!ik.ai.akkoord) { vraagToestemming(tekst); return; }
-  const mijn = el("p", "jij", tekst), n = el("p", "denkt"), d = el("span");
-  d.append(el("i"), el("i"), el("i")); n.append(d, KAMERS[id].denkt);
-  s.verhaal = null; s.bezig = true; s.denkt = n;
-  s.nodes.push(mijn); toon(mijn); toon(n); teken();
-  const nr = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
-  const r = await api("chat", { wie: id, tekst, nr, draad: s.draad, ai: ik.ai.aanbieders[ai].id });
-  n.remove(); s.denkt = null; s.bezig = false;
+const praat = async (bericht) => {
+  const s = S, id = wie;
+  if (!ik.ai.akkoord) { vraagToestemming(bericht); return; }
+  const mijn = toon(el("p", "jij", bericht)), n = toon(stippen(w.denkt)), daar = () => s === S && wie === id;
+  /* Een antwoord dat komt als de bezoeker bij iemand anders is, gaat in de bewaarde lijst. */
+  const erbij = (soort, t) => { const r = el("p", soort, t); if (daar()) toon(r); else s.lijst.push(r); };
+  const weghalen = (x) => { x.remove(); if (s.lijst) s.lijst = s.lijst.filter((y) => y !== x); };
+  s.bezig = true; s.route.at(-1).zin = bericht; kijkOp(); knoppen();
+  const nr = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""), tot = s.pad.length;
+  const r = await api("chat", { wie: id, tekst: bericht, nr, draad: s.draad, ai: ik.ai.aanbieders[ai].id,
+    avond: { plek: s.plek, pad: s.pad, vanaf: s.vanaf, open: s.gezegd && !s.klaar ? s.stap : -1, stuk: s.stukken.map((x) => x.plek) } });
+  weghalen(n); s.bezig = false;
   if (r.error === "login") { weg(); return; }
   if (r.ok) {
-    s.draad = r.draad; credits = r.credits;
-    zeg("zij", r.zegt, s);
-    if (credits < 1) zeg("zij", door(id).empty, s);
-    window.LAS.countMessage(id);
+    s.draad = r.draad; s.vanaf = tot; credits = r.credits;
+    erbij("zij", r.zegt); countMessage(id);
+    if (daar()) { S.tijd += 3; klok(); warm(S.hitte + .05); }
   } else {
     /* Niet gelukt: het bericht gaat terug in het invoerveld en de stand komt van de server. */
-    mijn.remove(); s.nodes.splice(s.nodes.indexOf(mijn), 1);
-    if (s === staat[wie] && !$("bericht").value && !["hulp", "leeftijd", "grens"].includes(r.error)) $("bericht").value = tekst;
-    zeg(r.error === "hulp" ? "regel hulp" : "regel", r.message, s);
-    if (r.error === "draad") s.draad = "";
+    weghalen(mijn);
+    if (daar() && !$("bericht").value && !["hulp", "leeftijd", "grens"].includes(r.error)) $("bericht").value = bericht;
+    erbij(r.error === "hulp" ? "regel hulp" : "regel melding", r.message);
+    if (r.error === "draad") { s.draad = ""; s.vanaf = 0; }
     const nu = await api("me");
     if (nu.ok) { ik.ai = nu.ik.ai; credits = nu.ik.credits; ai = Math.min(ai, Math.max(0, ik.ai.aanbieders.length - 1)); uitleg(); }
   }
   teken();
-  if (s === staat[wie] && !op()) $("bericht").focus({ preventScroll: true });
+  if (daar()) { knoppen(); if (!op()) $("bericht").focus({ preventScroll: true }); }
 };
 
 const namen = (wat) => ik.ai.aanbieders.map((a) => a[wat]).join(" en ");
 const vraagToestemming = (tekst) => {
-  $("t-tekst").textContent = `${mens(wie).name} antwoordt met AI van ${namen("bedrijf")}. Wat je typt gaat daarnaartoe, ook buiten Europa, en kan daar tot 30 dagen worden bewaard om misbruik op te sporen. Je naam en e-mailadres sturen we niet mee. Zelf bewaren we de tekst van je gesprek niet.`;
+  $("t-tekst").textContent = `${mens(wie).name} antwoordt met AI van ${namen("bedrijf")}. Wat je typt en wat je die avond koos, gaat daarnaartoe, ook buiten Europa, en kan daar tot 30 dagen worden bewaard om misbruik op te sporen. Je naam en e-mailadres sturen we niet mee. Zelf bewaren we de tekst van je gesprek niet.`;
   $("t-ja").onclick = async () => {
     $("t-ja").disabled = true;
     const r = await api("ai", { akkoord: true });
@@ -130,116 +322,82 @@ const vraagToestemming = (tekst) => {
 
 /* De teksten in de wolkjes, passend bij live of vooraf geschreven. */
 const uitleg = () => {
-  $("pc-tekst").textContent = live() ? "Een bericht van jou kost 1 credit. Komt er geen antwoord, dan gaat er niets af. Foto's en verhalen zijn vrij."
-    : "Dit gesprek is vooraf geschreven, dus er gaat niets af. Foto's en verhalen zijn vrij.";
-  $("pa-tekst").textContent = `Het personage is verzonnen en er zit geen mens achter. ${live() ? `De antwoorden komen van kunstmatige intelligentie (${namen("naam")}) en kunnen fout zijn.` : "De antwoorden zijn vooraf geschreven."} Afspreken in het echt kan niet.`;
+  $("pc-tekst").textContent = live() ? "Wat je zelf typt kost 1 credit per bericht. Komt er geen antwoord, dan gaat er niets af. Kiezen, spelen, meelopen en foto's zijn vrij."
+    : "Deze avond is vooraf geschreven, dus er gaat niets af.";
+  $("pa-tekst").textContent = `Het personage is verzonnen en er zit geen mens achter. ${live() ? `Op wat je zelf typt, antwoordt kunstmatige intelligentie (${namen("naam")}). Dat kan fout zijn. De rest van de avond is vooraf geschreven.` : "De antwoorden zijn vooraf geschreven."} Afspreken in het echt kan niet.`;
   $("pa-stop").hidden = !live() || !ik.ai.akkoord;
   $("x-ai").hidden = !live() || ik.ai.aanbieders.length < 2;
   if (!$("x-ai").hidden) $("x-ai").textContent = `Laat ${ik.ai.aanbieders[1 - ai].naam} antwoorden`;
 };
 
-/* Vooraf geschreven: een rij teksten, met foto als er een foto komt. Zelf getypte tekst wordt dan niet gelezen;
-   het personage gaat verder met de volgende stap. */
-const volgende = (s, tekst, i) => {
-  const t = window.LAS_TALKS[wie], reeks = [];
-  if (i !== undefined) reeks.push(keuzes(s)[i][1]);
-  if (s.stap === 0) { s.tak = i ?? 0; s.stap = i === undefined ? 2 : 1; if (i === undefined) reeks.push(t.beats[0].say); }
-  else { s.stap++; const b = t.beats[s.stap - 2]; if (b) { if (s.stap === 3 && !s.foto) reeks.push(foto); reeks.push(b.say); } }
-  if (!reeks.length) reeks.push(door(wie).last);
-  if (op()) reeks.splice(i === undefined ? 0 : 1, 9, door(wie).empty);
-  return reeks;
+/* Kop, credits en invoerveld */
+const teken = () => {
+  const c = Math.max(0, Math.min(1, credits / 140));
+  $("kamer").className = `kamer ${wie}${op() ? " op" : bijna() ? " bijna" : ""}${S.klaar && !live() ? " klaar" : ""}`;
+  $("kamer").style.setProperty("--c", c);
+  $("credits").textContent = credits; $("credits-w").textContent = credits === 1 ? "credit" : "credits";
+  $("pc-n").textContent = `Nog ${credits} ${credits === 1 ? "credit" : "credits"}`;
+  $("vorm").hidden = op();
+  $("onder-tekst").textContent = op() ? "Je credits zijn op. Kiezen, spelen en meelopen blijven vrij." : bijna() ? `De kaars is bijna op: nog ${credits === 1 ? "1 bericht" : `${credits} berichten`}. Kiezen blijft vrij.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}Kiezen is vrij. Zelf typen is 1 credit.` : "Vooraf geschreven avond. Er gaan nu geen credits af.";
 };
 
-const antwoord = async (tekst, i) => {
-  const s = staat[wie], mijn = ++beurt;
-  s.bezig = true; teken();
-  /* Loopt de bezoeker weg, dan staan de resterende berichten klaar bij terugkomst. */
-  s.rest = volgende(s, tekst, i);
-  while (s.rest.length) {
-    const r = s.rest[0];
-    if (!await typt(r === foto ? "een foto voor jou" : r, mijn)) return;
-    s.rest.shift();
-    if (r === foto) foto(s); else zeg("zij", r, s);
-    await wacht(350);
-    if (mijn !== beurt) return;
-  }
-  s.bezig = false; teken();
-};
-
-const stuur = (tekst, i) => {
-  const s = staat[wie];
-  if (s.bezig || op() || !tekst) return;
-  if (live()) { praat(tekst); return; }
-  s.verhaal = null;
-  zeg("jij", tekst, s);
-  if (s.stap > 4) { zeg("regel", "Hier stopt het voorgeschreven gesprek.", s); teken(); return; }
-  countMessage(wie);
-  antwoord(tekst, i);
-  $("bericht").focus({ preventScroll: true });
-};
-
-const scene = (id, gekozen) => {
-  const s = staat[wie], v = window.LAS_STORIES[wie], n = el("p", "verhaal");
-  if (s.bezig) return;
-  if (gekozen) zeg("keus", gekozen, s);
-  if (id === "a") n.append(el("b", "", v.place));
-  n.append(v.scenes[id][0]);
-  s.nodes.push(n); s.verhaal = id; toon(n); teken();
-  $("zinnen").firstChild.focus({ preventScroll: true });
-};
-
+/* Vraag om een foto: de volgende uit de galerij die nog niet is gestuurd. Verborgen foto's komen alleen via de avond zelf. */
 const vraagFoto = async () => {
-  const s = staat[wie];
-  if (s.bezig) return;
-  if (s.foto) { s.nodes.find((n) => n.matches("figure")).scrollIntoView({ block: "center" }); return; }
-  const mijn = ++beurt; s.bezig = true; s.rest = [foto]; teken();
-  if (!await typt("een foto voor jou", mijn)) return;
-  s.rest = []; foto(s); s.bezig = false; teken();
+  if (bezig || S.bezig) return;
+  const f = window.LAS_GALLERIES[wie].photos.find((p) => !p.secret && !p.guess && !S.fotos.includes(p.file));
+  if (!f) { const n = [...$("lijst").querySelectorAll("[data-foto]")].at(-1); n?.closest("details")?.setAttribute("open", ""); n?.scrollIntoView({ block: "center" }); return; }
+  const mijn = ++beurt; bezig = true; leeg();
+  if (await stuurFotos([[f.file, f.say]], mijn)) klaarMetPraten();
 };
 
-const begin = (id) => {
-  const m = mens(id);
-  staat[id] = { stap: 0, tak: 0, nodes: [el("p", "zij", m.opening)], rest: [], draad: "" };
-};
+const nieuw = () => ({ plek: "", stap: 0, gezegd: false, gebleven: false, geraden: false, klaar: false, m: {}, weet: [], stukken: [], route: [], fotos: [], gehad: [], pad: [], vanaf: 0, draad: "", tijd: 0, hitte: .05, bezig: false, antw: null, lijst: null });
 
-const ga = (id, zwaai) => {
-  const m = mens(id), k = KAMERS[id];
-  beurt++; wie = id;
-  if (!staat[id]) begin(id);
-  const s = staat[id];
-  for (const r of s.rest) if (r === foto) foto(s, true); else s.nodes.push(el("p", "zij", r));
-  s.rest = []; s.bezig = !!s.denkt;
-  document.documentElement.style.setProperty("--tint", m.color);
-  $("kamer").style.setProperty("--x", k.x);
-  $("foto").src = `images/${k.foto}-1086.webp`;
-  $("naam").textContent = m.name; $("plek").textContent = k.plek;
+/* Naar een personage: een nieuwe avond, of verder waar je was. */
+const ga = async (id, zwaai) => {
+  const m = mens(id), mijn = ++beurt;
+  if (S && wie !== id) {               /* de avond van wie je achterlaat, blijft staan */
+    if (naarPlekStraks) aankomst();
+    S.lijst = [...$("lijst").children].filter((n) => !n.matches(".concept,.kaarten,.munt") && (S.bezig || !n.matches(".denkt")));
+  }
+  naarPlekStraks = null; bezig = true;
+  const deur = $("deurblad");
+  if (zwaai && !KORT.matches) {
+    document.documentElement.style.setProperty("--tint", m.color); deur.lastElementChild.textContent = door(id).knock;
+    deur.hidden = false; deur.classList.remove("open"); void deur.offsetWidth;
+  }
+  try { avonden[id] ??= await (async () => { const r = await fetch(`avond/${id}.json?${VERSIE}`); if (!r.ok) throw 0; return r.json(); })(); }
+  catch { if (mijn === beurt) { deur.hidden = true; $("kamer").hidden = true; $("wacht").hidden = false; $("wacht-tekst").textContent = "De deur klemt. Kijk of je internet hebt en probeer het nog eens."; $("opnieuw").hidden = false; history.replaceState(null, "", `#${id}`); } return; }
+  if (mijn !== beurt) return;
+  wie = id; w = avonden[id]; S = staat[id] ||= nieuw();
+  const eerste = !S.plek, terug = S.lijst; S.lijst = null;
+  $("spel").hidden = true; $("onderweg").classList.remove("aan"); $("kamer").style.setProperty("--p", 0);
+  $("naam").textContent = m.name;
   $("pa-n").textContent = `${m.name} is een AI-personage`;
-  $("bericht").placeholder = k.leeg; $("bericht").value = "";
-  $("x-foto").textContent = `Vraag ${m.name} om een foto`; $("x-verhaal").textContent = "Begin het avondverhaal"; $("e-verhaal").textContent = "Lees het avondverhaal";
+  $("bericht").placeholder = w.leeg; $("bericht").value = "";
+  $("x-foto").textContent = `Vraag ${m.name} om een foto`; $("x-verhaal").href = `companions.html?profile=${id}#avond`; $("x-verhaal").textContent = `Lees het avondverhaal van ${m.name}`;
   $("x-profiel").textContent = `Profiel en alle foto's van ${m.name}`; $("x-profiel").href = `companions.html?profile=${id}`;
   document.title = `${m.name}: LoveAndSex.nl`;
-  s.nodes.forEach((n) => n.classList.remove("nieuw"));
-  $("lijst").replaceChildren(...s.nodes, ...(s.denkt ? [s.denkt] : []));
-  uitleg();
-  teken(); $("rol").scrollTo(0, 1e6);
+  uitleg(); teken(); leeg();
+  terug?.forEach((n) => n.classList.remove("nieuw")); $("lijst").replaceChildren(...(terug || []));
+  if (eerste) naarPlek(w.begin); else zetRuimte();
+  warm(S.hitte); tekenGeheim(); $("rol").scrollTo(0, 1e6);
   if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
-  if (zwaai && !KORT.matches) {
-    const d = $("deurblad");
-    d.lastElementChild.textContent = door(id).knock;
-    d.hidden = false; d.classList.remove("open"); void d.offsetWidth; d.classList.add("open");
-  }
-  if (zwaai) $("naam").focus({ preventScroll: true });
+  if (!deur.hidden) deur.classList.add("open");
+  if (zwaai) { $("naam").focus({ preventScroll: true }); if (!KORT.matches) await wacht(900); if (mijn !== beurt) return; }
+  if (S.antw) { const { t, stuk } = S.antw; S.antw = null; toon(el("p", "zij", t)); if (stuk && !heeftStuk()) geefStuk(); }
+  if (S.bezig) { bezig = false; knoppen(); return; }
+  verder(mijn);
 };
 $("deurblad").onanimationend = () => { $("deurblad").hidden = true; };
 
 const gang = () => {
   $("deuren").replaceChildren(...window.COMPANIONS.map((c) => {
     const b = el("button"), l = el("span", "lijst8"), i = el("img"), blad = el("span", "blad");
-    b.type = "button"; b.style.setProperty("--tint", c.color); b.style.setProperty("--x", KAMERS[c.id].x);
+    b.type = "button"; b.style.setProperty("--tint", c.color); b.style.setProperty("--x", DEUR[c.id][1]);
     if (c.id === wie) b.setAttribute("aria-current", "true");
-    i.src = `images/${KAMERS[c.id].foto}-640.webp`; i.alt = "";
+    i.src = `images/${DEUR[c.id][0]}-640.webp`; i.alt = "";
     blad.append(el("i"), el("i"), el("i")); l.append(i, blad);
-    b.append(l, el("strong", "", c.name), el("small", "", c.id === wie ? "Hier ben je nu" : staat[c.id] ? "Praat verder" : c.id === ik.deur ? "Verwacht je" : "Klop eens aan"));
+    b.append(l, el("strong", "", c.name), el("small", "", c.id === wie ? "Hier ben je nu" : staat[c.id] ? "Jullie avond loopt nog" : c.id === ik.deur ? "Verwacht je" : "Klop eens aan"));
     b.onclick = () => { $("gang").close(); if (c.id !== wie) ga(c.id, true); };
     return b;
   }));
@@ -247,25 +405,32 @@ const gang = () => {
 };
 
 /* Kleine wolkjes bij de knop waar je op drukt. */
-for (const id of ["p-credits", "p-ai", "p-extra"]) $(id).addEventListener("toggle", (e) => {
+for (const id of ["p-credits", "p-ai", "p-extra", "p-geheim"]) $(id).addEventListener("toggle", (e) => {
   if (e.newState !== "open") return;
   const r = document.querySelector(`[popovertarget=${id}]`).getBoundingClientRect(), p = $(id), h = p.offsetHeight, w = p.offsetWidth;
   p.style.left = `${Math.max(16, Math.min(innerWidth - w - 16, r.left))}px`;
   p.style.top = `${r.bottom + h + 12 > innerHeight ? r.top - h - 10 : r.bottom + 10}px`;
 });
 
-$("vorm").onsubmit = (e) => { e.preventDefault(); const t = $("bericht").value.trim(); if (!t || staat[wie].bezig) return; $("bericht").value = ""; stuur(t); };
+$("vorm").onsubmit = (e) => {
+  e.preventDefault(); const t = $("bericht").value.trim(); if (!t || bezig || S.bezig) return;
+  if (live()) { $("bericht").value = ""; praat(t); return; }
+  /* Vooraf geschreven: eigen tekst wordt niet gelezen, het personage gaat verder met de avond. */
+  if (S.klaar || (plek().afslag?.raad && !S.geraden && !plek().stappen[S.stap])) { if (!S.klaar) { $("bericht").value = ""; const a = plek().afslag.raad.opties.find(([o]) => o.toLowerCase() === t.toLowerCase().replace(/[.!?]/g, "")) || [t, "Bijna. Of helemaal niet, dat zeg ik niet. Kies er één die hier echt kan hangen."]; raad(t, a[1]); } return; }
+  $("bericht").value = "";
+  if (plek().stappen[S.stap]) kies(t, w.typ[beurt % w.typ.length]); else blijf(t, w.typ[beurt % w.typ.length]);
+};
 $("x-foto").onclick = () => { $("p-extra").hidePopover(); vraagFoto(); };
-$("x-verhaal").onclick = () => { $("p-extra").hidePopover(); scene("a"); };
+$("x-opnieuw").onclick = () => { $("p-extra").hidePopover(); if (!S.bezig) opnieuw(); };
+$("geluid").onclick = () => { const wel = $("geluid").getAttribute("aria-pressed") !== "true"; $("geluid").setAttribute("aria-pressed", wel); LEVEN.geluid(wel); };
 $("x-ai").onclick = () => { ai = 1 - ai; $("p-extra").hidePopover(); uitleg(); teken(); };
 $("pa-stop").onclick = async () => {
   const r = await api("ai", { akkoord: false });
   if (r.ok) { ik.ai = r.ik.ai; uitleg(); $("p-ai").hidePopover(); }
 };
-$("e-verhaal").onclick = () => scene("a");
-$("gang-open").onclick = $("e-gang").onclick = gang;
+$("gang-open").onclick = gang;
 $("gang-dicht").onclick = () => $("gang").close();
-addEventListener("hashchange", () => { const h = location.hash.slice(1); if (ik && KAMERS[h] && h !== wie) ga(h, true); });
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (ik && DEUR[h] && h !== wie) ga(h, true); });
 
 const weg = () => { signedIn(false); location.replace("account.html"); };
 const laad = async () => {
@@ -276,9 +441,9 @@ const laad = async () => {
   if (!r.ok) { $("wacht-tekst").textContent = r.message; $("opnieuw").hidden = false; return; }
   ik = r.ik; credits = ik.credits;
   signedIn(true);
-  $("wacht").hidden = true; $("kamer").hidden = false;
+  $("wacht").hidden = true; $("kamer").hidden = false; LEVEN.meet();
   const h = location.hash.slice(1);
-  ga(KAMERS[h] ? h : ik.gesprekken[0]?.id || ik.deur, true);
+  ga(DEUR[h] ? h : ik.gesprekken[0]?.id || ik.deur, true);
 };
 $("opnieuw").onclick = laad;
 /* Na uitloggen mag de terugknop geen oud gesprek tonen. */

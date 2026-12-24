@@ -81,6 +81,19 @@ check('tekst staat nergens in de database', (function () use ($pdo) {
     return true;
 })());
 
+echo "\nDe avond\n";
+$av = ['plek' => 'gracht', 'pad' => [['raam', 0, 0], ['raam', 1, 0, 'win'], ['raam', 'loop', 0]], 'vanaf' => 0, 'open' => 2, 'stuk' => ['raam']];
+$calm(); $r3 = $a->say('Aan pizza', ['avond' => $av]);
+$last = array_values(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord')); $in = end($last)['in']['input'];
+check('de avond: AI kent plek, keuzes en de open vraag', ($r3['ok'] ?? false) && str_contains($in[0]['content'], 'langs de gracht') && str_contains($in[0]['content'], 'tien tellen aan') && $in[2]['content'] === 'Druk. Ik ben blij dat ik zit.' && str_starts_with($in[count($in) - 2]['content'], 'Je zei dat je dag druk was'), $in);
+$calm(); $r4 = $a->say('En jij?', ['draad' => $r3['draad'], 'avond' => ['vanaf' => 3] + $av]);
+$last = array_values(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord')); $in4 = end($last)['in']['input'];
+check('de avond: niets staat er dubbel in', count($in4) === count($in) + 2, array_column($in4, 'content'));
+$calm(); $n = count(sent());
+check('de avond: rare gegevens geweigerd of genegeerd', $a->say('x', ['avond' => ['plek' => '../x', 'pad' => []]])['status'] === 400 && count(sent()) === $n
+    && ($a->say('x', ['avond' => ['plek' => 'raam', 'pad' => [['raam', 99, 7], 'stout', ['raam', 'loop', 9]], 'stuk' => ['x', ['y']]]])['ok'] ?? false));
+$setCredits(98);
+
 echo "\nGesprek vervalsen\n";
 $calm();
 check('veranderde geschiedenis geweigerd', $a->say('x', ['draad' => str_replace('daar', 'hier', $r['draad'])])['error'] === 'draad');

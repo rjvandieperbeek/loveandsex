@@ -1,0 +1,64 @@
+{
+"haar": "Zijn",
+"hem": "hem",
+"denkt": "Ravi schrapt de eerste grap",
+"leeg": "Maak Ravi aan het lachen",
+"begin": "backstage",
+"typ": ["Oké, die steel ik. Je krijgt tien procent.","Wacht. Dat was grappiger dan mijn hele eerste akte.","Ik had een antwoord. Toen keek je zo, en nu is het weg."],
+"plekken": {
+"backstage": {
+  "foto":"ravi-backstage","gx":0.48,"gy":0.2,"naam":"backstage, tien minuten voor hij op moet","tijd":1190,"tint":"#6b4a18","weer":"stof","geluid":"bar","licht":"10% 20%",
+  "stappen": [
+    { "zeg":"Tien minuten. Er zit een gat in het midden van mijn show. Geef me een woord, dan maak ik er iets van.", "a": [
+      ["Kaas.","Natuurlijk. Als er straks ineens kaas voorbijkomt, weet jij dat ik aan je dacht. De rest van de zaal denkt dat ik honger heb.",{"m":{"woord":"kaas"},"weet":"Dankzij jou zat er kaas in zijn show."}],
+      ["Flamingo.","Een dier dat op één been staat en doet alsof dat normaal is. Dat ben ik, elke avond om acht uur.",{"m":{"woord":"flamingo"},"weet":"Dankzij jou zat er een flamingo in zijn show."}],
+      ["Belastingdienst.","Au. Daar lacht niemand om, behalve jij. Kijk, je begint al. Die gaat erin.",{"m":{"woord":"belastingdienst"},"weet":"Dankzij jou zat de belastingdienst in zijn show."}] ] },
+    { "zeg":"Ik test drie grappen en jij vertrekt geen spier. Hou de knop vast zolang je serieus blijft. Loslaten is lachen.", "a": [
+      ["Ik lach nooit.",null,{"spel":{"soort":"plooi","regels":["Ik stuurde mijn ex een liefdesbrief. Ik kreeg hem terug met een zes min.","Ik ging op yoga om rust te vinden. De docent zit nu thuis met een burn-out.","Mijn moeder kwam kijken. Ze zei: ‘Die jongen vóór jou was leuk.’ Er was niemand vóór mij."],"win":"Niets. Geen spier. Ben je van steen, of vind je me zó leuk dat je het verbergt? Ik kies het tweede.","verlies":"Ha! Je mondhoek! Ik zag hem. Dat was alles wat ik nodig had voor vanavond.","wint":{"m":{"lach":"steen"},"weet":"Je vertrok geen spier bij drie grappen."},"verliest":{"m":{"lach":"ja"},"weet":"Je moest lachen, en hij zag het."}}}],
+      ["Ik lach nu al.","Om mijn gezicht? Dat is de snelste lach uit mijn loopbaan. Ik had nog niks gezegd.",{"m":{"lach":"ja"},"weet":"Je lachte al voor hij iets zei."}] ] },
+    { "zeg":"Nog vijf minuten. Je kijkt alsof je iets weet. Is het mijn haar?", "a": [
+      ["Welke zin durf je niet te zeggen?","Wie heeft jou gestuurd? Goed. Kom even achter dit gordijn staan.",{"stuk":1}],
+      ["Je potlood zit achter je oor.","Dáár is hij! Ik zoek hem al sinds dinsdag. Jij mag nooit meer weg. Professioneel gezien.",{"weet":"Je vond zijn potlood. Achter zijn oor."}],
+      ["Je ziet er goed uit.","O. Ik zat op de grap te wachten, maar die kwam niet. Nu moet ik op met rode oren.",{"weet":"Hij ging op met rode oren. Door jou."}] ] } ],
+  "geheim": {"toch":"Voor ik opga. Dit hoort niet bij de show.","stuk":"Ik had een perfecte openingszin voor jou. Ik durfde hem niet."},
+  "afslag": { "fotos":[["portret","Zo sta ik er straks bij als de zaal leeg is. Opgelucht, en op zoek naar jou."]],"zeg":"Dat is mijn muziek! Zit jij in de zaal, of blijf je achter het gordijn? Ik moet weten waar ik moet kijken.","blijf":["Eerst nog één grap.","Een man loopt een podium op en denkt de hele tijd aan iemand anders. Dat was hem. Aan het einde moet ik nog werken."], "keuzes": [
+      {"knop":"Ga op de eerste rij zitten","naar":"club","m":{"zat":"voor"},"loop":"Het licht gaat aan. Na twee minuten ligt de zaal plat. Hij kijkt steeds naar dezelfde stoel op de eerste rij."},
+      {"knop":"Blijf achter het gordijn","naar":"club","m":{"zat":"gordijn"},"weet":"Je keek mee vanachter het gordijn.","loop":"Tussen twee grappen door loopt hij naar de zijkant, zogenaamd voor water. Er staan daar al drie volle glazen."} ] }
+},
+"club": {
+  "foto":"ravi","gx":0.5,"gy":0.28,"naam":"in de club, de zaal is leeg","tijd":1340,"tint":"#6b2338","weer":"stof","geluid":"stil","licht":"4% 44%",
+  "stappen": [
+    { "zeg":[["zat","voor","Jij zat op de eerste rij te stralen. "],["zat","gordijn","Ik hoorde jou grinniken achter dat gordijn. "],["woord",true,"Ik zei ‘{woord}’ en ik keek recht naar jou. "],"Geef eens eerlijk een cijfer."], "a": [
+      ["Een negen.","Waar bleef dat ene punt? Nee, zeg het niet. Daar wil ik vannacht wakker van liggen."],
+      ["Een zes min.","Mijn moeder gaf een vijf. Jij bent dus officieel mijn grootste fan.",{"weet":"Je gaf zijn show een zes min."}],
+      ["Er viel één rare stilte.","Dat heb jij gehoord. Niemand hoorde dat. Ga zitten, ik moet iets opbiechten.",{"stuk":1}] ] },
+    { "zeg":"Dit zijn mijn reservekaartjes. Dingen die ik op een podium nooit durf. Trek er één, dan doe ik het.", "a": [
+      ["Ik trek er één.",null,{"spel":{"soort":"kaarten","kaarten":[["Compliment zonder grap","O nee. Goed. Als jij lacht, vergeet ik mijn tekst. Klaar. Dat was hem. Mag ik nu weer ademhalen?","Je kreeg een compliment zonder grap."],["Tien tellen stil zijn","Eén. Twee. Drie. Ik haalde drie! Dat is een persoonlijk record. Je keek ook zo.","Hij hield drie tellen zijn mond. Een record."],["Dansen zonder muziek","Hier? Met de stofzuiger erbij? Geef me je handen. Als iemand het vraagt, was het kunst.","Jullie dansten zonder muziek in een lege zaal."]]}}],
+      ["Verzin er zelf één.","‘Vraag of je nog meegaat.’ Kijk eens aan, die staat er echt. In mijn eigen handschrift. Wat een toeval."] ] },
+    { "zeg":[["lach","steen","Jij vertrok geen spier bij mijn drie beste grappen. "],["lach","ja","Jij lacht met je hele gezicht. Daar heb ik de hele avond op gespeeld. "],"Vraagje: wanneer vond je me het leukst?"], "a": [
+      ["Toen je even niks zei.","Dat was per ongeluk! Ik was mijn zin kwijt. Door jou. Wacht. Nu weer.",{"weet":"Je vond hem het leukst toen hij even niets zei."}],
+      ["Toen je naar mij keek.","Jij keek ook. Dat telt als een gesprek. Het beste van de avond, en er zat geen grap in."],
+      ["Nu.","Nu? Met zweet op mijn voorhoofd en een stofzuiger naast me? Zeg dat nog eens. Langzaam. Voor het archief."] ] } ],
+  "geheim": {"toch":"Er viel een stilte halverwege de show. Daar hoort een uitleg bij.","stuk":"Ik zei hem vanavond bijna op het podium. Toen keek ik naar jou en viel ik stil."},
+  "afslag": { "concept":"Mag ik je gewoon","fotos":[["karaoke","Bewijs van vorige maand. Ik won niet. Er was geen wedstrijd."]],"zeg":"Om de hoek zit een karaokebar met de slechtste microfoon van de stad. Eén liedje. Samen, of ik eerst?","blijf":["Nog even op dit podium.","Kom er dan op. Zo voelt het dus. Warm licht, en je ziet niemand. Alleen jou, nu. Dat is nieuw."], "keuzes": [
+      {"knop":"Samen, op één microfoon","naar":"karaoke","m":{"zing":"samen"},"loop":"Zijn arm ligt al om je schouder voor jullie buiten zijn. Hij oefent het refrein. Ergens begint een hond mee te doen."},
+      {"knop":"Hij eerst","naar":"karaoke","m":{"zing":"eerst"},"loop":"Onderweg maakt hij een lijstje met liedjes. Er staan er acht op. Zeven gaan over jou, beweert hij."} ] }
+},
+"karaoke": {
+  "foto":"ravi-karaoke","gx":0.52,"gy":0.26,"naam":"in de karaokebar, de laatste ronde","tijd":1430,"tint":"#7a1f30","weer":"rook","geluid":"bar","licht":"88% 12%",
+  "stappen": [
+    { "zeg":[["zing","samen","Eén microfoon, twee monden. Dat wordt dichtbij. "],["zing","eerst","Ik heb gezongen en de barman heeft gehuild. Jouw beurt. "],"Wat voor liedje wordt het?"], "a": [
+      ["Een smartlap.","Ja! Hand op het hart, ogen dicht, en bij het refrein laat je je tegen me aan vallen. Ik vang je. Meestal."],
+      ["Iets veel te hoogs.","Haal je de hoge noot, dan krijg je een kus. Haal je hem niet, dan ook. Maar dan doe ik alsof het medelijden is.",{"weet":"Jij koos een liedje dat veel te hoog was."}],
+      ["Jij zingt, ik kijk.","Dan zing ik hem helemaal voor jou. Vals, met volle overtuiging. En ik kijk geen seconde naar het scherm.",{"weet":"Hij zong een heel liedje alleen voor jou."}] ] },
+    { "zeg":"Even op adem komen. Dit is het moment waarop ik normaal een grap maak. Ik heb er geen. Zeg jij iets.", "a": [
+      ["Zeg die openingszin dan.","Nu? Zonder applaus? Wacht. Ik leg de microfoon weg, anders hoort de hele bar het.",{"stuk":1}],
+      ["Ik vind je lief.","Kijk, daar ga ik dus aan kapot. Grappig ben ik gewend. Dit niet. Zeg het nog eens en ik word onuitstaanbaar.",{"weet":"Je zei dat je hem lief vond. Hij viel stil."}],
+      ["Kom eens hier.","Ik ben er al. Ik ben er eigenlijk al sinds tien voor acht."] ] },
+    { "zeg":"O nee, de grote lampen gaan aan. Zo zie je mij dus bij tl-licht. Wat nu?", "a": [
+      ["Je ziet er nog steeds goed uit.","Bij tl-licht! Dat komt op de poster. Kom, we lopen. Ik weet een plek met warme samosa's en heel weinig licht."],
+      ["Eerst die kus.","Kom hier. Zie je, ik maak er niet eens een grap over. De barman doet het licht alweer uit."],
+      ["Naar huis, slapen.","Eerlijk, en met stijl gezegd. Ik loop mee tot de hoek en daar zwaai ik veel te lang. Slaap lekker, jij."] ] } ],
+  "geheim": {"toch":"Ik moet je nog iets geven. Het is niet grappig.","stuk":"Hij was: ‘Ik hoopte al dat jij het was.’ Geen grap. Daarom durfde ik niet."}
+}
+} }
