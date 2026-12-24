@@ -87,6 +87,11 @@ form:focus-within{box-shadow:0 0 0 2px var(--gold)}
 
 .wacht{display:grid;place-content:center;justify-items:center;gap:16px;height:100dvh;padding:20px;text-align:center}
 
+#toestemming{width:min(520px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);margin:auto;padding:28px;border-radius:24px;background:#241311}
+#toestemming h2{font-size:1.9rem}#toestemming p{margin-top:12px}#toestemming p:empty{display:none}#toestemming a{color:inherit}#toestemming div{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#toestemming::backdrop{background:rgba(10,4,4,.7)}
+#t-fout{color:var(--gold)}.intrek{min-height:44px;margin-top:6px;text-decoration:underline;text-underline-offset:4px}
+.hulp{padding:14px 18px;border-radius:16px;background:var(--ivory);color:#2b1710;font-size:1rem}
+
 /* De gang */
 dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:clamp(20px,4vw,56px);border:0;background:#160d0c;color:inherit;overflow-y:auto}
 .gkop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;max-width:1240px;margin:0 auto 30px}.gkop div{display:flex;flex-wrap:wrap;gap:10px}a.lijn,a.link{display:inline-flex;align-items:center;color:inherit}a.lijn{text-decoration:none}.gkop h2{font-size:clamp(2.1rem,4.4vw,3.6rem)}

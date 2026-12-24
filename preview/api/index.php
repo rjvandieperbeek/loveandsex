@@ -2,6 +2,7 @@
 /* Accounts van de preview. Alles gaat via POST met JSON: api/index.php?do=<actie>. */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
+require __DIR__ . '/chat.php';
 
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
@@ -77,12 +78,12 @@ function new_pass(array $in, string $key, string $email): string
 
 function profile(array $u): array
 {
-    $left = (int) run('SELECT COALESCE(SUM(amount), 0) FROM las_credits WHERE user_id = ?', [$u['id']])->fetchColumn();
     return [
         'naam' => $u['name'], 'mail' => $u['email'], 'avond' => $u['mood'], 'deur' => $u['door'], 'sinds' => (int) $u['created_at'],
-        'leeftijd' => $u['age_checked_at'] !== null, 'onthoud' => $u['remember_at'] !== null, 'credits' => $left,
+        'leeftijd' => $u['age_checked_at'] !== null, 'onthoud' => $u['remember_at'] !== null, 'credits' => balance((int) $u['id']), 'ai' => ai_info($u),
         'gesprekken' => run('SELECT companion AS id, messages AS berichten, last_at AS laatst FROM las_contacts WHERE user_id = ? ORDER BY last_at DESC', [$u['id']])->fetchAll(),
-        'overzicht' => run('SELECT amount AS aantal, reason AS wat, created_at AS op FROM las_credits WHERE user_id = ? ORDER BY id DESC LIMIT 50', [$u['id']])->fetchAll(),
+        'overzicht' => run("SELECT CAST(SUM(amount) AS SIGNED) AS aantal, MAX(reason) AS wat, MAX(created_at) AS op FROM las_credits WHERE user_id = ?
+            GROUP BY IF(reason = 'Berichten', CONCAT('dag', FLOOR(created_at / 86400)), id) HAVING aantal <> 0 ORDER BY op DESC, MAX(id) DESC LIMIT 50", [$u['id']])->fetchAll(),
     ];
 }
 
@@ -158,7 +159,7 @@ function confirm(array $in): never
     $db = db();
     $db->beginTransaction();
     if (run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']])->rowCount()) {
-        run('INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)', [$u['id'], TEST_CREDITS, 'Testcredits', time()]);
+        give_test_credits($u);
     }
     run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
     $db->commit();
@@ -224,7 +225,7 @@ function reset_pass(array $in): never
     $db->beginTransaction();
     run('UPDATE las_users SET pass_hash = ? WHERE id = ?', [$hash, $u['id']]);
     if (run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']])->rowCount()) {
-        run('INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)', [$u['id'], TEST_CREDITS, 'Testcredits', time()]);
+        give_test_credits($u);
     }
     run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
     run('DELETE FROM las_sessions WHERE user_id = ?', [$u['id']]);
@@ -291,7 +292,7 @@ function export(): never
     answer(['ok' => true, 'gegevens' => [
         'naam' => $u['name'], 'emailadres' => $u['email'], 'stemming' => $u['mood'], 'deur' => $u['door'],
         'account_gemaakt' => $day($u['created_at']), 'emailadres_bevestigd' => $day($u['confirmed_at']), 'laatst_ingelogd' => $day($u['last_login']),
-        'bevestigd_18_plus' => $day($u['adult_at']), 'leeftijd_gecontroleerd' => $day($u['age_checked_at']), 'voorwaarden_versie' => $u['terms'], 'onthoud_gesprekken_sinds' => $day($u['remember_at']),
+        'bevestigd_18_plus' => $day($u['adult_at']), 'leeftijd_gecontroleerd' => $day($u['age_checked_at']), 'voorwaarden_versie' => $u['terms'], 'onthoud_gesprekken_sinds' => $day($u['remember_at']), 'toestemming_ai' => $u['ai_ok'],
         'gesprekken' => array_map(fn ($c) => ['met' => $c['id'], 'aantal_berichten' => $c['berichten'], 'laatste' => $day($c['laatst'])], $p['gesprekken']),
         'credits' => $p['credits'],
         'creditoverzicht' => array_map(fn ($c) => ['aantal' => $c['aantal'], 'wat' => $c['wat'], 'op' => $day($c['op'])], $p['overzicht']),
@@ -314,7 +315,7 @@ try {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($_SERVER['HTTP_X_LAS'] ?? '') !== '1' || !$own) {
         throw new Refused(405, 'method', 'Zo kan dit niet worden opgevraagd.');
     }
-    $in = json_decode((string) file_get_contents('php://input', false, null, 0, 10000), true);
+    $in = json_decode((string) file_get_contents('php://input', false, null, 0, 60000), true);
     $in = is_array($in) ? $in : [];
     match ($_GET['do'] ?? '') {
         'register' => register($in),
@@ -326,6 +327,8 @@ try {
         'logout' => logout(),
         'me' => answer(['ok' => true, 'ik' => profile(user(true))]),
         'seen' => seen($in),
+        'ai' => ai_consent($in),
+        'chat' => chat($in),
         'change' => change($in),
         'remember' => remember($in),
         'password' => change_pass($in),
