@@ -38,6 +38,17 @@ window.LAS_GALLERIES = {
         alt: "Romy in een smaragdgroene fluwelen jurk leunt tegen de deur van haar bar, met een oude messing sleutel aan haar vinger" }
     ]
   },
+  amara: {
+    title: "Ga zitten, of stap in",
+    photos: [
+      { file: "atelier", place: "In haar atelier, als iedereen naar huis is",
+        say: "Ga zitten. Ik wil weten hoelang jij stil kunt blijven als ik zo naar je kijk.",
+        alt: "Amara in een roestkleurig pak zit op haar werkbank en wijst met een timmermanspotlood naar een lege stoel" },
+      { file: "lift", place: "In de lift, na het gala",
+        say: "Drie seconden. Dan gaat het hek dicht, en ik zeg niet naar welke verdieping we gaan.",
+        alt: "Amara in een lange koperkleurige satijnen avondjurk houdt het hek van een oude messing lift voor je open" }
+    ]
+  },
   samira: {
     title: "Eén stoel, één geur en een lege plek naast haar",
     sub: "De eerste twee foto's krijg je zo. Voor de laatste moet je raden wat ze draagt. Op haar huid, bedoelt ze.",
