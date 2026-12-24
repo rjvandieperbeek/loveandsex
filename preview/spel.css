@@ -3,7 +3,7 @@
 @font-face{font-family:"Playfair Display";src:url(fonts/playfair-display-latin-wght-italic.woff2) format("woff2");font-weight:400 900;font-style:italic}
 @font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 1000}
 @property --tint{syntax:"<color>";inherits:true;initial-value:#7a3d22}
-:root{color-scheme:dark;--night:#160d0c;--gold:#e0bb7e;--ivory:#f8eee2;--soft:#d9c8b8;--serif:"Playfair Display",Georgia,serif;--balk:58px;--h:calc(100dvh - var(--balk))}
+:root{color-scheme:dark;--night:#160d0c;--gold:#e0bb7e;--ivory:#f8eee2;--soft:#d9c8b8;--serif:"Playfair Display",Georgia,serif;--kop:58px;--h:calc(100dvh - var(--kop))}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--night);color:var(--ivory);font:400 1.06rem/1.5 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,p,ul{margin:0}h1,h2{font-family:var(--serif);font-weight:500;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}h1:focus,h2:focus,.zin:focus{outline:0}
@@ -11,7 +11,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .weg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .klein{font-size:.94rem;color:var(--soft);max-width:54ch;text-wrap:pretty}
-.balk{position:sticky;top:0;z-index:20;height:var(--balk);display:flex;align-items:center;gap:0 24px;padding:0 clamp(14px,3vw,44px);background:#160d0c;font-size:.98rem}
+.balk{position:sticky;top:0;z-index:20;height:var(--kop);display:flex;align-items:center;gap:0 24px;padding:0 clamp(14px,3vw,44px);background:#1c100e;font-size:.98rem}
 .balk a,.balk button{display:flex;align-items:center;gap:9px;min-height:46px;color:inherit;font-weight:600;text-decoration:none;white-space:nowrap}.balk a:hover,.balk button:hover{color:var(--gold)}.balk>:first-child{margin-right:auto}
 .balk svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -25,8 +25,8 @@ main{position:relative;isolation:isolate;min-height:var(--h);display:grid;overfl
 .rij{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 fieldset{border:0;margin:0;padding:0}legend{padding:0 0 10px;font-weight:600}
 .kies{display:flex;flex-wrap:wrap;gap:9px}
-.kies button{min-height:46px;padding:7px 19px;border-radius:99px;background:rgba(14,6,5,.5);box-shadow:inset 0 0 0 1px rgba(224,187,126,.5)}
-.kies button:hover{box-shadow:inset 0 0 0 1px var(--gold)}.kies [aria-pressed=true]{background:var(--ivory);color:#28150e;box-shadow:none}
+.kies button{min-height:46px;padding:7px 19px;border-radius:14px;background:rgba(74,42,32,.9);box-shadow:inset 0 1px rgba(255,235,205,.13)}
+.kies button:hover{background:#6b3f2c}.kies [aria-pressed=true],.kies [aria-pressed=true]:hover{background:var(--ivory);color:#28150e;box-shadow:none}
 
 /* Deuren */
 .deur{position:relative;display:block;aspect-ratio:.5;overflow:hidden;background:#090404;border:solid #2a1812;border-width:7px 7px 0;box-shadow:0 0 0 1px rgba(224,187,126,.35);perspective:900px}
@@ -53,15 +53,15 @@ button.plek:hover .deur{translate:0 -5px}button.plek:hover .blad{transform:rotat
 .zin{font:400 clamp(1.65rem,3.2vw,2.6rem)/1.22 var(--serif);letter-spacing:-.012em;text-wrap:balance}
 .zin span{animation:hoor .55s both}@keyframes hoor{from{opacity:0;filter:blur(5px)}}
 .ant{display:grid;gap:10px;width:100%}
-.ant button{min-height:56px;padding:11px 24px;border-radius:28px;text-align:left;line-height:1.35;background:rgba(14,6,5,.58);box-shadow:inset 0 0 0 1px rgba(224,187,126,.55)}
-.ant button:hover{background:var(--ivory);color:#28150e}
+.ant button{min-height:56px;padding:11px 24px;border-radius:14px;text-align:left;line-height:1.35;background:rgba(74,42,32,.9);box-shadow:inset 0 1px rgba(255,235,205,.13)}
+.ant button:hover{background:radial-gradient(100% 160% at 50% 130%,#a3683a,#5a3226 70%)}
 .ik{color:var(--gold);font:italic 400 1.2rem/1.4 var(--serif)}
 .tel{display:flex;gap:7px}.tel i{width:15px;height:28px;border-radius:2px 2px 0 0;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(224,187,126,.5)}.tel i.ja{background:linear-gradient(#ffe2a6,#e39b45);box-shadow:0 0 14px rgba(255,180,90,.5)}
 #eigen{width:min(330px,100%);height:50px;padding:0 20px;border:0;border-radius:25px;background:#1b0e0d;box-shadow:inset 0 0 0 1px rgba(248,226,190,.5)}#eigen::placeholder{color:var(--soft);opacity:1}
 
 /* Uitkomst: de foto vult de kamer */
 .kamer{grid-template-columns:minmax(0,47fr) minmax(0,53fr);background:radial-gradient(75% 90% at 62% 30%,color-mix(in oklab,var(--tint) 58%,#1c100e),color-mix(in oklab,var(--tint) 16%,#160d0c) 88%)}
-.foto{position:sticky;top:var(--balk);z-index:-1;width:116%;height:var(--h);object-fit:cover;object-position:var(--x) 0;-webkit-mask-image:linear-gradient(90deg,#000 66%,transparent);mask-image:linear-gradient(90deg,#000 66%,transparent)}
+.foto{position:sticky;top:var(--kop);z-index:-1;width:116%;height:var(--h);object-fit:cover;object-position:var(--x) 0;-webkit-mask-image:linear-gradient(90deg,#000 66%,transparent);mask-image:linear-gradient(90deg,#000 66%,transparent)}
 .uit{display:grid;align-content:center;justify-items:start;gap:20px;padding:36px clamp(18px,5vw,72px) 44px 20px;max-width:720px;animation:op .8s .2s both}@keyframes op{from{opacity:0;translate:0 16px}}
 .uit h1{font-size:clamp(2.3rem,4.4vw,3.8rem)}
 .uit h1 em{display:block;margin-top:.28em;font-size:.6em;line-height:1.25;font-weight:400}
@@ -85,7 +85,7 @@ details>*+*{margin-top:12px}
 .spoor{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;padding:0;list-style:none;font-size:.96rem;color:var(--soft)}
 .lucifer{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 18px 4px 12px;border-radius:99px;background:rgba(40,18,12,.8);font-weight:600}.lucifer:hover{background:#4a2116}.lucifer:disabled{cursor:default;background:none;color:var(--soft);font-weight:400}
 .lucifer svg{width:20px;height:26px}.lucifer:disabled svg{opacity:.45;filter:grayscale(1)}
-.glimp{position:fixed;inset:var(--balk) 0 0;z-index:12;display:grid;place-items:center;background:rgba(4,2,2,.93);animation:lucht 4.4s both}
+.glimp{position:fixed;inset:var(--kop) 0 0;z-index:12;display:grid;place-items:center;background:rgba(4,2,2,.93);animation:lucht 4.4s both}
 @keyframes lucht{0%{opacity:0}5%{opacity:1}90%{opacity:1}100%{opacity:0}}
 .glimp div{width:min(300px,72vw);aspect-ratio:1;border-radius:50%;background-size:270%;-webkit-mask:radial-gradient(closest-side,#000 25%,transparent 96%);mask:radial-gradient(closest-side,#000 25%,transparent 96%);animation:vuur 4.4s both}
 @keyframes vuur{0%{scale:.2;filter:brightness(3) sepia(1)}9%{scale:1.05;filter:brightness(1.5) sepia(.5)}22%{scale:.95}36%{scale:1.03;filter:brightness(1.15) sepia(.35)}52%{scale:.94}68%{scale:1;filter:brightness(1) sepia(.4)}88%{scale:.5;filter:brightness(.5) sepia(.7)}100%{scale:.1;filter:brightness(0)}}
@@ -97,11 +97,11 @@ details>*+*{margin-top:12px}
 .raad img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:var(--x) 0;border-radius:12px;margin-bottom:9px;filter:brightness(.62) saturate(.7);transition:filter .3s}
 .raad strong{display:block;font:500 1.25rem/1.3 var(--serif);color:var(--ivory)}.raad button:hover img{filter:none}.raad :disabled{opacity:.38;cursor:default}.raad :disabled img{filter:grayscale(1) brightness(.4)!important}
 .breed{width:min(1080px,100%)}
-.knipper{position:fixed;inset:var(--balk) 0 0;z-index:12;background:#050303;pointer-events:none;animation:aan 1.9s both}
+.knipper{position:fixed;inset:var(--kop) 0 0;z-index:12;background:#050303;pointer-events:none;animation:aan 1.9s both}
 @keyframes aan{0%,34%{opacity:1}36%{opacity:.35}39%,52%{opacity:.97}54%{opacity:.2}57%,64%{opacity:.85}100%{opacity:0;visibility:hidden}}
 
 @media(max-width:860px){
-  .balk{gap:0 18px;font-size:.92rem}
+  .balk{gap:0 14px;font-size:.88rem}.balk .brand img{height:25px}
   .gang{background:radial-gradient(110% 46% at 50% 24%,color-mix(in oklab,var(--tint) 66%,#1c100e),transparent),#170c0b}
   .vlak{padding:26px 18px 30px;gap:20px}
   .acht{--n:4!important;gap:10px 12px}.begin .acht{--n:8!important;gap:6px}.stil .acht{--n:4!important;gap:12px;justify-content:center;grid-template-columns:repeat(4,72px)}.begin .deur{border-width:4px 4px 0}.kies button{padding:7px 14px}

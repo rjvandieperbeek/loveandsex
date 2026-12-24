@@ -79,3 +79,10 @@ evening(cast[0]);
 const nav=$('#menu'),bg=$('.burger');bg.onclick=()=>{const o=nav.classList.toggle('open');bg.setAttribute('aria-expanded',o);bg.textContent=o?'Sluiten':'Menu'};
 nav.onclick=e=>{if(e.target.closest('a')&&nav.classList.contains('open'))bg.click()};
 }
+
+/* Het vlammetje in het menu staat onder het deel dat je nu ziet */
+{
+  const links=[...document.querySelectorAll('#menu a[href^="#"]')];
+  const kijk=new IntersectionObserver(l=>l.forEach(e=>{const a=links.find(x=>x.hash==='#'+e.target.id);if(e.isIntersecting)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}),{rootMargin:'-45% 0px -55%'});
+  links.forEach(a=>kijk.observe(document.querySelector(a.hash)));
+}

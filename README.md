@@ -8,6 +8,8 @@ The root (`index.html`) is a Coming Soon page. The site itself is a preview in `
 ## Design direction
 Deep espresso / aubergine / near-black, champagne gold, ivory, editorial typography and cinematic photography. Avoid neon, vulgar styling and generic adult-site visuals.
 
+`preview/merk.css` loads last on every preview page and holds the logo, menu bar and button style (candlelight). The logo is `preview/images/logo.svg`, the tab icon `preview/images/icoon.svg`.
+
 ## Run locally
 Run `python3 -m http.server` in the repository root and open `/preview/`. There is no build step. Preview fonts are self-hosted in `preview/fonts/` (Playfair Display and DM Sans, SIL Open Font License).
 
