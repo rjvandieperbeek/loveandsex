@@ -112,7 +112,10 @@
     if (signedIn) fetch("api/index.php?do=seen", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", "X-LAS": "1" }, body: JSON.stringify({ wie: id }) }).catch(() => {});
   };
 
-  window.LAS = { el, portrait, card, favoriteButton, readFavorites, toggleFavorite, playStory, countMessage, reduceMotion };
+  /* Ingelogd praat je in de kamer van het personage, anders in het voorbeeldgesprek op het profiel. */
+  const talkLink = (id) => signedIn ? `kamer.html#${id}` : `companions.html?profile=${id}#gesprek`;
+
+  window.LAS = { signedIn, talkLink, el, portrait, card, favoriteButton, readFavorites, toggleFavorite, playStory, countMessage, reduceMotion };
 
   document.querySelectorAll("[data-year]").forEach((n) => { n.textContent = new Date().getFullYear(); });
 

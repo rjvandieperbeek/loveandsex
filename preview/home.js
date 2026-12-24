@@ -37,7 +37,7 @@ const start=async slot=>{
   const id=++run,more=window.LAS_SOPHIE_HOME[slot];log.replaceChildren();rep.replaceChildren();
   const step=(pairs,next)=>offer(...pairs.map(([q,a],i)=>btn('',q,async()=>{
     rep.replaceChildren();log.append(el('p','m me',q));down();await say(a,id);if(id!==run)return;await next(i);if(id===run)rep.firstChild?.focus({preventScroll:true})})));
-  const end=()=>offer(link('Ga vanavond met haar mee','#verhaal'),link('Praat verder met Sophie','companions.html?profile=sophie#gesprek'));
+  const end=()=>offer(link('Ga vanavond met haar mee','#verhaal'),link('Praat verder met Sophie',window.LAS.talkLink('sophie')));
   await say(talk[slot].hi,id);if(id!==run)return;
   step(talk[slot].a,i=>step(more.after[i],async()=>{await wait(2600);if(id!==run)return;await say(more.say,id);if(id===run)step(more.a,end)}));
 };
@@ -53,7 +53,7 @@ cast.forEach(c=>{
   const p=el('article','p');p.dataset.id=c.id;p.style.setProperty('--x',c.focus);p.style.setProperty('--c',c.color);
   const im=el('img');im.alt=c.alt;im.loading='lazy';im.sizes='640px';im.srcset=c.photo.srcset.split(', ').map(x=>'images/companions/'+x).join(', ');im.src=pic(c);
   const info=el('div','info'),t=el('h3','',c.name);t.append(el('span','',c.age));
-  const talkTo=el('a','btn gold','Praat met '+c.name);talkTo.href=`companions.html?profile=${c.id}#gesprek`;
+  const talkTo=el('a','btn gold','Praat met '+c.name);talkTo.href=window.LAS.talkLink(c.id);
   const more=el('a','more','Bekijk profiel');more.href=`companions.html?profile=${c.id}`;more.setAttribute('aria-label','Bekijk profiel van '+c.name);
   const acts=el('div','row');acts.append(talkTo,more);
   info.append(t,el('p','role',c.traits.map((t,i)=>i?t.toLowerCase():t).join(', ')),el('p','say',c.hello),acts);
@@ -86,7 +86,7 @@ const evening=c=>{
   [...who.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===c.id));
   $('#avond-titel').textContent='Vanavond met '+c.name;$('#avond-plek').textContent=window.LAS_STORIES[c.id].place;
   night.src=pic(c);night.alt=c.alt;
-  window.LAS.playStory($('#scene'),c.id,{gold:'btn gold',line:'btn line',ends:()=>{const a=link('Praat met '+c.name,`companions.html?profile=${c.id}#gesprek`);a.className='btn gold';return [a]}});
+  window.LAS.playStory($('#scene'),c.id,{gold:'btn gold',line:'btn line',ends:()=>{const a=link('Praat met '+c.name,window.LAS.talkLink(c.id));a.className='btn gold';return [a]}});
 };
 cast.forEach(c=>{const b=btn('',null,()=>evening(c)),im=el('img');b.dataset.id=c.id;im.src=`images/companions/${c.id}-640.webp`;im.alt='';im.loading='lazy';im.style.objectPosition=c.focus+' 12%';b.append(im,el('span','',c.name));who.append(b)});
 evening(cast[0]);

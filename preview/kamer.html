@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>De kamer: LoveAndSex.nl</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<!-- Alleen eigen bestanden: hier laden we bewust geen Analytics of andere scripts van buiten. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="description" content="Praat met een fictief AI-personage in een eigen kamer.">
+<meta name="theme-color" content="#160d0c">
+<link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
+<link rel="stylesheet" href="kamer.css?v=20261224k">
+</head>
+<body data-no-age-gate>
+<main class="kamer" id="kamer" hidden>
+  <div class="wand" aria-hidden="true"><img id="foto" width="1086" height="1448" alt=""><i class="sfeer"></i></div>
+
+  <header>
+    <button type="button" class="terug" id="gang-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3h11v18M2 21h20M12.5 12v1"/></svg>Andere deur</button>
+    <button type="button" class="tegoed" popovertarget="p-credits" aria-describedby="p-credits"><span class="kaars" aria-hidden="true"><i class="was"></i><i class="vlam"></i></span><span><b id="credits"></b> <span id="credits-w">credits</span></span></button>
+  </header>
+
+  <div class="wie">
+    <h1 id="naam" tabindex="-1"></h1>
+    <p id="plek"></p>
+    <button type="button" class="ai" popovertarget="p-ai">AI-personage</button>
+  </div>
+
+  <section class="gesprek" aria-label="Gesprek">
+    <div class="rol" id="rol" tabindex="0"><div class="lijst" id="lijst" role="log" aria-live="polite"></div></div>
+    <div class="onder" id="onder">
+      <p class="tip" id="tip"></p>
+      <div class="zinnen" id="zinnen"></div>
+      <form id="vorm">
+        <button type="button" class="extra" id="extra" popovertarget="p-extra" aria-label="Foto of verhaal vragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <label class="weg" for="bericht">Je bericht</label>
+        <input id="bericht" type="text" maxlength="400" autocomplete="off" enterkeyhint="send">
+        <button class="stuur" aria-label="Verstuur, 1 credit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+      </form>
+      <p class="klein"></p>
+    </div>
+    <div class="einde" id="einde" hidden>
+      <h2>De kaars is op</h2>
+      <p>Je hoeft nu niets. Rondkijken, foto's en het avondverhaal blijven vrij.</p>
+      <div><button type="button" class="goud" id="e-verhaal"></button><button type="button" class="lijn" id="e-gang">Terug naar de gang</button></div>
+      <a class="link" href="dashboard.html#profiel">Bekijk mijn credits</a>
+          </div>
+  </section>
+</main>
+
+<div class="wacht" id="wacht"><p id="wacht-tekst" role="status">Even je deur openen...</p><button type="button" class="goud" id="opnieuw" hidden>Probeer opnieuw</button></div>
+
+<div class="deurblad" id="deurblad" aria-hidden="true" hidden><i></i><i></i><i></i><span></span></div>
+
+<div popover id="p-credits" class="wolk"><p><b id="pc-n"></b></p><p>De gesprekken zijn nu nog vooraf geschreven, dus er gaat niets af. Straks kost een bericht van jou 1 credit. Foto's en verhalen blijven vrij.</p></div>
+<div popover id="p-ai" class="wolk"><p><b id="pa-n"></b></p><p>Het personage is verzonnen en er zit geen mens achter. De antwoorden zijn nu nog vooraf geschreven. Straks komen ze van kunstmatige intelligentie. Afspreken in het echt kan niet.</p></div>
+<div popover id="p-extra" class="wolk menu"><button type="button" id="x-foto"></button><button type="button" id="x-verhaal"></button><a id="x-profiel"></a></div>
+
+<dialog id="gang" aria-labelledby="g-t"><div class="gkop"><h2 id="g-t">Bij wie klop je aan?</h2><div><a class="lijn" href="dashboard.html">Mijn dashboard</a><button type="button" class="lijn" id="gang-dicht">Blijf hier</button></div></div><div class="deuren" id="deuren"></div><p class="klein">18+. Alle personages zijn fictief en worden gespeeld door AI.</p></dialog>
+
+<script src="companions-data.js?v=20261224k"></script>
+<script src="app.js?v=20261224k"></script>
+<script src="gesprekken.js?v=20261224k"></script>
+<script src="verhalen.js?v=20261224k"></script>
+<script src="galerijen.js?v=20261224k"></script>
+<script src="sleutel.js?v=20261224k"></script>
+<script src="kamer.js?v=20261224k"></script>
+</body>
+</html>
