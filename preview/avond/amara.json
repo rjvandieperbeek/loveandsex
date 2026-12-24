@@ -5,6 +5,8 @@
 "leeg": "Geef Amara weerwoord",
 "begin": "atelier",
 "typ": ["Ha. Die was raak. Ga door.","Genoteerd, op de rand van mijn tekening.","Dat kun je niet zomaar zeggen en dan zo onschuldig kijken."],
+"rustig": "Helder. Ik schuif een stukje op en we doen het rustig. Zeg maar wat jij fijn vindt.",
+"groet": {"plagend":"O nee, jij weer. Ik had net het zaagsel weggeveegd waar jij in viel.","ondeugend":"Doe die deur dicht. Ik heb vandaag drie tafels geschuurd en aan niets anders gedacht dan aan jouw handen."},
 "plekken": {
 "atelier": {
   "foto":"amara-atelier","gx":0.52,"gy":0.15,"naam":"in haar atelier, als iedereen naar huis is","tijd":1150,"tint":"#6e4a18","weer":"stof","geluid":"stil","licht":"8% 4%",
@@ -40,6 +42,23 @@
       ["Je zocht mij.","Drie keer. De vierde keer had je een toastje in je mond. Toen wist ik het zeker.",{"weet":"Ze zocht je vier keer in een volle zaal."}],
       ["Ik keek alleen naar jou.","Dat voelde ik. Ik raakte de draad kwijt en zei ‘tafelpoot’ waar ‘dankbaarheid’ stond.",{"weet":"Door jou zei ze ‘tafelpoot’ in haar toespraak."}] ] } ],
   "geheim": {"toch":"Nu het hek dicht is, kan ik het zeggen. Er luistert niemand mee.","stuk":"Die stoel is niet te koop. Er werd vanavond drie keer naar gevraagd."},
+  "standen": {
+    "plagend": {
+      "1": { "zeg":"Deze lift is traag. Ik heb stalen in mijn tas en we doen een examen. Ogen dicht, voel en zeg wat het is.", "a": [
+        ["Ik pak er één.",null,{"spel":{"soort":"kaarten","kaarten":[["Fluweel","Je zei ‘een kat’. Een kat! In mijn tas! Dit is fluweel. Je bent gezakt, met lof.","Je dacht dat er een kat in haar tas zat."],["Linnen","Linnen, goed. Al zei je eerst ‘mijn oma's gordijn’. Dat reken ik half goed en heel grappig.","Je herkende linnen aan het gordijn van je oma."],["Leer","Dat was geen staal, dat was mijn schoen. Je hebt heel aandachtig aan mijn schoen gezeten.","Je bekeek haar schoen heel aandachtig, met je ogen dicht."]]}}],
+        ["Ik voel liever dit satijn.","Op mijn rug mag het. Daar. Dit staal is niet te koop, en er zit iemand in.",{"weet":"Je koos haar satijn boven alle stalen."}] ] },
+      "2": { "zeg":"Vanavond stond ik voor driehonderd mensen en jij trok een gek gezicht. Expres. Welk gezicht was dat?", "a": [
+        ["Dit.","Haha! Ja! Die! En ik moest net ‘dankbaarheid’ zeggen. De burgemeester dacht dat ik huilde.",{"weet":"Door jouw gezicht lachte ze midden in haar toespraak."}],
+        ["Zo kijk ik altijd.","Dat maakt het erger. En leuker. Hou dat gezicht, ik maak er een deurklopper van."],
+        ["Je was gewoon goed.","Nee, niet lief doen nu, ik was je aan het pesten. Zeg snel iets stoms."] ] } },
+    "ondeugend": {
+      "1": { "zeg":"Deze lift is traag en ik heb hem net nog trager gezet. Ogen dicht. Pak een staal, dan zeg ik waar het hoort.", "a": [
+        ["Ik pak er één.",null,{"spel":{"soort":"kaarten","kaarten":[["Fluweel","Fluweel. Dat hoort in een nek. De jouwe. Hou stil, ik strijk alleen even met de draad mee. En nu ertegenin.","Ze streek met fluweel langs je nek."],["Linnen","Linnen. Daar maak ik lakens van. Die zijn morgen altijd gekreukt, en ik heb ze nog nooit gestreken.","Je pakte linnen. Daar maakt ze lakens van."],["Leer","Leer. Dat wordt een riem. Dun, zacht, en precies lang genoeg om jou aan je middel naar me toe te trekken. Kijk, hij werkt.","Ze trok je met een leren riem naar zich toe."]]}}],
+        ["Ik voel liever dit satijn.","Op mijn rug mag het. Daar. Dit staal is niet te koop, en er zit iemand in.",{"weet":"Je koos haar satijn boven alle stalen."}] ] },
+      "2": { "zeg":"Vanavond keek een hele zaal naar deze jurk. Er zit één haakje in, bovenaan mijn rug. Dat weet verder niemand.", "a": [
+        ["Nu weet ik het.","Precies. En jij gaat er de hele weg naar beneden aan denken. Ik voel je al kijken. Nog twee verdiepingen.",{"weet":"Je weet van dat ene haakje in haar jurk."}],
+        ["Zit het nog goed vast?","Controleer maar. Met één vinger. Voorzichtig, anders kom ik hier heel anders uit dan ik erin ging."],
+        ["Hou het maar dicht.","Dan blijft het dicht. Je hand mag wel op mijn rug blijven liggen, die lag daar goed."] ] } } },
   "afslag": { "fotos":[["portret","Zo zie ik eruit als ik eindelijk mijn schoenen uit heb. Bijna niemand kent deze."]],"zeg":"Boven is het feest. Beneden is de achterdeur, en mijn atelier is om de hoek. Met kaarsen. Welke knop?","blijf":["De lift even stilzetten.","Jij durft. We hebben vijf minuten voor iemand de monteur belt. Ik weet heel goed wat je met vijf minuten kunt doen. Praten, bijvoorbeeld."], "keuzes": [
       {"knop":"Druk op beneden","naar":"kaars","loop":"De lift zakt, veel te langzaam en toch te snel. Buiten loopt ze op blote voeten, haar hakken in jouw hand."} ] }
 },
@@ -58,6 +77,17 @@
       ["Kaarsen uit, jij en ik.","Blaas jij die, dan doe ik deze. Zo. Ik weet hier in het donker precies waar alles staat. Jij ook, merk ik."],
       ["Dansen in het zaagsel.","Op blote voeten? Vooruit. Eén hand op mijn rug, de andere in de mijne. Kijk niet naar onze voeten. Kijk naar mij.",{"weet":"Jullie dansten op blote voeten in het zaagsel."}],
       ["Ik laat je slapen.","Dat is netjes, en jammer, en ook precies goed. Geef mijn hakken terug. Slaap lekker, jij."] ] } ],
-  "geheim": {"toch":"Goed, draai die stoel maar om. Nu, voor ik me bedenk.","stuk":{"eerst":[["stoel","eerlijk","Er staat sinds vanavond: ‘Niet te koop. Van degene die zei dat hij wiebelt.’"],["stoel","lief","Er staat sinds vanavond: ‘Niet te koop. Van degene die er zo lief over loog.’"],["stoel","staan","Er staat sinds vanavond: ‘Niet te koop. Van degene die liever naast me stond.’"],"Er staat sinds vanavond: ‘Niet te koop. Hier zat jij.’"]}}
+  "geheim": {"toch":"Goed, draai die stoel maar om. Nu, voor ik me bedenk.","stuk":{"eerst":[["stoel","eerlijk","Er staat sinds vanavond: ‘Niet te koop. Van degene die zei dat hij wiebelt.’"],["stoel","lief","Er staat sinds vanavond: ‘Niet te koop. Van degene die er zo lief over loog.’"],["stoel","staan","Er staat sinds vanavond: ‘Niet te koop. Van degene die liever naast me stond.’"],"Er staat sinds vanavond: ‘Niet te koop. Hier zat jij.’"]}},
+  "standen": {
+    "plagend": {
+      "2": { "zeg":"De kaarsen zijn bijna op en jij zit onder het zaagsel. Zo kan ik je niet naar huis laten gaan.", "a": [
+        ["Klop me maar af.","Draai je om. Zo. Ik sloeg iets te hard, sorry. Nee, helemaal geen sorry."],
+        ["Jij hebt het in je haar.","Dat zit er altijd. Mijn kapper heeft een stofzuiger voor me gekocht. Haal het er maar uit, rustig, het zijn er honderd."],
+        ["Ik ga zo, met zaagsel.","Mooi, dan vindt iedereen je lekker ruiken. Slaap lekker, plank."] ] } },
+    "ondeugend": {
+      "2": { "zeg":"Die werkbank is twee meter lang, van eiken, en ik heb hem zelf gebouwd. Hij is nog nooit echt getest.", "a": [
+        ["Dan testen we hem.","Haha, wat zei je dat ernstig. Til me er maar op. Zo. Hij kraakt niet. Blaas die kaars uit, dan kijken we wat hij verder aankan."],
+        ["Is hij stevig?","Ik heb er een halve boom in verwerkt. Leun maar. Harder. Nu leun je op mij, en dat was precies het ontwerp."],
+        ["Een andere keer.","Goed zo. Eiken heeft geduld, en ik ook. Geef me mijn hakken, dan geef ik jou een zoen. Eerlijk geruild."] ] } } }
 }
 } }

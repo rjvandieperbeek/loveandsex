@@ -90,6 +90,16 @@ check('de avond: AI kent plek, keuzes en de open vraag', ($r3['ok'] ?? false) &&
 $calm(); $r4 = $a->say('En jij?', ['draad' => $r3['draad'], 'avond' => ['vanaf' => 3] + $av]);
 $last = array_values(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord')); $in4 = end($last)['in']['input'];
 check('de avond: niets staat er dubbel in', count($in4) === count($in) + 2, array_column($in4, 'content'));
+$tone = function (array $more) use ($a, $av, $calm, $setCredits) {
+    $calm(); $setCredits(98); $r = $a->say('Goed', ['avond' => $more + $av]);
+    $last = array_values(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord'));
+    return ($r['ok'] ?? false) ? end($last)['in']['input'] : [['content' => json_encode($r)]];
+};
+$in5 = $tone(['toon' => 'ondeugend', 'nu' => 'ondeugend', 'open' => 0, 'pad' => [['raam', 2, 0, 1, 'ondeugend'], ['raam', 'loop', 0]]]);
+$all = json_encode($in5, JSON_UNESCAPED_UNICODE);
+check('de toon: Ondeugend met de juiste zinnen, en een nee gaat voor', str_contains($in5[0]['content'], 'Ondeugend. Brutaler') && str_contains($in5[0]['content'], 'gaat altijd voor de toon') && str_contains($all, 'na mijn tweede glas') && str_contains($all, '‘Fluister.’') && str_contains($all, 'drie bruggen achter me'), $in5);
+$in6 = $tone([]); $in7 = $tone(['toon' => 'expliciet', 'nu' => ['x'], 'pad' => [['raam', 0, 0, null, 'expliciet']]]);
+check('de toon: niets of onzin wordt Spannend', str_contains($in6[0]['content'], 'koos: Spannend.') && str_contains($in7[0]['content'], 'koos: Spannend.') && !str_contains($in7[0]['content'], 'expliciet.  '), $in7);
 $calm(); $n = count(sent());
 check('de avond: rare gegevens geweigerd of genegeerd', $a->say('x', ['avond' => ['plek' => '../x', 'pad' => []]])['status'] === 400 && count(sent()) === $n
     && ($a->say('x', ['avond' => ['plek' => 'raam', 'pad' => [['raam', 99, 7], 'stout', ['raam', 'loop', 9]], 'stuk' => ['x', ['y']]]])['ok'] ?? false));

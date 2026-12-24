@@ -11,7 +11,7 @@
 <meta name="description" content="Een avond met een fictief AI-personage.">
 <meta name="theme-color" content="#160d0c">
 <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-<link rel="stylesheet" href="kamer.css?v=20261224r">
+<link rel="stylesheet" href="kamer.css?v=20261224t">
 <link rel="stylesheet" href="merk.css?v=20261224r">
 <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/icoon-180.png">
@@ -61,9 +61,11 @@
 <div popover id="p-geheim" class="wolk brief"><small id="g-kop"></small><div id="g-brief"></div><small>Vraag door, of wacht gewoon. Op elke plek krijg je een stukje.</small></div>
 <div popover id="p-credits" class="wolk"><p><b id="pc-n"></b></p><p id="pc-tekst"></p><a class="link" href="dashboard.html#profiel">Bekijk mijn credits</a></div>
 <div popover id="p-ai" class="wolk"><p><b id="pa-n"></b></p><p id="pa-tekst"></p><button type="button" class="intrek" id="pa-stop" hidden>Toestemming voor AI intrekken</button></div>
-<div popover id="p-extra" class="wolk menu"><button type="button" id="x-foto"></button><button type="button" id="x-opnieuw">Begin deze avond opnieuw</button><button type="button" id="x-ai" hidden></button><a id="x-verhaal"></a><a id="x-profiel"></a></div>
+<div popover id="p-extra" class="wolk menu"><button type="button" id="x-foto"></button><button type="button" id="x-opnieuw">Begin deze avond opnieuw</button><button type="button" id="x-toon" hidden></button><button type="button" id="x-ai" hidden></button><a id="x-verhaal"></a><a id="x-profiel"></a></div>
 
 <dialog id="gang" aria-labelledby="g-t"><div class="gkop"><h2 id="g-t">Bij wie klop je aan?</h2><div><a class="lijn" href="dashboard.html">Mijn dashboard</a><button type="button" class="lijn" id="gang-dicht">Blijf hier</button></div></div><div class="deuren" id="deuren"></div><p class="klein">18+. Alle personages zijn fictief en worden gespeeld door AI.</p></dialog>
+
+<dialog id="toonkeuze" aria-labelledby="to-t"><h2 id="to-t">Welke toon wil je?</h2><div class="tonen" id="to-keuzes"></div><p>Veranderen kan altijd, ook halverwege. Typ je nee of stop, dan zakt de toon meteen. Kiezen kost niets en geldt bij alle acht.</p><button type="button" class="lijn" id="to-dicht">Laat maar zo</button></dialog>
 
 <dialog id="toestemming" aria-labelledby="t-t"><h2 id="t-t">Mag je bericht naar de AI?</h2><p id="t-tekst"></p><p>Een flirt kan iets zeggen over je seksuele voorkeur. Daarom vragen we dit apart. Deel liever geen achternaam, adres of andere gegevens waaraan je te herkennen bent. <a href="privacy.html#ai">Lees meer</a></p><p id="t-fout" role="alert"></p><div><button type="button" class="goud" id="t-ja">Ja, verstuur mijn bericht</button><button type="button" class="lijn" id="t-nee">Niet nu</button></div></dialog>
 
@@ -73,6 +75,6 @@
 <script src="sleutel.js?v=20261224r"></script>
 <script src="leven.js?v=20261224r"></script>
 <script src="spellen.js?v=20261224r"></script>
-<script src="kamer.js?v=20261224s"></script>
+<script src="kamer.js?v=20261224t"></script>
 </body>
 </html>

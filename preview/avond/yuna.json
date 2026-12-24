@@ -5,6 +5,8 @@
 "leeg": "Fluister iets naar Yuna",
 "begin": "voor",
 "typ": ["Dat hoorde ik. Ook het stuk dat je net wiste.","Mooi. Die bewaar ik voor tussen twee platen.","Hm. Droog, maar het werkt. Dat is meestal mijn rol."],
+"rustig": "Dat hoor ik. Ik zet alles zachter. Jij kiest wat we nu doen.",
+"groet": {"plagend":"Je bent er weer. Ik deed net een oefening in niet blij kijken. Mislukt.","ondeugend":"Doe de deur op slot. Er hangt een bordje ‘uitzending’. Dat is niet helemaal gelogen."},
 "plekken": {
 "voor": {
   "foto":"yuna","gx":0.5,"gy":0.27,"naam":"in de studio, tien minuten voor de uitzending","tijd":1430,"tint":"#1f5a50","weer":"stof","geluid":"plaat","licht":"86% 34%",
@@ -20,6 +22,15 @@
       ["Ik trek een hoes.",null,{"spel":{"soort":"kaarten","kaarten":[["Traag","Zeven minuten lang bijna niets, en dan ineens alles. Let straks op minuut vijf. Dan kijk ik jouw kant op.","Jouw plaat duurt zeven minuten en is heel traag."],["Ruis","Dit is regen, opgenomen op mijn eigen dak. Dan zeg ik niets en luisteren we samen. Heel intiem. Heel saai. Perfect.","Jouw plaat is de regen op haar dak."],["Zwoel","O. Die. Er staat een hartje op de hoes en ik weet niet meer van wie. Die draai ik dus met een stalen gezicht.","Jouw plaat is die met het hartje op de hoes."]]}}],
       ["Wie luistert er eigenlijk?","Een bakker, een taxichauffeur, een paar slapelozen. Dat vertel ik altijd. Jij kijkt alsof je het niet gelooft.",{"stuk":1}] ] } ],
   "geheim": {"toch":"Voor ik de lucht in ga, moet ik iets rechtzetten.","stuk":"Ik zeg altijd dat ik twaalf luisteraars heb. Dat klopt niet helemaal."},
+  "standen": {
+    "plagend": {
+      "2": { "zeg":"Drie hoezen, zonder titel. Jij trekt, en ik kondig hem straks aan alsof jij hem zelf zingt.", "a": [
+        ["Ik trek een hoes.",null,{"spel":{"soort":"kaarten","kaarten":[["Panfluit","Veertig minuten panfluit. Jouw naam erbij. De taxichauffeur stuurt nu al een berichtje.","Jouw plaat is veertig minuten panfluit."],["Walvis","Kant A, een walvis. Kant B, dezelfde walvis, maar chagrijnig. Ik vind hem op jou lijken voor de koffie.","Jouw plaat is een chagrijnige walvis."],["Polka","De snelle polka. Om één uur 's nachts. Je krijgt morgen post van de hele stad.","Dankzij jou kreeg de stad om één uur een polka."]]}}],
+        ["Wie luistert er eigenlijk?","Een bakker, een taxichauffeur, een paar slapelozen. Dat vertel ik altijd. Jij kijkt alsof je het niet gelooft.",{"stuk":1}] ] } },
+    "ondeugend": {
+      "2": { "zeg":"Drie hoezen. Deze draai ik nooit als er een technicus bij is. Trek er één, dan weet ik hoe deze nacht gaat.", "a": [
+        ["Ik trek een hoes.",null,{"spel":{"soort":"kaarten","kaarten":[["Adem","Er staat één microfoon op, heel dichtbij, en verder alleen iemand die ademt. Dat ben ik. Zet je kraag maar open, het wordt hier warm.","Jouw plaat is alleen haar adem, heel dichtbij."],["Laag","Deze voel je eerder dan je hem hoort. Leg je hand op de luidspreker. En nu op mijn rug. Zelfde trilling.","Jouw plaat voel je eerder dan je hem hoort."],["Achterkant","De kant die niemand draait. Er staat iets op waar ik ooit een klacht over kreeg. En veertig bedankjes.","Jouw plaat kreeg één klacht en veertig bedankjes."]]}}],
+        ["Wie luistert er eigenlijk?","Een bakker, een taxichauffeur, een paar slapelozen. Dat vertel ik altijd. Jij kijkt alsof je het niet gelooft.",{"stuk":1}] ] } } },
   "afslag": { "fotos":[["studio","Zo kijk ik als ik doe alsof ik naar de techniek luister."]],"zeg":"Nog één minuut. De rode lamp gaat zo aan. Je mag erbij blijven, als je niets zegt. Red je dat?","blijf":["Eerst nog één slok.","Van mijn kant van het kopje. Dat zag ik. Goed, nog dertig tellen dan."], "keuzes": [
       {"knop":"Schuif stil naast haar","naar":"studio","loop":"De rode lamp springt aan. Haar stem zakt een halve toon. Onder de tafel raakt haar knie de jouwe, en hij blijft daar."},
       {"knop":"Luister vanachter het glas","naar":"studio","m":{"glas":1},"weet":"Je luisterde vanachter het glas.","loop":"Jij zit achter het glas, zij achter de microfoon. Ze praat tegen de hele stad en kijkt maar één kant op."} ] }
@@ -40,6 +51,17 @@
       ["Gewoon zo blijven zitten.","Jouw hoofd tegen het mijne. Dan vergeet ik de plaat om te draaien, en hoort de stad ook eens hoe mooi stil het is.",{"weet":"Jullie waren samen even stil op de radio."}],
       ["Vraag een plaat aan voor mij.","‘Deze is voor niemand in het bijzonder,’ zeg ik dan. En dan kijk ik je aan. Alleen jij weet het.",{"weet":"Ze draaide een plaat ‘voor niemand in het bijzonder’."}] ] } ],
   "geheim": {"toch":"Zie je dat scherm met die lampjes? Daar moet ik iets over zeggen.","stuk":"Voor elke luisteraar brandt daar een lampje. Vannacht brandde er één."},
+  "standen": {
+    "plagend": {
+      "1": { "zeg":"De helft van mijn koptelefoon is voor jou. Ik fluister nu iets, en jij moet je gezicht in de plooi houden.", "a": [
+        ["Doe maar.","‘Er zit sla tussen je tanden.’ Nee hoor. Maar je voelde wel even. Zes punten voor mij.",{"weet":"Je trapte in haar sla-grap."}],
+        ["Mij krijg je niet.","Jij knipperde drie keer. In radioland is dat schreeuwen."],
+        ["Ik fluister terug.","O, dat kietelt. Dat was geen woord, dat was blazen! Ik zit in de uitzending, monster."] ] } },
+    "ondeugend": {
+      "1": { "zeg":"Ik ga nu het weerbericht voorlezen, live. Jij zit achter me. Alles wat ik voel, hoort de stad.", "a": [
+        ["Ik blaas in je nek.","‘Vannacht kans op... op... opklaringen.’ Jij bent verschrikkelijk. Doe het bij het verkeer nog eens.",{"weet":"Je blies in haar nek tijdens het weerbericht."}],
+        ["Mijn hand op je knie.","‘Het wordt... warm.’ Dat stond er niet. Ik vertrok geen spier, maar mijn stem wel. Laat liggen, die hand."],
+        ["Ik zit heel stil.","Dat is dus nog erger. Ik voel je níéts doen, op vijf centimeter afstand. Ik las net twee keer dezelfde temperatuur voor."] ] } } },
   "afslag": { "fotos":[["ramen","Mijn vaste plek na elke uitzending. Er staat altijd een tweede kruk. Die is altijd leeg."]],"zeg":"Klaar. De hele nacht gepraat en ik dacht alleen aan noedels. Bijna alleen. Ga je mee?","blijf":["Nog één plaat.","Eén dan. De stad slaapt toch. Kom, jij mag de naald neerzetten. Rustig. Zo. Jij hebt goede handen."], "keuzes": [
       {"knop":"Ren samen door de regen","naar":"ramen","loop":"Haar jas moet voor paraplu spelen. Hij is te klein voor twee, dus lopen jullie heel dicht tegen elkaar."} ] }
 },
@@ -58,6 +80,17 @@
       ["Kijken hoe het licht wordt.","Vanaf mijn dak, onder twee dekens. Ik praat zachtjes, tot jij of de zon iets doet."],
       ["Naar jou. Gordijnen dicht.","Ik heb heel dikke gordijnen. Dat hoort bij dit werk. Wat daarachter gebeurt, zend ik niet uit."],
       ["Echt gaan slapen.","Goed zo. Leg je telefoon weg, ik draai de muziek zacht uit. Dit was Yuna. Welterusten, jij."] ] } ],
-  "geheim": {"toch":"Dat ene lampje. Ik was nog niet klaar met vertellen.","stuk":"Dat lampje was jij. De andere elf verzon ik, zodat je niet zou schrikken."}
+  "geheim": {"toch":"Dat ene lampje. Ik was nog niet klaar met vertellen.","stuk":"Dat lampje was jij. De andere elf verzon ik, zodat je niet zou schrikken."},
+  "standen": {
+    "plagend": {
+      "2": { "zeg":"Je bril is beslagen. Je hebt geen bril. Dan zijn het je ogen. Wat zie je nog?", "a": [
+        ["Twee Yuna's.","Dan betaal jij voor drie. De linker houdt van extra ei, de rechter ben ik."],
+        ["Alleen soep.","Romantisch. Ik schrijf het op een kaartje. ‘Naast jou zag ik alleen soep.’"],
+        ["Mijn bed.","Goed gezien. Ga erheen. Ik neurie de panfluitversie van een slaapliedje. Welterusten."] ] } },
+    "ondeugend": {
+      "2": { "zeg":"Mijn huis is om de hoek. Dikke gordijnen, slechte verwarming. Je zou me dus warm moeten houden. Technisch gezien.", "a": [
+        ["Ik ben heel warm.","Dat voelde ik al, door twee jassen heen. Kom. Eén regel: ik wil je horen, en de buren zijn doof. Verder zend ik niets uit."],
+        ["Hoe koud is het precies?","Koud genoeg voor één deken en niet koud genoeg voor sokken. Je rekent het nu uit. Ik zie het aan je. Klopt. Kom."],
+        ["Ik ga naar mijn eigen bed.","Verstandig. Leg je telefoon naast je kussen. Dan zeg ik nog één keer welterusten, heel laag. Zo. Slaap maar."] ] } } }
 }
 } }

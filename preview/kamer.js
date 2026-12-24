@@ -8,6 +8,9 @@
                      spel = een spel uit spellen.js; win en verlies (of de kaart) zijn dan het antwoord
      geheim          elke plek heeft één stukje. Vraagt de bezoeker er niet naar, dan komt het vanzelf (toch). Je mist het dus nooit.
      afslag          fotos die dan worden gestuurd, en waar je heen kunt; munt = eerst een munt gooien, raad = eerst iets raden
+     standen         dezelfde stap in een andere toon: { plagend: { nummer: stap }, ondeugend: {...} }. Zonder eigen versie geldt de gewone stap,
+                     en dat is de toon Spannend. De eerste avond is altijd Spannend; daarna kiest de bezoeker zelf.
+     groet, rustig   de begroeting bij een volgende avond per toon, en het antwoord als de bezoeker nee of stop zegt
      tekst           een zin, of een rij stukken met een voorwaarde [sleutel, waarde, zin] over m, of { eerst: [...] } voor de eerste die klopt.
                      waarde 0 = niet bekend, true = bekend. {sleutel} in een zin wordt ingevuld. api/avond.php leest deze teksten ook. */
 (() => {
@@ -27,6 +30,19 @@ const staat = {}, avonden = {};        /* per personage: de avond tot nu toe, en
 const mens = (id) => window.COMPANIONS.find((c) => c.id === id);
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 const plek = () => w.plekken[S.plek];
+
+/* De toon. Kiezen kan na de eerste avond en is altijd terug te zetten. Alleen de toon zelf wordt onthouden, in de browser. */
+const TONEN = { plagend: ["Plagend", "Lachen, uitdagen en vreemde weddenschappen."], spannend: ["Spannend", "Zoals je eerste avond: een blik, een hand, iets wat half gezegd blijft."], ondeugend: ["Ondeugend", "Brutaler, warmer en dichterbij. Niet bloot en niet expliciet."] };
+const TOON_KEY = "las-toon";
+/* Een nee of een grens die de bezoeker zelf typt, gaat altijd voor: dan zakt de toon meteen. */
+const GRENS = /^\W*(nee+|ho|genoeg|niet doen)\W*$|\bstop\b(?! niet)|\b(te ver|te snel|te veel|hou(d)? op|ophouden|liever niet|wil(len)? (ik |dit |dat |je |we )*niet|niet (fijn|prettig|leuk)|ongemakkelijk|rustig aan|rustiger|geen zin)\b/i;
+let stand = "spannend", kiesbaar = false;
+try { const t = localStorage.getItem(TOON_KEY); if (Object.hasOwn(TONEN, t)) { stand = t; kiesbaar = true; } } catch { /* opslag uit */ }
+const bewaarToon = () => { if (kiesbaar) try { localStorage.setItem(TOON_KEY, stand); } catch { /* opslag uit */ } };
+const geweest = new Set();             /* bij wie de avond op deze pagina al eens af was; dan past "jij weer" */
+/* De stap waar we zijn, in de toon waarin die is gevraagd (S.nu). */
+const stapNu = () => plek().standen?.[S.nu]?.[S.stap] || plek().stappen[S.stap];
+const andereVraag = () => !S.klaar && S.gezegd && S.nu !== stand && [S.nu, stand].some((t) => plek().standen?.[t]?.[S.stap]);
 
 /* Teksten met een voorwaarde, zie de uitleg bovenaan. */
 const klopt = (sleutel, waarde) => { const x = S.m[sleutel]; return waarde === true ? !!x : waarde === 0 ? !x : x === waarde; };
@@ -128,13 +144,17 @@ const afslagKnoppen = () => {
 /* Wat er nu te kiezen valt. */
 const knoppen = () => {
   leeg(); if (bezig || S.bezig) return;
-  const s = plek().stappen[S.stap];
+  const s = stapNu();
   if (S.klaar) eindKnoppen();
   else if (s) { $("zinnen").classList.add("schuif"); s.a.forEach(([ikzelf, zij, o], i) => knop(ikzelf, () => kies(ikzelf, zij, o, i))); }
   else afslagKnoppen();
   naarOnder(true);
 };
-const klaarMetPraten = () => { bezig = false; knoppen(); };
+const klaarMetPraten = () => {
+  bezig = false;
+  if (andereVraag()) { S.gezegd = false; verder(++beurt); return; }   /* de toon is veranderd: dezelfde vraag, maar dan zo */
+  knoppen();
+};
 
 const blijf = async (t, antwoord) => {
   const a = plek().afslag, mijn = stuur(t); if (!mijn) return;
@@ -159,7 +179,8 @@ const gooi = async (a) => {
 /* Het volgende moment: een vraag, de afslag of het einde. S.gezegd: de vraag staat er al, dan komen alleen de knoppen terug. */
 const verder = async (mijn) => {
   bezig = true; leeg();
-  const q = plek(), s = q.stappen[S.stap], a = q.afslag, einde = !a && S.stap === q.stappen.length - 1;
+  if (!S.gezegd) S.nu = stand;
+  const q = plek(), s = stapNu(), a = q.afslag, einde = !a && S.stap === q.stappen.length - 1;
   if (S.klaar) { klaarMetPraten(); return; }
   if (!S.gezegd) {
     if (!heeftStuk() && (!s || einde)) { if (!await zeg(tekst(q.geheim.toch), mijn) || !await geefStuk(mijn)) return; }
@@ -182,7 +203,7 @@ const kijkOp = () => { $("lijf").classList.remove("kijkt"); void $("lijf").offse
 
 const kies = async (ikzelf, zij, o, nr) => {
   const mijn = stuur(ikzelf); if (!mijn) return;
-  const regel = [S.plek, S.stap, nr];
+  const regel = [S.plek, S.stap, nr, null, S.nu];
   if (o?.spel) {
     const s = o.spel, bel = $("lijst").lastChild; await wacht(500); if (mijn !== beurt) { bel.remove(); return; }
     const uit = await speel[s.soort](s, () => mijn === beurt, w.hem, toon);
@@ -190,7 +211,7 @@ const kies = async (ikzelf, zij, o, nr) => {
     if (uit === null || mijn !== beurt) { bel.remove(); S.lijst = S.lijst?.filter((n) => n !== bel); return; }
     if (s.soort === "kaarten") { zij = s.kaarten[uit][1]; onthoud({ weet: s.kaarten[uit][2] }); } else { zij = uit ? s.win : s.verlies; onthoud(uit ? s.wint : s.verliest); }
     if (s.soort === "schets") { const n = el("div", "vel klein-vel"); n.append(schets(!uit)); toon(n); }
-    regel.push(s.soort === "kaarten" ? uit : uit ? "win" : "verlies");
+    regel[3] = s.soort === "kaarten" ? uit : uit ? "win" : "verlies";
   }
   onthoud(o); S.stap++; S.gezegd = false; if (nr !== undefined) S.pad.push(regel);
   S.antw = { t: tekst(zij), stuk: o?.stuk && !heeftStuk() };
@@ -253,14 +274,14 @@ const slot = () => {
     for (const s of ["ruimte", "lijf"]) { const i = el("img"); i.src = beeldVan(foto, s); i.alt = ""; f.append(i); }
     li.append(f, el("b", "", r.tijd), r.zin ? `Jij: “${r.zin}”` : w.plekken[r.id].naam); ol.append(li);
   }
-  toon(d); S.klaar = true; bezig = false; teken(); knoppen();
+  toon(d); S.klaar = kiesbaar = true; bewaarToon(); bezig = false; teken(); knoppen();
   const boven = () => $("rol").scrollTo({ top: d.offsetTop - 60, behavior: "auto" }); boven(); setTimeout(boven, 600);
 };
 const eindKnoppen = () => {
   $("zinnen").classList.add("schuif");
   const s = splitsing();
   if (s && w.plekken[s].afslag.keuzes.some((k) => !S.route.some((r) => r.id === k.naar))) knop("Neem de andere afslag", () => andereAfslag(s), "gooi");
-  knop("Deze avond opnieuw", opnieuw); knop("Bij iemand anders aankloppen", gang);
+  knop("Nog een avond, kies de toon", vraagToon); knop("Bij iemand anders aankloppen", gang);
 };
 /* Terug naar de splitsing; het begin van de avond blijft staan. */
 const andereAfslag = (id) => {
@@ -270,7 +291,32 @@ const andereAfslag = (id) => {
   s.vanaf = s.pad.length; staat[wie] = S = s; const mijn = ++beurt;
   $("lijst").replaceChildren(); naarPlek(id); S.stap = plek().stappen.length; S.gebleven = true; warm(.3); teken(); tekenGeheim(); verder(mijn);
 };
-const opnieuw = () => { staat[wie] = null; ga(wie); };
+const opnieuw = () => { if (S.klaar) geweest.add(wie); staat[wie] = null; ga(wie); };
+
+/* De toon kiezen: aan het einde voor de volgende avond, of tussendoor via het plusje. */
+const vraagToon = () => {
+  $("to-keuzes").replaceChildren(...Object.entries(TONEN).map(([t, [naam, wat]]) => {
+    const b = el("button"); b.type = "button"; b.append(el("b", "", naam), el("span", "", wat));
+    if (t === stand) { b.setAttribute("aria-current", "true"); b.append(el("small", "", "Staat nu aan")); }
+    b.onclick = () => { $("toonkeuze").close(); kiesToon(t); };
+    return b;
+  }));
+  $("toonkeuze").showModal();
+};
+const zetToon = (t) => { if (t === stand) return; stand = t; bewaarToon(); teken(); toon(el("p", "regel", `De toon is nu ${TONEN[t][0]}.`)); };
+const kiesToon = async (t) => {
+  if (S.klaar) { stand = t; bewaarToon(); opnieuw(); return; }
+  const rij = Object.keys(TONEN), lager = rij.indexOf(t) < rij.indexOf(stand);
+  zetToon(t); if (bezig || S.bezig) return;       /* nog aan het praten: de volgende vraag komt vanzelf in de nieuwe toon */
+  const mijn = ++beurt; bezig = true; leeg();
+  if (lager && !await zeg(w.rustig, mijn)) return;
+  klaarMetPraten();
+};
+const grens = async (t) => {
+  const mijn = stuur(t); if (!mijn) return;
+  zetToon("plagend");
+  if (await zeg(w.rustig, mijn)) klaarMetPraten();
+};
 
 /* Live: het bericht gaat naar de server, die een credit afboekt en de AI vraagt. Loopt de bezoeker naar een andere kamer,
    dan staat het antwoord klaar bij terugkomst. s.draad is de geschiedenis, door de server ondertekend. */
@@ -281,10 +327,11 @@ const praat = async (bericht) => {
   /* Een antwoord dat komt als de bezoeker bij iemand anders is, gaat in de bewaarde lijst. */
   const erbij = (soort, t) => { const r = el("p", soort, t); if (daar()) toon(r); else s.lijst.push(r); };
   const weghalen = (x) => { x.remove(); if (s.lijst) s.lijst = s.lijst.filter((y) => y !== x); };
+  if (GRENS.test(bericht)) { zetToon("plagend"); $("lijst").append(n); }
   s.bezig = true; s.route.at(-1).zin = bericht; kijkOp(); knoppen();
   const nr = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""), tot = s.pad.length;
   const r = await api("chat", { wie: id, tekst: bericht, nr, draad: s.draad, ai: ik.ai.aanbieders[ai].id,
-    avond: { plek: s.plek, pad: s.pad, vanaf: s.vanaf, open: s.gezegd && !s.klaar ? s.stap : -1, stuk: s.stukken.map((x) => x.plek) } });
+    avond: { plek: s.plek, pad: s.pad, vanaf: s.vanaf, open: s.gezegd && !s.klaar ? s.stap : -1, nu: s.nu, toon: stand, stuk: s.stukken.map((x) => x.plek) } });
   weghalen(n); s.bezig = false;
   if (r.error === "login") { weg(); return; }
   if (r.ok) {
@@ -301,12 +348,12 @@ const praat = async (bericht) => {
     if (nu.ok) { ik.ai = nu.ik.ai; credits = nu.ik.credits; ai = Math.min(ai, Math.max(0, ik.ai.aanbieders.length - 1)); uitleg(); }
   }
   teken();
-  if (daar()) { knoppen(); if (!op()) $("bericht").focus({ preventScroll: true }); }
+  if (daar()) { klaarMetPraten(); if (!op()) $("bericht").focus({ preventScroll: true }); }
 };
 
 const namen = (wat) => ik.ai.aanbieders.map((a) => a[wat]).join(" en ");
 const vraagToestemming = (tekst) => {
-  $("t-tekst").textContent = `${mens(wie).name} antwoordt met AI van ${namen("bedrijf")}. Wat je typt en wat je die avond koos, gaat daarnaartoe, ook buiten Europa, en kan daar tot 30 dagen worden bewaard om misbruik op te sporen. Je naam en e-mailadres sturen we niet mee. Zelf bewaren we de tekst van je gesprek niet.`;
+  $("t-tekst").textContent = `${mens(wie).name} antwoordt met AI van ${namen("bedrijf")}. Wat je typt, wat je die avond koos en de toon die je koos, gaat daarnaartoe, ook buiten Europa, en kan daar tot 30 dagen worden bewaard om misbruik op te sporen. Je naam en e-mailadres sturen we niet mee. Zelf bewaren we de tekst van je gesprek niet.`;
   $("t-ja").onclick = async () => {
     $("t-ja").disabled = true;
     const r = await api("ai", { akkoord: true });
@@ -326,12 +373,14 @@ const uitleg = () => {
     : "Deze avond is vooraf geschreven, dus er gaat niets af.";
   $("pa-tekst").textContent = `Het personage is verzonnen en er zit geen mens achter. ${live() ? `Op wat je zelf typt, antwoordt kunstmatige intelligentie (${namen("naam")}). Dat kan fout zijn. De rest van de avond is vooraf geschreven.` : "De antwoorden zijn vooraf geschreven."} Afspreken in het echt kan niet.`;
   $("pa-stop").hidden = !live() || !ik.ai.akkoord;
+  $("x-toon").hidden = !kiesbaar; $("x-toon").textContent = `Kies de toon (nu ${TONEN[stand][0]})`;
   $("x-ai").hidden = !live() || ik.ai.aanbieders.length < 2;
   if (!$("x-ai").hidden) $("x-ai").textContent = `Laat ${ik.ai.aanbieders[1 - ai].naam} antwoorden`;
 };
 
 /* Kop, credits en invoerveld */
 const teken = () => {
+  uitleg();
   const c = Math.max(0, Math.min(1, Math.sqrt(credits / 140)));
   $("kamer").className = `kamer ${wie}${op() ? " op" : bijna() ? " bijna" : ""}${S.klaar && !live() ? " klaar" : ""}`;
   $("kamer").style.setProperty("--c", c);
@@ -377,13 +426,17 @@ const ga = async (id, zwaai) => {
   $("x-foto").textContent = `Vraag ${m.name} om een foto`; $("x-verhaal").href = `companions.html?profile=${id}#avond`; $("x-verhaal").textContent = `Lees het avondverhaal van ${m.name}`;
   $("x-profiel").textContent = `Profiel en alle foto's van ${m.name}`; $("x-profiel").href = `companions.html?profile=${id}`;
   document.title = `${m.name}: LoveAndSex.nl`;
-  uitleg(); teken(); leeg();
+  teken(); leeg();
   terug?.forEach((n) => n.classList.remove("nieuw")); $("lijst").replaceChildren(...(terug || []));
   if (eerste) naarPlek(w.begin); else zetRuimte();
   warm(S.hitte); tekenGeheim(); $("rol").scrollTo(0, 1e6);
   if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
   if (!deur.hidden) deur.classList.add("open");
   if (zwaai) { $("naam").focus({ preventScroll: true }); if (!KORT.matches) await wacht(900); if (mijn !== beurt) return; }
+  if (eerste && kiesbaar) {
+    toon(el("p", "regel", `De toon is ${TONEN[stand][0]}. Veranderen kan bij het plusje.`));
+    if (geweest.has(id) && w.groet[stand]) S.antw = { t: w.groet[stand] };
+  }
   /* Net binnen vanuit de eerste ontmoeting of de blind date: één zin meegenomen, die daarna meteen weg is. */
   if (eerste) try {
     const mee = JSON.parse(sessionStorage.getItem("las-meegenomen")); sessionStorage.removeItem("las-meegenomen");
@@ -420,15 +473,18 @@ for (const id of ["p-credits", "p-ai", "p-extra", "p-geheim"]) $(id).addEventLis
 $("vorm").onsubmit = (e) => {
   e.preventDefault(); const t = $("bericht").value.trim(); if (!t || bezig || S.bezig) return;
   if (live()) { $("bericht").value = ""; praat(t); return; }
-  /* Vooraf geschreven: eigen tekst wordt niet gelezen, het personage gaat verder met de avond. */
+  /* Vooraf geschreven: het personage gaat verder met de avond en leest eigen tekst niet, behalve een nee of een grens. */
+  if (!S.klaar && GRENS.test(t)) { $("bericht").value = ""; grens(t); return; }
   if (S.klaar || (plek().afslag?.raad && !S.geraden && !plek().stappen[S.stap])) { if (!S.klaar) { $("bericht").value = ""; const a = plek().afslag.raad.opties.find(([o]) => o.toLowerCase() === t.toLowerCase().replace(/[.!?]/g, "")) || [t, "Bijna. Of helemaal niet, dat zeg ik niet. Kies er één die hier echt kan hangen."]; raad(t, a[1]); } return; }
   $("bericht").value = "";
   if (plek().stappen[S.stap]) kies(t, w.typ[beurt % w.typ.length]); else blijf(t, w.typ[beurt % w.typ.length]);
 };
 $("x-foto").onclick = () => { $("p-extra").hidePopover(); vraagFoto(); };
 $("x-opnieuw").onclick = () => { $("p-extra").hidePopover(); if (!S.bezig) opnieuw(); };
+$("x-toon").onclick = () => { $("p-extra").hidePopover(); vraagToon(); };
+$("to-dicht").onclick = () => $("toonkeuze").close();
 $("geluid").onclick = () => { const wel = $("geluid").getAttribute("aria-pressed") !== "true"; $("geluid").setAttribute("aria-pressed", wel); LEVEN.geluid(wel); };
-$("x-ai").onclick = () => { ai = 1 - ai; $("p-extra").hidePopover(); uitleg(); teken(); };
+$("x-ai").onclick = () => { ai = 1 - ai; $("p-extra").hidePopover(); teken(); };
 $("pa-stop").onclick = async () => {
   const r = await api("ai", { akkoord: false });
   if (r.ok) { ik.ai = r.ik.ai; uitleg(); $("p-ai").hidePopover(); }
