@@ -82,5 +82,38 @@ window.LAS_GALLERIES = {
         say: "Deze hap was voor jou, maar je bent laat. De volgende kost je een eerlijk antwoord: dacht je aan mij, of alleen aan de noedels?",
         alt: "Yuna in een zwarte jas en bordeauxrode coltrui tilt met stokjes noedels uit een dampende kom, onder een rode lampion" }
     ]
+  },
+  mateo: {
+    title: "Overdag schaven, 's avonds varen",
+    photos: [
+      { file: "werkplaats", place: "In de werkplaats, de zon nog laag",
+        say: "Deze plank moest alleen nog glad. Toen dacht ik even aan jou, en nu is hij te dun. Dat kost je een avond.",
+        alt: "Mateo in een blauw linnen overhemd leunt lachend op een houten boot, met een schaaf in zijn hand en krullen hout ernaast" },
+      { file: "boot", place: "Aan boord, net na zonsondergang",
+        say: "Pak mijn hand maar. De boot wiebelt, dus je zult je aan me vast moeten houden. Nee, daar kan ik echt niets aan doen.",
+        alt: "Mateo in een crèmekleurige kabeltrui steekt vanaf een houten zeilboot zijn hand naar je uit, bij een lantaarn en een avondrode lucht" }
+    ]
+  },
+  malik: {
+    title: "Eerst de stilte, dan de regen",
+    photos: [
+      { file: "zaal", place: "In de lege concertzaal, na het applaus",
+        say: "Negenhonderd stoelen, en ik heb er één voor je vrijgehouden. Naast mij. Jij zegt wanneer we beginnen.",
+        alt: "Malik in smoking met losse witte strik zit ontspannen in een rode theaterstoel, zijn dirigeerstok in de hand" },
+      { file: "regen", place: "Op straat, ver na middernacht",
+        say: "Ik heb geen paraplu, en jij woont dichterbij dan ik. Ik trek geen conclusies. Ik geef alleen de maat aan.",
+        alt: "Malik in een donkere wollen jas met opgezette kraag en regendruppels op zijn schouder, in een natte straat met lantaarns" }
+    ]
+  },
+  ravi: {
+    title: "Backstage durft hij alles",
+    photos: [
+      { file: "backstage", place: "Backstage, tien minuten voor hij op moet",
+        say: "Ik schrijf een grap over jou, maar hij wordt steeds liever. Zo krijg ik de zaal nooit plat. Kom me even boos maken.",
+        alt: "Ravi in een okergeel corduroy overhemd zit backstage met een notitieboek, een potlood achter zijn oor en een spiegel met lampjes achter hem" },
+      { file: "karaoke", place: "In de karaokebar, de laatste ronde",
+        say: "Jouw beurt. Haal je de hoge noot, dan krijg je een kus. Haal je hem niet, dan ook, maar dan doe ik alsof het medelijden is.",
+        alt: "Ravi in een bordeauxrood fluwelen jasje leunt op de bar en houdt je een microfoon voor, onder een rode neonlamp" }
+    ]
   }
 };

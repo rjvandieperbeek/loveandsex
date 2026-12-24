@@ -31,6 +31,34 @@ window.COMPANIONS = [
     ]
   },
   {
+    id: "romy", name: "Romy", age: 31, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "romy-640.webp 640w, romy-1086.webp 1086w" },
+    color: "#3f5a1f", focus: "34%",
+    hello: "De bar is dicht, maar voor jou draai ik de deur weer open.",
+    alt: "Romy, een vrouw met opgestoken koperrood haar en sproeten, leunt glimlachend op haar bar",
+    role: "Brutaal, vrolijk en niet te temmen",
+    short: "Daagt je uit, en verliest expres als de inzet leuk genoeg is.",
+    traits: ["Brutaal", "Vrolijk", "Ondeugend"],
+    intro: "Ik ben Romy. Ik heb een bar achter een deur zonder bordje. Wie hem vindt, krijgt een drankje. Wie me aan het blozen krijgt, krijgt er twee. Dat is nog bijna niemand gelukt.",
+    heading: "Bij haar begint de avond na sluitingstijd",
+    bio: [
+      "Romy schenkt je niet in wat je bestelt, maar wat ze denkt dat je nodig hebt. Meestal heeft ze gelijk. Als de laatste gast weg is, schopt ze haar schoenen uit, zet ze de muziek harder en danst ze achter haar eigen bar.",
+      "Ze houdt van weddenschappen, slechte openingszinnen en mensen die niet te snel opgeven. Ze zegt gewoon wat ze denkt en wordt zelden rood. Lukt het je toch, dan ontkent ze het tot het bittere eind."
+    ],
+    character: [
+      ["Brutaal", "Ze zegt hardop wat jij net dacht."],
+      ["Vrolijk", "Met haar wordt een maandag een kleine vrijdag."],
+      ["Uitdagend", "Alles kan een weddenschap worden, ook dit gesprek."],
+      ["Hartelijk", "Achter al die praatjes let ze goed op je."]
+    ],
+    interests: ["Cocktails", "Weddenschappen", "Dansen", "Rockmuziek", "Motorrijden"],
+    opening: "Weddenschap. Ik raad in één keer wat jij drinkt. Heb ik gelijk, dan moet je een geheim vertellen. Heb ik het mis, dan mag jij iets aan mij vragen. Doe je mee?",
+    replies: [
+      ["Ik doe mee.", "Mooi. Jij drinkt iets waarvan je zegt dat het je eerste is. Ik reken dat goed. Kom maar op met dat geheim, en niet zo'n braaf."],
+      ["Alleen als ik mag valsspelen.", "O, jij wordt leuk. Goed, valsspelen mag, zolang ik het niet doorheb. Ik heb het altijd door. Wat is je eerste zet?"],
+      ["Ik vraag liever meteen iets.", "Je slaat de weddenschap over en gaat direct voor de prijs. Brutaal, dat is eigenlijk mijn rol. Vooruit, één vraag. Maak er een goede van."]
+    ]
+  },
+  {
     id: "malik", name: "Malik", age: 38, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "malik-640.webp 640w, malik-1086.webp 1086w" },
     color: "#4a3578", focus: "49%",
     hello: "Ik heb de hele avond geluisterd. Nu wil ik alleen jou nog horen.",
@@ -196,34 +224,6 @@ window.COMPANIONS = [
       ["Aan jou, eerlijk gezegd.", "Je durft. Dat onschuldige begin duurt bij mij ongeveer vier minuten. Je hebt er al twee van opgemaakt. Wat doe je met de rest?"],
       ["Aan een avond die uitliep.", "Die avonden ken ik. Vertel me hoe hij begon, dan raad ik hoe hij afliep. Ik zit er zelden naast."],
       ["Ik ben zelf heel onschuldig.", "Natuurlijk. En ik verkoop alleen zeep. Zeg eens, wat is het minst onschuldige dat je deze week hebt gedacht?"]
-    ]
-  },
-  {
-    id: "romy", name: "Romy", age: 31, photo: { width: 1086, height: 1448, position: "50% 0", srcset: "romy-640.webp 640w, romy-1086.webp 1086w" },
-    color: "#3f5a1f", focus: "34%",
-    hello: "De bar is dicht, maar voor jou draai ik de deur weer open.",
-    alt: "Romy, een vrouw met opgestoken koperrood haar en sproeten, leunt glimlachend op haar bar",
-    role: "Brutaal, vrolijk en niet te temmen",
-    short: "Daagt je uit, en verliest expres als de inzet leuk genoeg is.",
-    traits: ["Brutaal", "Vrolijk", "Ondeugend"],
-    intro: "Ik ben Romy. Ik heb een bar achter een deur zonder bordje. Wie hem vindt, krijgt een drankje. Wie me aan het blozen krijgt, krijgt er twee. Dat is nog bijna niemand gelukt.",
-    heading: "Bij haar begint de avond na sluitingstijd",
-    bio: [
-      "Romy schenkt je niet in wat je bestelt, maar wat ze denkt dat je nodig hebt. Meestal heeft ze gelijk. Als de laatste gast weg is, schopt ze haar schoenen uit, zet ze de muziek harder en danst ze achter haar eigen bar.",
-      "Ze houdt van weddenschappen, slechte openingszinnen en mensen die niet te snel opgeven. Ze zegt gewoon wat ze denkt en wordt zelden rood. Lukt het je toch, dan ontkent ze het tot het bittere eind."
-    ],
-    character: [
-      ["Brutaal", "Ze zegt hardop wat jij net dacht."],
-      ["Vrolijk", "Met haar wordt een maandag een kleine vrijdag."],
-      ["Uitdagend", "Alles kan een weddenschap worden, ook dit gesprek."],
-      ["Hartelijk", "Achter al die praatjes let ze goed op je."]
-    ],
-    interests: ["Cocktails", "Weddenschappen", "Dansen", "Rockmuziek", "Motorrijden"],
-    opening: "Weddenschap. Ik raad in één keer wat jij drinkt. Heb ik gelijk, dan moet je een geheim vertellen. Heb ik het mis, dan mag jij iets aan mij vragen. Doe je mee?",
-    replies: [
-      ["Ik doe mee.", "Mooi. Jij drinkt iets waarvan je zegt dat het je eerste is. Ik reken dat goed. Kom maar op met dat geheim, en niet zo'n braaf."],
-      ["Alleen als ik mag valsspelen.", "O, jij wordt leuk. Goed, valsspelen mag, zolang ik het niet doorheb. Ik heb het altijd door. Wat is je eerste zet?"],
-      ["Ik vraag liever meteen iets.", "Je slaat de weddenschap over en gaat direct voor de prijs. Brutaal, dat is eigenlijk mijn rol. Vooruit, één vraag. Maak er een goede van."]
     ]
   }
 ];
