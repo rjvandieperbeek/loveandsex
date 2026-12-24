@@ -29,13 +29,22 @@ final class Browser
 function check(string $what, bool $ok): void { global $fails; echo $ok ? 'ok   ' : 'FOUT ', $what, "\n"; $fails += $ok ? 0 : 1; }
 function mails(): array { global $mailFile; return is_file($mailFile) ? array_map(fn ($l) => json_decode($l, true), file($mailFile)) : []; }
 function key_from(string $kind): string { preg_match("/#$kind=(\w+)/", end($GLOBALS['m'])[2], $x); return $x[1] ?? ''; }
-$new = fn (string $mail, array $extra = []) => $extra + ['naam' => 'Robin', 'avond' => 'rust', 'deur' => 'yuna', 'mail' => $mail, 'pass' => 'avond aan zee', 'oud' => true, 'onthoud' => true];
+$new = fn (string $mail, array $extra = []) => $extra + ['naam' => 'Robin', 'avond' => 'rust', 'deur' => 'yuna', 'mail' => $mail, 'pass' => 'avond aan zee', 'geboren' => ['dag' => 3, 'maand' => 4, 'jaar' => 1990], 'akkoord' => true, 'onthoud' => true];
 
 $a = new Browser($base);
 check('zonder eigen kop geweigerd', $a->post('me', [], [])['status'] === 405);
 check('andere site geweigerd', $a->post('me', [], ['X-LAS: 1', 'Origin: https://elders.example'])['status'] === 405);
 check('niet ingelogd', $a->post('me')['status'] === 401);
-check('onder 18 geweigerd', $a->post('register', $new('a@voorbeeld.nl', ['oud' => false]))['field'] === 'oud');
+check('zonder akkoord geweigerd', $a->post('register', $new('a@voorbeeld.nl', ['akkoord' => false]))['field'] === 'akkoord');
+$on = fn (string $when) => ['geboren' => array_combine(['dag', 'maand', 'jaar'], array_map('intval', explode('-', (new DateTime($when, new DateTimeZone('Europe/Amsterdam')))->format('j-n-Y'))))];
+check('onmogelijke datum', $a->post('age', ['geboren' => ['dag' => 31, 'maand' => 2, 'jaar' => 1990]])['field'] === 'geboren');
+check('datum in de toekomst', $a->post('age', $on('+1 day'))['field'] === 'geboren');
+check('geen datum', $a->post('register', $new('a@voorbeeld.nl', ['geboren' => null]))['field'] === 'geboren');
+check('vandaag 18 mag', $a->post('age', $on('-18 years'))['ok'] === true);
+$y = new Browser($base);
+check('morgen 18 mag niet', $y->post('register', $new('jong@voorbeeld.nl', $on('-18 years +1 day')))['error'] === 'young');
+check('daarna helpt een andere datum niet', $y->post('register', $new('jong@voorbeeld.nl'))['error'] === 'young' && $y->post('age', $on('-40 years'))['error'] === 'young');
+check('geen account en geen mail', mails() === []);
 check('kort wachtwoord geweigerd', $a->post('register', $new('a@voorbeeld.nl', ['pass' => 'kort']))['field'] === 'pass');
 check('raadbaar wachtwoord geweigerd', $a->post('register', $new('a@voorbeeld.nl', ['pass' => 'wachtwoord1']))['field'] === 'pass');
 check('onbekende deur geweigerd', $a->post('register', $new('a@voorbeeld.nl', ['deur' => 'x']))['field'] === 'deur');
@@ -87,6 +96,21 @@ check('herstellink is geen bevestiglink', $c->post('confirm', ['token' => $token
 check('wachtwoord hersteld', ($c->post('reset', ['token' => $token, 'pass' => 'de derde zin'])['ok'] ?? false) === true);
 check('oude sessie weg na herstel', $a->post('me')['status'] === 401);
 check('herstellink werkt maar een keer', $c->post('reset', ['token' => $token, 'pass' => 'de vierde zin'])['status'] === 410);
+
+/* Een account van voor de leeftijdsvraag */
+$db = require getenv('LAS_CONFIG');
+[$host, $port] = explode(':', $db['db_host']);
+$pdo = new PDO("mysql:host=$host;port=$port;dbname={$db['db_name']}", $db['db_user'], $db['db_pass']);
+$pdo->exec('UPDATE las_users SET age_checked_at = NULL');
+check('oud account moet leeftijd invullen', $c->post('me')['ik']['leeftijd'] === false && $c->post('remember', ['onthoud' => true])['error'] === 'age');
+check('oud account mag wel gegevens ophalen', $c->post('export')['ok'] === true);
+check('oud account: ingevuld en verder', $c->post('age', $on('-30 years'))['ik']['leeftijd'] === true && $c->post('remember', ['onthoud' => true])['ok'] === true);
+$pdo->exec('UPDATE las_users SET age_checked_at = NULL');
+check('oud account onder 18: uitgelogd', $c->post('age', $on('-17 years'))['error'] === 'young' && $c->post('me')['status'] === 401);
+$c = new Browser($base); $c->post('login', ['mail' => 'a@voorbeeld.nl', 'pass' => 'de derde zin']);
+check('ook in een andere browser geen nieuwe poging', $c->post('age', $on('-30 years'))['error'] === 'young');
+$pdo->exec('UPDATE las_users SET age_checked_at = 1');
+check('nergens een geboortedatum', !preg_match('/geboren|birth/i', json_encode($pdo->query('SHOW COLUMNS FROM las_users')->fetchAll()) . json_encode($c->post('export'))));
 
 $old = $c->jar;
 $c->post('logout');

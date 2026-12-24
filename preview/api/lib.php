@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 const COOKIE = 'las_sessie';
 const COOKIE_PENDING = 'las_wacht';
+const COOKIE_YOUNG = 'las_later';
 const COOKIE_PATH = '/preview/';
 const TERMS = '2026-12-24';
 const TEST_CREDITS = 100;
@@ -68,6 +69,9 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 2) {
+            upgrade($db);
+        }
         return;
     }
     $end = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
@@ -95,6 +99,20 @@ function schema(PDO $db): void
     ] as $sql) {
         $db->exec($sql . $end);
     }
+    upgrade($db);
+}
+
+/* Versie 2: wanneer de leeftijd is gecontroleerd. De geboortedatum zelf wordt nooit bewaard. */
+function upgrade(PDO $db): void
+{
+    try {
+        $db->exec('ALTER TABLE las_users ADD COLUMN age_checked_at BIGINT NULL AFTER adult_at');
+    } catch (PDOException $e) {
+        if (($e->errorInfo[1] ?? 0) !== 1060) { /* 1060: de kolom is er al, een ander verzoek was eerder */
+            throw $e;
+        }
+    }
+    $db->exec('INSERT INTO las_meta (version) VALUES (2)');
 }
 
 function run(string $sql, array $values = []): PDOStatement
@@ -152,7 +170,8 @@ function start_session(int $user, bool $stay): void
     cookie(COOKIE, $token, $stay ? $end : 0);
 }
 
-function user(): array
+/* Zonder gecontroleerde leeftijd kan een account alleen dat nog doen, of gegevens ophalen en wissen. */
+function user(bool $any_age = false): array
 {
     $token = $_COOKIE[COOKIE] ?? null;
     $user = is_string($token) ? run(
@@ -162,7 +181,37 @@ function user(): array
     if (!$user) {
         throw new Refused(401, 'login', 'Je bent niet ingelogd.');
     }
+    if (!$any_age && $user['age_checked_at'] === null) {
+        throw new Refused(403, 'age', 'Vul eerst eenmalig je geboortedatum in.');
+    }
     return $user;
+}
+
+/* Controleert de geboortedatum. Die wordt alleen hier gebruikt: niet bewaard en niet in een logboek gezet.
+   Na een leeftijd onder de 18 helpt een andere datum invullen een dag lang niet. */
+function check_age(array $in, ?int $user = null): void
+{
+    $young = new Refused(403, 'young', 'LoveAndSex.nl is alleen voor mensen van 18 jaar en ouder.');
+    $bucket = $user ? hash_hmac('sha256', "young|$user", 'las|' . config()['db_pass']) : '';
+    if (isset($_COOKIE[COOKIE_YOUNG]) || $user && run('SELECT 1 FROM las_attempts WHERE bucket = ? AND at > ?', [$bucket, time() - 86400])->fetch()) {
+        throw $young;
+    }
+    $born = is_array($in['geboren'] ?? null) ? array_map(fn ($k) => is_int($in['geboren'][$k] ?? null) ? $in['geboren'][$k] : 0, ['dag', 'maand', 'jaar']) : [0, 0, 0];
+    [$day, $month, $year] = $born;
+    $zone = new DateTimeZone('Europe/Amsterdam');
+    $today = new DateTimeImmutable('today', $zone);
+    if ($year < 1900 || $year > 9999 || !checkdate($month, $day, $year) || ($date = new DateTimeImmutable(sprintf('%04d-%02d-%02d', $year, $month, $day), $zone)) > $today) {
+        throw new Refused(400, 'input', 'Deze datum bestaat niet. Kijk nog even naar de ringen.', 'geboren');
+    }
+    if ($date->diff($today)->y < 18) {
+        cookie(COOKIE_YOUNG, '1', time() + 86400);
+        if ($user) {
+            run('INSERT INTO las_attempts (bucket, at) VALUES (?, ?)', [$bucket, time()]);
+            run('DELETE FROM las_sessions WHERE user_id = ?', [$user]);
+            cookie(COOKIE, '', 1);
+        }
+        throw $young;
+    }
 }
 
 function find_user(string $email): ?array

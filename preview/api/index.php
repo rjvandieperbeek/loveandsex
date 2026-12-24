@@ -80,7 +80,7 @@ function profile(array $u): array
     $left = (int) run('SELECT COALESCE(SUM(amount), 0) FROM las_credits WHERE user_id = ?', [$u['id']])->fetchColumn();
     return [
         'naam' => $u['name'], 'mail' => $u['email'], 'avond' => $u['mood'], 'deur' => $u['door'], 'sinds' => (int) $u['created_at'],
-        'onthoud' => $u['remember_at'] !== null, 'credits' => $left,
+        'leeftijd' => $u['age_checked_at'] !== null, 'onthoud' => $u['remember_at'] !== null, 'credits' => $left,
         'gesprekken' => run('SELECT companion AS id, messages AS berichten, last_at AS laatst FROM las_contacts WHERE user_id = ? ORDER BY last_at DESC', [$u['id']])->fetchAll(),
         'overzicht' => run('SELECT amount AS aantal, reason AS wat, created_at AS op FROM las_credits WHERE user_id = ? ORDER BY id DESC LIMIT 50', [$u['id']])->fetchAll(),
     ];
@@ -110,9 +110,10 @@ function register(array $in): never
     $mood = choice($in, 'avond', MOODS);
     $door = choice($in, 'deur', COMPANIONS);
     $pass = new_pass($in, 'pass', $email);
-    if (($in['oud'] ?? false) !== true) {
-        throw new Refused(400, 'input', 'Alleen wie 18 jaar of ouder is, komt binnen.', 'oud');
+    if (($in['akkoord'] ?? false) !== true) {
+        throw new Refused(400, 'input', 'Ga akkoord met de voorwaarden om verder te gaan.', 'akkoord');
     }
+    check_age($in);
     limit('mail', $email, 5, 3600);
     clean_up();
 
@@ -123,10 +124,10 @@ function register(array $in): never
     if (!$known || !$known['confirmed_at']) {
         $now = time();
         /* confirmed_at staat niet in de lijst: een bevestigd account kan hier nooit overschreven worden. */
-        run('INSERT IGNORE INTO las_users (email, name, mood, door, pass_hash, adult_at, terms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [$email, $name, $mood, $door, $hash, $now, TERMS, $now]);
-        run('UPDATE las_users SET name = ?, mood = ?, door = ?, pass_hash = ?, pending_hash = ?, adult_at = ?, terms = ?, remember_at = ?, created_at = ? WHERE email = ? AND confirmed_at IS NULL',
-            [$name, $mood, $door, $hash, hashed($pending), $now, TERMS, ($in['onthoud'] ?? false) === true ? $now : null, $now, $email]);
+        run('INSERT IGNORE INTO las_users (email, name, mood, door, pass_hash, adult_at, age_checked_at, terms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$email, $name, $mood, $door, $hash, $now, $now, TERMS, $now]);
+        run('UPDATE las_users SET name = ?, mood = ?, door = ?, pass_hash = ?, pending_hash = ?, adult_at = ?, age_checked_at = ?, terms = ?, remember_at = ?, created_at = ? WHERE email = ? AND confirmed_at IS NULL',
+            [$name, $mood, $door, $hash, hashed($pending), $now, $now, TERMS, ($in['onthoud'] ?? false) === true ? $now : null, $now, $email]);
         $known = find_user($email);
         if ($known && !$known['confirmed_at']) {
             $confirm = make_token((int) $known['id'], 'confirm', 86400);
@@ -185,6 +186,22 @@ function login(array $in): never
     clean_up();
     start_session((int) $u['id'], ($in['blijf'] ?? false) === true);
     answer(['ok' => true, 'ik' => profile($u)]);
+}
+
+/* Leeftijd controleren: tijdens het aanmaken, of eenmalig bij een account van voor deze vraag. */
+function age(array $in): never
+{
+    limit('age', ip(), 30, 3600);
+    if (!isset($_COOKIE[COOKIE])) {
+        check_age($in);
+        answer(['ok' => true]);
+    }
+    $u = user(true);
+    if ($u['age_checked_at'] === null) {
+        check_age($in, (int) $u['id']);
+        run('UPDATE las_users SET age_checked_at = ? WHERE id = ?', [time(), $u['id']]);
+    }
+    answer(['ok' => true, 'ik' => profile(user())]);
 }
 
 function forgot(array $in): never
@@ -268,13 +285,13 @@ function change_pass(array $in): never
 
 function export(): never
 {
-    $u = user();
+    $u = user(true);
     $day = fn ($t) => $t === null ? null : gmdate('Y-m-d H:i:s', (int) $t) . ' UTC';
     $p = profile($u);
     answer(['ok' => true, 'gegevens' => [
         'naam' => $u['name'], 'emailadres' => $u['email'], 'stemming' => $u['mood'], 'deur' => $u['door'],
         'account_gemaakt' => $day($u['created_at']), 'emailadres_bevestigd' => $day($u['confirmed_at']), 'laatst_ingelogd' => $day($u['last_login']),
-        'bevestigd_18_plus' => $day($u['adult_at']), 'voorwaarden_versie' => $u['terms'], 'onthoud_gesprekken_sinds' => $day($u['remember_at']),
+        'bevestigd_18_plus' => $day($u['adult_at']), 'leeftijd_gecontroleerd' => $day($u['age_checked_at']), 'voorwaarden_versie' => $u['terms'], 'onthoud_gesprekken_sinds' => $day($u['remember_at']),
         'gesprekken' => array_map(fn ($c) => ['met' => $c['id'], 'aantal_berichten' => $c['berichten'], 'laatste' => $day($c['laatst'])], $p['gesprekken']),
         'credits' => $p['credits'],
         'creditoverzicht' => array_map(fn ($c) => ['aantal' => $c['aantal'], 'wat' => $c['wat'], 'op' => $day($c['op'])], $p['overzicht']),
@@ -283,7 +300,7 @@ function export(): never
 
 function delete_account(array $in): never
 {
-    $u = user();
+    $u = user(true);
     check_pass($u, $in);
     run('DELETE FROM las_users WHERE id = ?', [$u['id']]);
     cookie(COOKIE, '', 1);
@@ -303,10 +320,11 @@ try {
         'register' => register($in),
         'confirm' => confirm($in),
         'login' => login($in),
+        'age' => age($in),
         'forgot' => forgot($in),
         'reset' => reset_pass($in),
         'logout' => logout(),
-        'me' => answer(['ok' => true, 'ik' => profile(user())]),
+        'me' => answer(['ok' => true, 'ik' => profile(user(true))]),
         'seen' => seen($in),
         'change' => change($in),
         'remember' => remember($in),

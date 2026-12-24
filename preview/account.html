@@ -11,7 +11,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; object-src 'none'">
   <meta name="description" content="Maak je eigen sleutel of log in bij LoveAndSex.nl.">
   <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="account.css?v=20261224i">
+  <link rel="stylesheet" href="account.css?v=20261224j">
 </head>
 <body>
 <svg class="defs" width="0" height="0" aria-hidden="true"><linearGradient id="goud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c6"/><stop offset=".45" stop-color="#dcb06a"/><stop offset="1" stop-color="#8f6230"/></linearGradient></svg>
@@ -42,14 +42,20 @@
       <fieldset class="who" id="who" data-on="1 in"><legend>Wie doet er voor je open?</legend></fieldset>
       <p class="f" data-on="1"><label for="naam">Hoe mogen we je noemen?</label><input id="naam" type="text" maxlength="16" autocomplete="off" aria-describedby="h-naam e-naam"><span class="hint" id="h-naam">Je naam vormt de sleutel. Een bijnaam mag ook.</span><span class="err" id="e-naam"></span></p>
       <fieldset class="moods" id="moods" data-on="2"><legend>Waar heb je zin in?</legend></fieldset>
+      <fieldset class="dial" id="dial" data-on="2 age"><legend>Je geboortedatum is de code van het slot</legend>
+        <div class="padlock"><svg class="shackle" viewBox="0 0 120 70" aria-hidden="true"><path d="M22 72V44a38 34 0 0 1 76 0V100"/></svg>
+          <div class="rings"><div class="ring"><button type="button" tabindex="-1" aria-hidden="true" data-turn="1">⌃</button><input id="dag" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="dd" autocomplete="bday-day" aria-label="Dag" aria-describedby="h-dial e-geboren"><button type="button" tabindex="-1" aria-hidden="true" data-turn="-1">⌃</button></div><div class="ring"><button type="button" tabindex="-1" aria-hidden="true" data-turn="1">⌃</button><input id="maand" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="mm" autocomplete="bday-month" aria-label="Maand" aria-describedby="h-dial e-geboren"><button type="button" tabindex="-1" aria-hidden="true" data-turn="-1">⌃</button></div><div class="ring"><button type="button" tabindex="-1" aria-hidden="true" data-turn="1">⌃</button><input id="jaar" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="jjjj" autocomplete="bday-year" aria-label="Jaar" aria-describedby="h-dial e-geboren"><button type="button" tabindex="-1" aria-hidden="true" data-turn="-1">⌃</button></div></div></div>
+        <p class="hint" id="h-dial">Typ je datum, of draai aan de ringen. We onthouden alleen dat je 18 of ouder bent, niet je datum.</p><p id="born" aria-live="polite"></p><span class="err" id="e-geboren" role="alert"></span>
+      </fieldset>
       <p class="f" data-on="3 in forgot"><label for="mail">E-mailadres</label><input id="mail" type="email" inputmode="email" autocomplete="username" maxlength="190" aria-describedby="e-mail"><span class="err" id="e-mail"></span></p>
       <p class="f" id="f-pass" data-on="3 in reset"><label for="pass" id="l-pass">Wachtwoord</label><span class="pw"><input id="pass" type="password" maxlength="200" aria-describedby="h-pass e-pass"><button type="button" id="eye" aria-pressed="false">Toon</button></span><span class="hint" id="h-pass" data-on="3 reset">Minstens 10 tekens. Een korte zin werkt goed.</span><span class="err" id="e-pass"></span></p>
       <p class="f" data-on="in"><label class="check"><input id="blijf" type="checkbox"><span>Houd me 30 dagen ingelogd op dit apparaat.</span></label></p>
-      <p class="f" data-on="3"><label class="check"><input id="oud" type="checkbox" aria-describedby="e-oud"><span>Ik ben 18 jaar of ouder en ga akkoord met de <a href="voorwaarden.html" target="_blank">voorwaarden</a>. In de <a href="privacy.html" target="_blank">privacyverklaring</a> staat wat we bewaren.</span></label><span class="err" id="e-oud"></span></p>
+      <p class="f" data-on="3"><label class="check"><input id="akkoord" type="checkbox" aria-describedby="e-akkoord"><span>Ik ga akkoord met de <a href="voorwaarden.html" target="_blank">voorwaarden</a>. In de <a href="privacy.html" target="_blank">privacyverklaring</a> staat wat we bewaren.</span></label><span class="err" id="e-akkoord"></span></p>
       <p class="f" data-on="3"><label class="check"><input id="onthoud" type="checkbox"><span>Onthoud met wie ik praat, zodat mijn deuren verder opengaan. Dat kan iets zeggen over mijn voorkeur. Mag je overslaan en later uitzetten.</span></label></p>
       <p class="err" id="e-form" role="alert"></p>
-      <div class="send" data-on="1 2 3 in confirm forgot reset"><button class="btn line" type="button" id="prev" data-on="2 3 forgot">Terug</button><button class="btn gold" id="go"></button></div>
+      <div class="send" data-on="1 2 3 in confirm forgot reset age"><button class="btn line" type="button" id="prev" data-on="2 3 forgot">Terug</button><button class="btn gold" id="go"></button></div>
       <p class="under" data-on="in"><button type="button" class="link" id="forgot">Wachtwoord vergeten?</button></p>
+      <p class="under" data-on="young"><a href="18plus.html">Lees meer over 18+</a></p>
       <p class="under" data-on="sent forgotten"><button type="button" class="link" id="to-in">Naar inloggen</button></p>
     </form>
   </main>
@@ -66,9 +72,9 @@
   </section>
 </div>
 <footer class="foot"><p><strong>18+</strong> Alle companions zijn fictieve AI-personages.</p><nav aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><a href="mailto:contact@loveandsex.nl">Contact</a></nav></footer>
-<script src="companions-data.js?v=20261224i"></script>
-<script src="app.js?v=20261224i"></script>
-<script src="sleutel.js?v=20261224i"></script>
-<script src="account.js?v=20261224i"></script>
+<script src="companions-data.js?v=20261224j"></script>
+<script src="app.js?v=20261224j"></script>
+<script src="sleutel.js?v=20261224j"></script>
+<script src="account.js?v=20261224j"></script>
 </body>
 </html>
