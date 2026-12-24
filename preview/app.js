@@ -112,26 +112,32 @@
     if (e.key === "Escape" && header?.classList.contains("menu-open")) { setMenu(false); toggle.focus(); }
   });
 
-  /* Leeftijdsmelding: een melding, geen leeftijdsverificatie. Alleen per sessie onthouden. */
+  /* Leeftijdsmelding: een melding, geen leeftijdsverificatie. Alleen per sessie onthouden.
+     Pagina's met data-no-age-gate (privacy, voorwaarden, 18+) zijn ook zonder bevestiging te lezen. */
   let confirmed = false;
   try { confirmed = sessionStorage.getItem("las-adult-confirmed") === "yes"; } catch { /* opslag uit */ }
-  if (!confirmed) {
+  if (!confirmed && !document.body.hasAttribute("data-no-age-gate")) {
     const gate = el("dialog", "age-gate");
     gate.setAttribute("aria-labelledby", "age-title");
+    gate.setAttribute("aria-describedby", "age-text");
     gate.innerHTML = `
-      <h2 id="age-title">Alleen voor volwassenen</h2>
-      <p>LoveAndSex.nl is bedoeld voor bezoekers van 18 jaar en ouder. Alle companions zijn fictieve AI-personages.</p>
-      <button type="button" class="btn btn-gold" data-age="yes">Ik ben 18 jaar of ouder</button>
-      <button type="button" class="btn-plain" data-age="no">Ik ben jonger dan 18</button>`;
+      <h2 id="age-title">Ben je 18 jaar of ouder?</h2>
+      <p id="age-text">LoveAndSex.nl is alleen voor volwassenen. Je vindt hier flirterige gesprekken en spannende verhalen met verzonnen AI-personages.</p>
+      <button type="button" class="btn btn-gold" data-age="yes">Ja, ik ben 18 of ouder</button>
+      <button type="button" class="btn-plain" data-age="no">Nee, ik ben jonger dan 18</button>
+      <p class="age-links"><a href="voorwaarden.html">Voorwaarden</a><a href="privacy.html">Privacy</a></p>`;
     document.body.append(gate);
     gate.addEventListener("cancel", (e) => e.preventDefault());
+    /* Browsers sluiten een dialoog bij herhaald Escape toch; zonder antwoord komt de melding terug. */
+    gate.addEventListener("close", () => { if (!confirmed) gate.showModal(); });
     gate.querySelector('[data-age="yes"]').addEventListener("click", () => {
+      confirmed = true;
       try { sessionStorage.setItem("las-adult-confirmed", "yes"); } catch { /* opslag uit */ }
       gate.close();
       gate.remove();
       document.dispatchEvent(new Event("las:entered"));
     });
-    gate.querySelector('[data-age="no"]').addEventListener("click", () => location.replace("https://www.google.com/"));
+    gate.querySelector('[data-age="no"]').addEventListener("click", () => location.replace("18plus.html"));
     gate.showModal();
   }
 })();

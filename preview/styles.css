@@ -158,6 +158,11 @@ h2{font-size:clamp(2.1rem,3.6vw,3.1rem);letter-spacing:-.015em}
 .prose .lead{margin-top:22px}
 .prose p:not(.lead){margin-top:16px;color:#dccfc2}
 .prose h2{margin-top:48px;font-size:1.8rem}
+.prose section ul{margin-top:14px;padding-left:1.2em;list-style:disc;color:#dccfc2}
+.prose section li{margin-top:8px}
+.prose section a{text-underline-offset:4px}
+.prose .concept{padding:14px 18px;border:1px solid var(--line);border-radius:12px;font-size:.95rem}
+.todo{padding:1px 7px;border-radius:5px;background:var(--gold);color:#23150f}
 
 /* Voettekst */
 .site-footer{padding-block:44px 32px;border-top:1px solid var(--line);background:#0f090a}
@@ -174,6 +179,7 @@ h2{font-size:clamp(2.1rem,3.6vw,3.1rem);letter-spacing:-.015em}
 .age-gate h2{font-size:2.1rem}
 .age-gate p{margin:16px 0 28px;color:#dccfc2}
 .age-gate .btn{width:100%}
+.age-gate .age-links{display:flex;justify-content:center;gap:24px;margin:18px 0 0;font-size:.9rem}.age-links a{padding:8px 0;text-underline-offset:4px}
 .btn-plain{margin-top:14px;padding:10px;border:0;background:none;color:var(--muted);font:400 .95rem var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
 @media(max-width:1180px){

@@ -128,4 +128,5 @@ footer{padding-block:64px 100px}footer p+p{margin-top:12px;color:var(--soft)}foo
 .age-gate{width:min(480px,100% - 40px);padding:44px 40px;border:1px solid var(--line);border-radius:22px;background:var(--wood);color:var(--ivory);text-align:center}
 .age-gate::backdrop{background:rgba(18,9,8,.94)}.age-gate h2{font-size:2.1rem}.age-gate p{margin:16px 0 28px;color:var(--soft)}
 .age-gate .btn{width:100%}.btn-gold{background:var(--gold);color:#24140d}
+.age-gate .age-links{display:flex;justify-content:center;gap:24px;margin:18px 0 0;font-size:.9rem}.age-links a{padding:8px 0;text-underline-offset:4px}
 .btn-plain{margin-top:14px;padding:12px;border:0;background:none;color:var(--soft);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
