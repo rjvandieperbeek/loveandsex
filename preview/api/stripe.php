@@ -46,6 +46,7 @@ function stripe_start(array $order, string $email): ?array
     $body = [
         'ui_mode' => 'elements', 'mode' => $order['monthly'] ? 'subscription' : 'payment', 'customer_email' => $email,
         'client_reference_id' => $order['nr'], 'metadata' => ['nr' => $order['nr']], 'allowed_payment_method_types' => STRIPE_KEUZES,
+        'wallet_options' => ['link' => ['display' => 'never']], /* anders zet Stripe Link alsnog bij de kaart */
         'line_items' => [['quantity' => 1, 'price_data' => $price + ($order['monthly'] ? ['recurring' => ['interval' => 'month']] : [])]],
         'return_url' => page_url("kassa.html?bestelling={$order['nr']}"),
     ];

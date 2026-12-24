@@ -80,7 +80,7 @@ $r = $a->post('koop', ['pakket' => 1, 'vonken' => 99999, 'cents' => 1]);
 $log = sent(); $call = end($log);
 check('venster met testsleutel, nooit de geheime sleutel', $r['test'] === true && $r['venster']['sleutel'] === 'pk_test_nep' && !str_contains(json_encode($r), 'sk_test'), $r);
 check('Stripe krijgt ons bedrag en niets over personages', $call['in']['line_items'][0]['price_data']['unit_amount'] === '999' && $call['in']['mode'] === 'payment' && $call['in']['ui_mode'] === 'elements' && !preg_match('/sophie|romy|deur/i', json_encode($call)), $call);
-check('alleen onze betaalkeuzes', $call['in']['allowed_payment_method_types'] === ['ideal', 'card', 'bancontact'], $call['in']);
+check('alleen onze betaalkeuzes', $call['in']['allowed_payment_method_types'] === ['ideal', 'card', 'bancontact'] && $call['in']['wallet_options']['link']['display'] === 'never', $call['in']);
 $nr = $r['nr'];
 check('zonder vinkje niet verder', $a->post('akkoord', ['nr' => $nr])['field'] === 'akkoord' && $a->post('akkoord', ['nr' => $nr, 'akkoord' => true])['ok']);
 $r = $a->post('bestelling', ['nr' => $nr]);
