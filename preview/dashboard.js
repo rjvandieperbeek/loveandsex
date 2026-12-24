@@ -1,6 +1,6 @@
 /* Dashboard en profiel. Alles komt van de server (api/), alleen de favorieten staan in de browser. */
 (() => {
-  const { DOORS, door, moodChoices, drawKey, KNOCKER, api, signedIn } = window.LAS_KEY;
+  const { DOORS, door, moodChoices, drawKey, api, signedIn } = window.LAS_KEY;
   const { el, playStory, readFavorites, reduceMotion } = window.LAS;
   const $ = (id) => document.getElementById(id);
   let ik;
@@ -21,12 +21,12 @@
     $("home").style.setProperty("--c", Math.max(0, Math.min(1, Math.sqrt(n / 140))));
     $("face").src = `images/${room.photo}-1086.webp`;
     $("greet").textContent = `${h < 6 ? "Goedenacht" : h < 12 ? "Goedemorgen" : h < 18 ? "Goedemiddag" : "Goedenavond"}, ${ik.naam}`;
-    for (const id of ["roomkey", "profkey"]) drawKey($(id), ik.naam, ik.avond, ik.deur);
+    for (const id of ["roomkey", "profkey"]) drawKey($(id), ik.naam, ik.deur);
     $("left").textContent = $("n-left").textContent = n;
     $("leftnote").textContent = n > 0 ? `${n === 1 ? "vonk" : "vonken"} over${ik.gratis === n ? ", gekregen om te proberen" : ik.gratis > 0 ? `, waarvan ${ik.gratis} gratis` : ""}` : `vonken over. ${room.name} houdt je plek warm. Kom terug wanneer je wilt.`;
     $("candle").classList.toggle("out", n < 1);
     $("last").textContent = n > 0 ? room.last : room.empty;
-    $("talk").textContent = `Praat met ${room.name}`;
+    $("talk").textContent = `Naar ${room.name}`;
     $("talk").href = talkLink(room.id);
   };
 
@@ -39,7 +39,7 @@
       const mine = d.id === ik.deur;
       const a = Math.min(70, (mine ? 58 : 15) + m * 2);
       const note = m ? plural(m) : mine ? "Verwacht je" : "Klop eens aan";
-      return `<a class="mini" href="${talkLink(d.id)}" style="--tint:${d.color};--a:${a};--o:1;--x:${d.x}"><span class="frame"><span class="room"><img src="images/${d.photo}-640.webp" width="640" height="853" alt="" loading="lazy"></span><span class="door"><i class="pan a"></i><i class="pan b"></i><i class="pan c"></i>${KNOCKER}<span class="lock"></span></span></span><strong>${d.name}</strong><small>${note}</small></a>`;
+      return `<a class="mini" href="${talkLink(d.id)}" style="--tint:${d.color};--a:${a};--o:1;--x:${d.x}"><span class="frame"><span class="room"><img src="images/${d.photo}-640.webp" width="640" height="853" alt="" loading="lazy"></span><span class="door"></span></span><strong>${d.name}</strong><small>${note}</small></a>`;
     }).join("");
   };
 
@@ -52,7 +52,7 @@
     $("s-who").textContent = `Het avondverhaal van ${d.name}`;
     $("s-title").textContent = window.LAS_STORIES[d.id].place;
     playStory($("s-scene"), d.id, { gold: "btn line", line: "btn line", ends: () => {
-      const a = el("a", "btn gold", `Praat met ${d.name}`);
+      const a = el("a", "btn gold", `Naar ${d.name}`);
       a.href = talkLink(d.id);
       return [a];
     } });
@@ -98,10 +98,8 @@
 
   const drawProfile = () => {
     const total = ik.gesprekken.reduce((a, g) => a + g.berichten, 0);
-    $("p-name").textContent = ik.naam;
-    $("n-msg").textContent = total;
-    $("n-door").textContent = ik.gesprekken.length;
-    $("n-fav").textContent = readFavorites().length;
+    const open = ik.gesprekken.length;
+    $("n-msg").textContent = total ? `${plural(total)} gestuurd, ${open} ${open === 1 ? "deur" : "deuren"} verder open` : "";
     $("i-mail").textContent = $("u-hidden").value = ik.mail;
     $("i-since").textContent = day(ik.sinds);
     fillKey();
@@ -134,7 +132,7 @@
   };
   $("n-dash").addEventListener("click", () => page(false));
   $("n-prof").addEventListener("click", () => page(true));
-  $("to-credits").addEventListener("click", () => { page(true); $("credits").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); });
+  for (const id of ["to-credits", "more-sparks"]) $(id).addEventListener("click", () => { if ($("prof").hidden) page(true); $("credits").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); });
 
   const leave = () => { signedIn(false); location.replace("account.html"); };
   /* Stuurt iets naar de server en zet het resultaat in de regel eronder. */
@@ -150,12 +148,11 @@
   /* De sleutel aanpassen: elke keuze is meteen te zien, bewaren kan zodra er iets veranderd is. */
   $("moods").insertAdjacentHTML("beforeend", moodChoices("avond"));
   $("stones").insertAdjacentHTML("beforeend", `<div>${DOORS.map((d) =>
-    `<label style="--tint:${d.color}"><input type="radio" name="deur" value="${d.id}"><img src="images/companions/${d.id}-klein.webp" width="112" height="112" alt=""><span>${d.name}</span></label>`).join("")}</div>`);
+    `<label><input type="radio" name="deur" value="${d.id}"><span><img src="images/companions/${d.id}-640.webp" width="640" height="853" alt="" loading="lazy"></span>${d.name}</label>`).join("")}</div>`);
   const picked = () => ({ naam: $("naam").value.trim(), avond: document.querySelector("#moods :checked").value, deur: document.querySelector("#stones :checked").value });
   const paintKey = () => {
     const p = picked();
-    drawKey($("profkey"), p.naam, p.avond, p.deur);
-    $("prof").style.setProperty("--tint", door(p.deur).color);
+    drawKey($("profkey"), p.naam, p.deur);
     const changed = p.naam !== ik.naam || p.avond !== ik.avond || p.deur !== ik.deur;
     $("keep").disabled = !changed || !p.naam;
     $("undo").hidden = !changed;
@@ -166,18 +163,17 @@
     document.querySelector(`#stones [value="${ik.deur}"]`).checked = true;
     paintKey();
   }
-  $("f-me").addEventListener("input", () => { paintKey(); $("r-me").textContent = ""; });
-  $("undo").addEventListener("click", () => { fillKey(); $("naam").focus({ preventScroll: true }); });
+  $("f-me").addEventListener("input", () => { paintKey(); $("r-me").textContent = $("keep").disabled ? "" : "Je hebt iets veranderd."; });
+  $("undo").addEventListener("click", () => { fillKey(); $("r-me").textContent = ""; $("naam").focus({ preventScroll: true }); });
   $("f-me").addEventListener("submit", (e) => { e.preventDefault(); send("change", picked(), $("r-me"), "Bewaard. Dit is nu jouw sleutel."); });
 
   /* Vonken kopen (in de code heten ze credits). De pakketten staan in prijzen.js, betalen gebeurt in kassa.html. */
   const { PACKS, euro, mount, sparksFor, toTill } = window.LAS_PRICES;
   const CAPS = [15, 30, 60, 0];
   $("cap").insertAdjacentHTML("beforeend", CAPS.map((n) => `<label><input type="radio" name="max" value="${n}"><span>${n ? euro(n) : "Geen"}</span></label>`).join(""));
-  let choice = PACKS[1];
   function paintBuy() {
     const amount = Number($("amount").value);
-    const { n, price, monthly } = choice;
+    const price = amount, n = sparksFor(amount);
     const cap = ik.betalen.maximum, left = cap - ik.betalen.uitgegeven / 100;
     document.querySelector(`#cap [value="${cap}"]`).checked = true;
     $("own-price").textContent = euro(amount);
@@ -186,17 +182,18 @@
     const over = cap && price > left;
     const rest = left - price;
     $("total").classList.toggle("over", !!over);
+    $("own-buy").disabled = !!over;
     $("total").textContent = over
       ? `${euro(price)} past deze maand niet binnen je maximum van ${euro(cap)}. Dan stopt de aankoop.`
-      : `${n} vonken voor ${euro(price)}${monthly ? " per maand" : ""}.${!cap ? "" : rest < PACKS[0].price ? " Daarmee zit je deze maand aan je maximum." : ` Daarna kun je deze maand nog ${euro(Math.round(rest * 100) / 100)} uitgeven.`}`;
+      : `${n} vonken voor ${euro(price)}.${!cap ? "" : rest < PACKS[0].price ? " Daarmee zit je deze maand aan je maximum." : ` Daarna kun je deze maand nog ${euro(Math.round(rest * 100) / 100)} uitgeven.`}`;
   }
-  const prices = mount($("prijzen"), { onPick: (p) => { choice = p; if (ik) paintBuy(); }, onBuy: toTill });
-  const pickOwn = () => prices.own(sparksFor(+$("amount").value), +$("amount").value);
+  const prices = mount($("prijzen"), { onBuy: toTill });
+  $("own-buy").addEventListener("click", () => toTill({ who: room.id, own: { price: +$("amount").value } }));
   $("cap").addEventListener("change", async (e) => { const r = await send("maximum", { maximum: Number(e.target.value) }, $("r-cap"), "Je maximum is bewaard."); if (!r.ok) paintBuy(); });
   $("stop").addEventListener("click", () => { $("stop").hidden = true; $("stop-yes").hidden = false; $("stop-yes").focus(); });
   $("stop-yes").addEventListener("click", async () => { const r = await send("opzeggen", {}, $("r-abo"), "Je maandpakket is opgezegd. Je vonken houd je."); if (!r.ok) $("stop-yes").hidden = false; });
-  $("amount").addEventListener("input", pickOwn);
-  for (const [id, d] of [["less", -1], ["more", 1]]) $(id).addEventListener("click", () => { $("amount").value = +$("amount").value + d; pickOwn(); });
+  $("amount").addEventListener("input", paintBuy);
+  for (const [id, d] of [["less", -1], ["more", 1]]) $(id).addEventListener("click", () => { $("amount").value = +$("amount").value + d; paintBuy(); });
 
   $("onthoud").addEventListener("change", async (e) => {
     const on = e.target.checked;

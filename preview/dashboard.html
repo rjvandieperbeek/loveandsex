@@ -11,11 +11,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; object-src 'none'">
   <meta name="description" content="Je eigen dashboard en profiel bij LoveAndSex.nl.">
   <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="account.css?v=20261224x">
-  <link rel="stylesheet" href="dashboard.css?v=20261224x">
-  <link rel="stylesheet" href="kaart.css?v=20261224x">
-  <link rel="stylesheet" href="prijzen.css?v=20261224x">
-<link rel="stylesheet" href="merk.css?v=20261224x">
+  <link rel="stylesheet" href="account.css?v=20261225a">
+  <link rel="stylesheet" href="dashboard.css?v=20261225a">
+  <link rel="stylesheet" href="kaart.css?v=20261225a">
+  <link rel="stylesheet" href="prijzen.css?v=20261225a">
+<link rel="stylesheet" href="merk.css?v=20261225a">
   <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="images/icoon-180.png">
 </head>
@@ -58,19 +58,19 @@
   <main id="prof" hidden>
   <section class="id" aria-labelledby="p-name">
     <div class="wide">
-      <h1 id="p-name" tabindex="-1"></h1><p class="soft">Jouw sleutel. Verander hem zo vaak je wilt.</p>
-      <form id="f-me">
+            <form id="f-me">
         <div class="maker">
           <div class="key" id="profkey" aria-hidden="true"></div>
           <div>
-            <p class="f"><label for="naam">Naam op je sleutel</label><input id="naam" type="text" maxlength="16" autocomplete="off" required></p>
+            <h1 id="p-name" tabindex="-1">Jouw sleutel</h1>
+            <p class="f"><label for="naam">Naam op het plaatje</label><input id="naam" type="text" maxlength="16" autocomplete="off" required></p>
             <fieldset class="moods" id="moods"><legend>Waar heb je zin in?</legend></fieldset>
           </div>
         </div>
-        <fieldset class="stones" id="stones"><legend>De deur en de steen in je sleutel</legend></fieldset>
+        <fieldset class="stones" id="stones"><legend>Wie doet er voor je open?</legend></fieldset>
         <div class="save" id="save"><button class="btn gold" id="keep" disabled>Bewaar mijn sleutel</button><button type="button" class="link" id="undo" hidden>Zet terug</button><p class="soft" id="r-me" role="status"></p></div>
       </form>
-      <dl class="stats"><div><dd id="n-left"></dd><dt>vonken over</dt></div><div><dd id="n-msg"></dd><dt>berichten gestuurd</dt></div><div><dd id="n-door"></dd><dt>deuren verder open</dt></div><div><dd id="n-fav"></dd><dt>favorieten in deze browser</dt></div></dl>
+      <div class="saldo"><p><strong id="n-left"></strong> vonken over</p><button type="button" class="btn line" id="more-sparks">Vonken bijkopen</button><p class="soft" id="n-msg"></p></div>
     </div>
   </section>
 
@@ -92,8 +92,9 @@
             <div class="pick"><button type="button" id="less" aria-label="1 euro minder">−</button><output for="amount" id="own-price"></output><button type="button" id="more" aria-label="1 euro meer">+</button></div>
             <input type="range" id="amount" min="5" max="75" step="1" value="20">
           </div>
-          <fieldset class="chips" id="cap"><legend>Mijn maximum per maand</legend></fieldset>
           <p class="total" id="total" role="status"></p>
+          <button type="button" class="btn gold" id="own-buy">Kies dit bedrag</button>
+          <fieldset class="chips" id="cap"><legend>Mijn maximum per maand</legend></fieldset>
           <p class="soft" id="r-cap" role="status"></p>
           <p class="soft" id="kassa-note"></p>
         </div>
@@ -134,13 +135,13 @@
   <footer class="foot"><p><strong>18+</strong> Alle companions zijn fictieve AI-personages.</p><nav aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><a href="mailto:contact@loveandsex.nl">Contact</a></nav></footer>
 </div>
 <main class="wait" id="wait"><p id="wait-text" role="status">Even je deur openen...</p><p id="wait-acts" hidden><button type="button" class="btn gold" id="retry">Probeer opnieuw</button></p></main>
-<script src="companions-data.js?v=20261224x"></script>
-<script src="app.js?v=20261224x"></script>
-<script src="verhalen.js?v=20261224x"></script>
-<script src="galerijen.js?v=20261224x"></script>
-<script src="sleutel.js?v=20261224x"></script>
-<script src="kaart.js?v=20261224x"></script>
-<script src="prijzen.js?v=20261224x"></script>
-<script src="dashboard.js?v=20261224x"></script>
+<script src="companions-data.js?v=20261225a"></script>
+<script src="app.js?v=20261225a"></script>
+<script src="verhalen.js?v=20261225a"></script>
+<script src="galerijen.js?v=20261225a"></script>
+<script src="sleutel.js?v=20261225a"></script>
+<script src="kaart.js?v=20261225a"></script>
+<script src="prijzen.js?v=20261225a"></script>
+<script src="dashboard.js?v=20261225a"></script>
 </body>
 </html>

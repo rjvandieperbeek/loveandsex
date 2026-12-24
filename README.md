@@ -3,7 +3,7 @@
 Premium Dutch-language AI companion platform for adults (18+).
 
 ## Current stage
-The root (`index.html`) is a Coming Soon page. The site itself is a preview in `/preview/`, protected by a login on the server. It has real accounts (PHP and MySQL, see below). The live AI chat is built for Sophie but stays off until a key is set on the server. Buying is built for Stripe but takes no real money (see Payments). The age notice is kept in sessionStorage and favourites in localStorage.
+The root (`index.html`) is a Coming Soon page with a sign-up for the opening (see Sign-up for the opening). The site itself is a preview in `/preview/`, protected by a login on the server. It has real accounts (PHP and MySQL, see below). The live AI chat is built for Sophie but stays off until a key is set on the server. Buying is built for Stripe but takes no real money (see Payments). The age notice is kept in sessionStorage and favourites in localStorage.
 
 ## Design direction
 Deep espresso / aubergine / near-black, champagne gold, ivory, editorial typography and cinematic photography. Avoid neon, vulgar styling and generic adult-site visuals.
@@ -19,7 +19,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - Sign-up asks for a date of birth; the server checks 18+ and stores only when that was checked, never the date. Older accounts are asked once. This is self-declared, not age verification.
 - New accounts must confirm their e-mail address and get 5 free credits (accounts from before 24 December 2026 keep their test credits, which also count as free). Free credits are given once per mailbox, also after deleting the account. Messages per companion are only counted with the user's consent; message text is never stored.
 - `preview/kamer.html#<slug>` (`kamer.js`, `kamer.css`) is the companion's room: one evening that moves through three places. Without an account a visitor plays the first chapter (the first place, up to the fork) after the 18+ notice; no request goes to the AI. Whoever then makes a key or signs in continues at that point (`las-hoofdstuk` in sessionStorage, and in `las-wacht` until the account is confirmed; wiped when read).
-- `preview/kaart.js` and `kaart.css` show "De kaart van vanavond" on the homepage and the dashboard: a different companion every evening, 32 prewritten cards, the same card for everyone on a day. The line in `mee` is taken along to the room.
+- `preview/kaart.js` and `kaart.css` show "De kaart van vanavond" on the dashboard: a different companion every evening, 32 prewritten cards, the same card for everyone on a day. The line in `mee` is taken along to the room.
   - `preview/avond/<slug>.json` holds everything of an evening: places, lines, sent photos, cards, game and the secret in three pieces. The format is explained at the top of `kamer.js`. Everything in it is prewritten and always free; the secret can never be missed.
   - Tone: the first evening is always *Spannend* (the normal lines). After it the visitor picks *Plagend*, *Spannend* or *Ondeugend* at the end or in the plus menu, and can switch at any time. Only the steps that differ are written again, under `standen` in the JSON; bold and suggestive is fine, nudity or explicit text is not. A typed "nee", "stop" or similar lowers the tone at once. The choice lives in the browser (`las-toon`); the rules per tone for the AI are in `api/avond.php`.
   - `spellen.js` holds the games, `leven.js` the depth, weather and sound (generated, no files). `images/avond/<photo>-ruimte.webp` and `-lijf.webp` are the background and the cut-out of a photo; the person is never distorted.
@@ -27,6 +27,13 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
   - When the companion is live, only what a visitor types goes to the AI and costs 1 credit. The page sends the place and choices as numbers; `api/avond.php` looks up the lines itself.
 - The account pages load no Analytics or other outside scripts; a Content-Security-Policy enforces that.
 - API tests: start an empty MySQL/MariaDB database (host with port), export `LAS_CONFIG`, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
+
+## Sign-up for the opening
+- The form on the public page (`coming-soon/inschrijven.js`) talks to `inschrijven/api.php`. It stands outside `/preview` because that folder has a password, but it uses `preview/api/lib.php` and the same database (table `las_opening`).
+- Only an e-mail address is asked, never a favourite companion. Someone is on the list only after confirming by mail and a click on `inschrijven/`. Every mail holds a link to leave; leaving deletes the row. Unconfirmed addresses go after seven days (`clean_up()`).
+- `consent` holds the version of the text people agreed to (`TOESTEMMING` in `api.php`). Change it together with that text. The privacy statement is `privacy.html#inschrijving`.
+- The mail for the opening does not exist yet. Send it once, only to rows with `confirmed_at`, in portions (Cloud86 allows 250 mails an hour), with the sender LoveAndSex.nl and the link to leave. Consent must stay provable for up to five years after sending, so from then on do not delete that proof when someone leaves.
+- Optional setting: `public_url`. Test: `php .github/tests/inschrijven.php http://localhost:8099/ /path/mail_file`, with the setup from Accounts.
 
 ## First meeting and blind date
 - `preview/ontmoeting.html` (five questions, then one door opens; opened from the homepage section `#test`) and `preview/blind-date.html` share `spel.js`, `spel.css` and the texts in `spel-teksten.js`. Prewritten, free, no account needed.
@@ -44,7 +51,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
   - Update `TARIEF` first when a price or model changes. `KOERS` counts a dollar as a full euro. Prices exclude VAT.
   - Grok can charge $0.05 for a request it refuses, more than one credit brings in. The pot must hold that amount before a Grok message goes out.
 - Conversation text is never stored or logged. The browser holds the history, signed by the server so it cannot be altered.
-- Tests: `NEP_AI=/path/mode php -S 127.0.0.1:8098 .github/tests/nep-ai.php` (with `PHP_CLI_SERVER_WORKERS=8`), then with the setup above but `PHP_CLI_SERVER_WORKERS=14`, an empty MariaDB database and the same `NEP_AI`: `php .github/tests/chat.php http://localhost:8099/preview/ /path/mail_file`. The test rewrites the config file, so use a copy.
+- Tests: `NEP_AI=/path/mode php -S 127.0.0.1:8098 .github/tests/nep-ai.php` (with `PHP_CLI_SERVER_WORKERS=8`), then with the setup above but `PHP_CLI_SERVER_WORKERS=60` (with fewer, simultaneous requests share a worker and those checks fail at random), an empty MariaDB database and the same `NEP_AI`: `php .github/tests/chat.php http://localhost:8099/preview/ /path/mail_file`. The test rewrites the config file, so use a copy.
 
 ## Payments
 - Flow: `prijzen.js` stores the choice in sessionStorage (`las-kassa`), `kassa.html` shows the till. `kassa.js` and `kassa.css` are the design ("Steek het licht aan": every bought vonk flies to the candle), `kassa-pagina.js` talks to the server and Stripe, `kassa-proef.js` is the pretend till that shows while no provider is connected.
@@ -69,10 +76,11 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 Profiles: `preview/companions.html?profile=<slug>` with `sophie`, `malik`, `amara`, `ravi`, `yuna`, `mateo`, `samira` and `romy`.
 
 - `companions-data.js`: all companion texts, used by the homepage and the profiles. `color`, `focus` (horizontal crop) and `hello` (first line) are used by the homepage panels.
-- `home.css` and `home.js`: the homepage only (hero chat with Sophie, portrait panels, three-question test, choice story). All replies are prewritten.
+- `home.css` and `home.js`: the homepage only (hero chat with Sophie, portrait panels, the door and the candle table under `#test`, choice story). All replies are prewritten.
 - `app.js`: shared menu, age notice, favourites and cards.
 - `favorieten.html` and `favorieten.js`: the visitor's saved favourites, read from localStorage. The heart with the counter in every header comes from `app.js`.
-- `companions.js`: the profile page and its scripted sample conversation.
+- `companions.js`: the profile page.
+- `images/kamers/`: rendered door (five angles), door leaf, candle table and key. Used by the homepage, the games, the account pages and the dashboard.
 - `gesprekken.js`: the longer scripted conversations, continuing from `opening` and `replies` in `companions-data.js`, and the follow-up of the homepage chat with Sophie.
 - `verhalen.js`: one choose-your-path evening per companion, used on the homepage and the profiles.
 - `galerijen.js`: photo galleries with a short message per photo, shown on the profile. Companions without an entry show no gallery. Files go in `preview/images/galerij/`.

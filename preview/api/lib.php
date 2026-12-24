@@ -1,5 +1,5 @@
 <?php
-/* Gedeelde onderdelen van de accounts: instellingen, database, sessies, limieten en mail.
+/* Gedeelde onderdelen van de accounts en de inschrijving (/inschrijven): antwoorden, instellingen, database, sessies, limieten en mail.
    De databasegegevens staan NIET hier, maar in private/loveandsex-config.php naast de openbare map. */
 declare(strict_types=1);
 
@@ -8,6 +8,7 @@ const COOKIE_PENDING = 'las_wacht';
 const COOKIE_YOUNG = 'las_later';
 const COOKIE_PATH = '/preview/';
 const TERMS = '2026-12-24';
+const OPENING_WACHT = 7 * 86400; /* zo lang kun je een inschrijving bevestigen */
 const TABLE = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
 const COMPANIONS = ['sophie', 'romy', 'malik', 'amara', 'ravi', 'yuna', 'mateo', 'samira'];
 const MOODS = ['verras', 'rust', 'spanning', 'lachen'];
@@ -19,6 +20,41 @@ final class Refused extends Exception
     {
         parent::__construct($message);
     }
+}
+
+/* Stuurt het antwoord, en laat daarna pas de mail versturen: zo is het tempo altijd gelijk. */
+function answer(array $data, int $status = 200, ?callable $after = null): never
+{
+    http_response_code($status);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    if ($after) {
+        foreach (['litespeed_finish_request', 'fastcgi_finish_request'] as $finish) {
+            if (function_exists($finish)) {
+                $finish();
+                break;
+            }
+        }
+        $after();
+    }
+    exit;
+}
+
+function text(array $in, string $key, int $max = 200): string
+{
+    $value = $in[$key] ?? '';
+    if (!is_string($value) || strlen($value) > $max * 4 || !mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > $max) {
+        throw new Refused(400, 'input', 'Dit is te lang of niet leesbaar.', $key);
+    }
+    return $value;
+}
+
+function email(array $in): string
+{
+    $mail = mb_strtolower(trim(text($in, 'mail', 190)));
+    if (!filter_var($mail, FILTER_VALIDATE_EMAIL)) {
+        throw new Refused(400, 'input', 'Vul een geldig e-mailadres in, zoals naam@voorbeeld.nl.', 'mail');
+    }
+    return $mail;
 }
 
 function config(): array
@@ -69,7 +105,7 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
-        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 5) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 6) {
             upgrade($db);
         }
         return;
@@ -104,7 +140,8 @@ function schema(PDO $db): void
 /* Versie 2: wanneer de leeftijd is gecontroleerd. De geboortedatum zelf wordt nooit bewaard.
    Versie 3: de AI-chat. Alleen aantallen en tijden, nooit tekst en nooit met welk personage.
    Versie 4: gratis en betaalde credits apart, en de potjes voor de AI-kosten. Alles van voor die tijd, ook de testcredits, telt als gratis.
-   Versie 5: bestellingen en abonnementen. Wist iemand het account, dan blijft de bestelling zonder naam staan voor de boekhouding. */
+   Versie 5: bestellingen en abonnementen. Wist iemand het account, dan blijft de bestelling zonder naam staan voor de boekhouding.
+   Versie 6: de lijst voor de opening, van de openbare pagina. Staat los van de accounts. */
 function upgrade(PDO $db): void
 {
     $columns = function (string $table, array $list) use ($db) {
@@ -146,7 +183,10 @@ function upgrade(PDO $db): void
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT UNSIGNED NULL, pack TINYINT NOT NULL, provider VARCHAR(16) NOT NULL, ref VARCHAR(120) NOT NULL UNIQUE,
         test TINYINT NOT NULL, state VARCHAR(8) NOT NULL, created_at BIGINT NOT NULL, ends_at BIGINT NULL,
         FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE SET NULL)" . TABLE);
-    $db->exec('INSERT INTO las_meta (version) VALUES (5)');
+    $db->exec('CREATE TABLE IF NOT EXISTS las_opening (
+        email VARCHAR(190) PRIMARY KEY, code CHAR(64) NOT NULL UNIQUE, consent VARCHAR(16) NOT NULL, asked_at BIGINT NOT NULL,
+        confirmed_at BIGINT NULL, INDEX (confirmed_at, asked_at))' . TABLE);
+    $db->exec('INSERT INTO las_meta (version) VALUES (6)');
 }
 
 /* Eén code per mailbox: naam+iets@ telt als naam@, en bij Gmail tellen punten niet mee. */
@@ -317,6 +357,7 @@ function clean_up(): void
     run('DELETE FROM las_gifts WHERE at < ?', [$now - 365 * 86400]);
     run("DELETE FROM las_orders WHERE state IN ('open', 'mislukt') AND created_at < ?", [$now - 30 * 86400]);
     run('DELETE FROM las_users WHERE confirmed_at IS NULL AND created_at < ?', [$now - 2 * 86400]);
+    run('DELETE FROM las_opening WHERE confirmed_at IS NULL AND asked_at < ?', [$now - OPENING_WACHT]);
 }
 
 /* De link wijst altijd naar de eigen site en staat achter een #, zodat hij niet in serverlogboeken komt. */
@@ -325,15 +366,15 @@ function link_to(string $hash): string
     return (config()['site_url'] ?? 'https://loveandsex.nl/preview/') . "account.html#$hash";
 }
 
-function send_mail(string $to, string $subject, string $text): void
+function send_mail(string $to, string $subject, string $text, string $name = 'LAS'): void
 {
     $from = config()['mail_from'] ?? 'noreply@loveandsex.nl';
     if (isset(config()['mail_file'])) {
-        file_put_contents(config()['mail_file'], json_encode([$to, $subject, $text]) . "\n", FILE_APPEND);
+        file_put_contents(config()['mail_file'], json_encode([$to, $subject, $text, $name]) . "\n", FILE_APPEND);
         return;
     }
     $headers = [
-        'From' => "LAS <$from>", 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8',
+        'From' => "$name <$from>", 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8',
         'Content-Transfer-Encoding' => 'base64', 'Auto-Submitted' => 'auto-generated',
     ];
     if (!@mail($to, mb_encode_mimeheader($subject, 'UTF-8', 'B'), chunk_split(base64_encode($text)), $headers, "-f$from")) {

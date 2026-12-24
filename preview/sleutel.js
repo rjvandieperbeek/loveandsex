@@ -15,43 +15,27 @@ window.LAS_KEY = (() => {
   const DOORS = window.COMPANIONS.map((c) => ({ id: c.id, name: c.name, color: c.color, hello: c.hello, ...EXTRA[c.id] }));
   const door = (id) => DOORS.find((d) => d.id === id) || DOORS[0];
 
-  /* De stemming bepaalt het oog van de sleutel (tekening in een vlak van 100 bij 100). */
+  /* Waar iemand zin in heeft. */
   const MOODS = [
-    { id: "verras", name: "Verras me", say: "Laat dat maar aan mij over.", path: "M50 88S10 66 10 38A20 20 0 0 1 50 27 20 20 0 0 1 90 38C90 66 50 88 50 88Z" },
-    { id: "rust", name: "Rust", say: "Dan doen we vanavond niets te snel.", path: "M62 10A41 41 0 1 0 90 64 34 34 0 0 1 62 10Z" },
-    { id: "spanning", name: "Spanning", say: "Ik hoopte al dat je dat zou zeggen.", path: "M52 6C56 30 86 38 86 64A36 32 0 0 1 14 64C14 48 26 40 30 24 40 30 42 38 42 44 50 36 54 22 52 6Z" },
-    { id: "lachen", name: "Lachen", say: "Goed. Ik begin, jij wint.", path: "M50 6 62 35 94 38 70 59 78 91 50 74 22 91 30 59 6 38 38 35Z" }
+    { id: "verras", name: "Verras me", say: "Laat dat maar aan mij over." },
+    { id: "rust", name: "Rust", say: "Dan doen we vanavond niets te snel." },
+    { id: "spanning", name: "Spanning", say: "Ik hoopte al dat je dat zou zeggen." },
+    { id: "lachen", name: "Lachen", say: "Goed. Ik begin, jij wint." }
   ];
   const mood = (id) => MOODS.find((m) => m.id === id) || MOODS[0];
   const moodChoices = (name, chosen) => MOODS.map((m) =>
-    `<label><input type="radio" name="${name}" value="${m.id}"${m.id === chosen ? " checked" : ""}><svg viewBox="-4 -4 108 108" aria-hidden="true"><path d="${m.path}"/></svg>${m.name}</label>`).join("");
+    `<label><input type="radio" name="${name}" value="${m.id}"${m.id === chosen ? " checked" : ""}><span>${m.name}</span></label>`).join("");
 
-  /* Tekent of verandert de sleutel in box. Elke letter van de naam geeft een tand met een eigen lengte. */
-  const TEETH = 9;
-  const drawKey = (box, name, moodId, doorId) => {
-    if (!box.firstChild) box.innerHTML = `<svg viewBox="0 0 430 124" aria-hidden="true">
-      <rect x="104" y="54" width="318" height="16" rx="5" fill="url(#goud)"/>
-      ${Array.from({ length: TEETH }, (_, i) => `<rect class="tooth" x="${300 + i * 12.5}" y="66" width="10" height="5" rx="1.5" fill="url(#goud)"/>`).join("")}
-      <rect x="122" y="40" width="164" height="44" rx="9" fill="url(#goud)" stroke="#7b5226"/><rect x="127" y="45" width="154" height="34" rx="6" fill="none" stroke="#7b5226" stroke-opacity=".55"/>
-      <text x="204" y="71" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="600" font-size="24" fill="#3a200f"></text>
-      <g transform="translate(8 8) scale(1.06)"><g class="bow"><path fill="none" stroke="url(#goud)" stroke-width="13" stroke-linejoin="round"/></g><circle class="gem" cx="50" cy="55" r="9" stroke="#f4d797" stroke-width="3"/></g></svg>`;
-    const m = mood(moodId);
-    const letters = [...name.toLowerCase()];
-    const len = (i) => letters.length ? 9 + (letters[i % letters.length].codePointAt(0) * 7 + i * i * 5 + letters.length * 3) % 28 : 5;
-    box.querySelectorAll(".tooth").forEach((t, i) => { t.style.height = `${len(i)}px`; });
-    const text = box.querySelector("text");
+  /* De kleur van de steen in de sleutel, per deur. */
+  const STONES = { sophie: "#d98a4e", romy: "#6f9a3a", malik: "#7d5fc0", amara: "#d3a02a", ravi: "#c03a58", yuna: "#33987f", mateo: "#3f77bd", samira: "#c04a90" };
+  /* De koperen sleutel is een foto (images/kamers/sleutel.webp). De naam op het plaatje en de steen liggen er als tekst en kleur overheen. */
+  const drawKey = (box, name, doorId) => {
+    if (!box.firstChild) box.innerHTML = '<img src="images/kamers/sleutel.webp" width="1400" height="900" alt=""><i></i><b></b>';
+    const text = box.querySelector("b");
     text.textContent = name || "jouw naam";
-    text.setAttribute("fill-opacity", name ? 1 : .5);
-    text.setAttribute("font-size", name.length > 9 ? 230 / name.length : 24);
-    const bow = box.querySelector(".bow");
-    if (bow.firstChild.getAttribute("d") !== m.path) {
-      const fresh = bow.cloneNode(true);
-      fresh.firstChild.setAttribute("d", m.path);
-      bow.replaceWith(fresh);
-    }
-    const gem = box.querySelector(".gem");
-    gem.setAttribute("fill", door(doorId).color);
-    gem.setAttribute("cx", m.id === "rust" ? 72 : 50);
+    text.style.opacity = name ? "" : ".5";
+    text.style.setProperty("--k", Math.min(1, 12 / text.textContent.length));
+    box.style.setProperty("--steen", STONES[doorId]);
   };
 
   const KNOCKER = '<svg class="knocker" viewBox="0 0 60 72" aria-hidden="true"><circle cx="30" cy="12" r="7"/><path d="M30 64S9 51 9 34a11 11 0 0 1 21-5 11 11 0 0 1 21 5c0 17-21 30-21 30Z"/></svg>';

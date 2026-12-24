@@ -38,6 +38,19 @@ footer strong{margin-right:6px;color:var(--gold)}
 footer a{padding:10px 0;color:inherit;text-underline-offset:4px}
 footer nav{display:flex;flex-wrap:wrap;gap:0 26px}
 
+/* Inschrijven voor de opening, ook op /inschrijven */
+form{max-width:560px;margin-top:22px}
+label{display:block;margin-bottom:10px;font:500 1.5rem/1.2 var(--serif)}
+form div{display:flex;gap:10px}
+input{flex:1;min-height:54px;padding:10px 18px;border:0;border-radius:14px;background:rgba(22,11,10,.86);box-shadow:inset 0 0 0 1px rgba(248,226,190,.5);color:var(--ivory);font:inherit}
+input::placeholder{color:#b7a596;opacity:1}input[aria-invalid=true]{box-shadow:inset 0 0 0 2px #ffb494}
+form button,.goud{display:inline-block;min-height:54px;padding:14px 24px;border-radius:14px;background:radial-gradient(90% 130% at 50% 115%,#ffeec4,#e6c07f 45%,#cfa062);box-shadow:inset 0 1px rgba(255,246,222,.8),0 8px 26px -4px rgba(236,178,96,.42);color:#24140d;font-weight:600;text-decoration:none}
+form button:hover,.goud:hover{color:#24140d;filter:brightness(1.07)}form button:disabled{opacity:.65;cursor:default}
+#mail-fout{color:#ffc9b0}#mail-fout:not(:empty){margin-top:8px}
+.klein{margin-top:12px;color:var(--soft);font-size:.95rem}.klein a{color:inherit;text-underline-offset:4px}
+.klaar{max-width:560px;margin-top:26px}.klaar h2{margin:0 0 6px;font:500 1.5rem/1.2 var(--serif)}
+.lijst .text>p{max-width:33em;margin-top:16px;font-size:1.15rem}.lijst .text .goud,.lijst .text form{margin-top:26px}
+
 /* Privacyverklaring */
 .privacy .brand{color:inherit;text-decoration:none}
 .privacy main{display:block;padding-block:40px 64px}
@@ -59,7 +72,10 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 26px}
   .text{width:100%}
   h1{font-size:clamp(2.7rem,12.5vw,4.6rem)}
   .chat{margin-top:22px}.bubble{font-size:1.1rem}
-  .intro{margin-top:6px;font-size:1rem}
+  main:has(#lijst,.klaar){padding-top:min(56vw,30svh)}.intro{display:none}
+  form div{flex-direction:column}input{flex:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:350px){.brand img{height:26px}header{gap:8px}header p+p{padding-inline:12px}}
+[hidden]{display:none!important}button#again[hidden]{display:block!important}
+h1:focus,.klaar:focus{outline:0}

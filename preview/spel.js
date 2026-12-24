@@ -9,7 +9,7 @@ let beurt=0;const wacht=ms=>{const b=beurt;return new Promise(r=>setTimeout(()=>
 const toon=(klas,tint,html)=>{T.className=klas;T.style.setProperty('--tint',tint);T.innerHTML=html;scrollTo(0,0)};
 const focus=s=>q(s)?.focus({preventScroll:true});
 const zin=t=>t.split(' ').map((w,i)=>`<span style="animation-delay:${i*70}ms">${esc(w)}</span>`).join(' ');
-const deur=(w,k='')=>`<span class="deur ${k}" style="--k:${w.kleur};--x:${w.x}"><img src="images/companions/${w.id}-640.webp" alt=""><span class="blad"><i></i><i></i><b></b></span></span>`;
+const deur=(w,k='')=>`<span class="deur ${k}" style="--k:${w.kleur};--x:${w.x}"><img src="images/companions/${w.id}-640.webp" alt=""><span class="blad"></span></span>`;
 const mag=f=>WIE.filter(w=>f==='alle'||(f==='man')===w.man);
 const telklas=n=>n===3?'drie':n===5?'vijf':'';
 const filterVeld=(vraag,f,o)=>`<fieldset><legend>${vraag}</legend><div class="kies" id="filter">${o.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${v===f}">${t}</button>`).join('')}</div></fieldset>`;

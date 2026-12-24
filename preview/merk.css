@@ -1,17 +1,18 @@
 /* Logo, menubalk en knoppen (kaarslichtstijl). Laadt als laatste op elke pagina en gaat dus voor op de knoppen in de andere stylesheets. */
 :root{--vlam:radial-gradient(120% 130% at 50% 115%,#fff0cd,#efc983 42%,#cf9a55);--gloed:0 6px 30px rgba(236,178,96,.36),inset 0 1px rgba(255,250,235,.65);--balk:#1c100e}
 
+.burger{border:0;background:none}
 .brand{flex:none}.brand img{display:block;width:auto;height:38px}
 
 /* Hoofdknop: licht van onderen op, feller als je erop wijst */
-.btn,.goud,.lijn,.burger{border:0;border-radius:14px;transition:box-shadow .25s,transform .25s,background-color .2s}
+.btn,.goud,.lijn{border:0;border-radius:14px;transition:box-shadow .25s,transform .25s,background-color .2s}
 .btn.gold,.btn-gold,.goud{background:var(--vlam);color:#24140d;box-shadow:var(--gloed)}
 .btn.gold:hover,.btn-gold:hover,.goud:hover{background:var(--vlam);box-shadow:0 8px 46px rgba(244,190,108,.68),inset 0 1px rgba(255,250,235,.8);transform:translateY(-1px)}
 .btn.small,.btn-small{border-radius:11px}
 
 /* Tweede knop en antwoorden: donker hout dat warm wordt */
-.btn.line,.btn-line,.lijn,.burger,.replies button,.replies a,.zinnen button,.cookies div button{border:0;background:rgba(74,42,32,.9);color:#f8eee2;box-shadow:inset 0 1px rgba(255,235,205,.13)}
-.btn.line:hover,.btn-line:hover,.lijn:hover,.burger:hover,.replies button:hover,.replies a:hover,.zinnen button:hover,.cookies div button:hover{background:radial-gradient(100% 160% at 50% 130%,#a3683a,#5a3226 70%)}
+.btn.line,.btn-line,.lijn,.replies button,.replies a,.zinnen button,.cookies div button{border:0;background:rgba(74,42,32,.9);color:#f8eee2;box-shadow:inset 0 1px rgba(255,235,205,.13)}
+.btn.line:hover,.btn-line:hover,.lijn:hover,.replies button:hover,.replies a:hover,.zinnen button:hover,.cookies div button:hover{background:radial-gradient(100% 160% at 50% 130%,#a3683a,#5a3226 70%)}
 .replies button,.replies a,.zinnen button,.cookies div button{border-radius:14px}
 .btn:disabled,.goud:disabled,.lijn:disabled{box-shadow:none;transform:none}
 .stuur,.stuur:hover{background:var(--vlam)}
