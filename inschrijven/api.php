@@ -43,7 +43,11 @@ function sign_up(array $in): never
             . "Heb jij dit niet ingevuld? Dan hoef je niets te doen.\n\n$leave"
         : "Hoi,\n\nJe hebt dit adres nog een keer ingevuld op LoveAndSex.nl. Je stond al op de lijst, dus je hoeft niets te doen. Je krijgt één mail als we opengaan.\n\n$leave";
     $subject = $row['confirmed_at'] === null ? 'Je inschrijving bevestigen' : 'Je inschrijving staat al klaar';
-    answer(['ok' => true], after: fn () => send_mail($mail, $subject, "$text\n\nLoveAndSex.nl\ncontact@loveandsex.nl", 'LoveAndSex.nl'));
+    /* Hier versturen we eerst en antwoorden we daarna: lukt het niet, dan moet iemand dat weten. Elk adres krijgt een mail, dus het tempo verraadt niets. */
+    if (!send_mail($mail, $subject, "$text\n\nLoveAndSex.nl\ncontact@loveandsex.nl", 'LoveAndSex.nl')) {
+        throw new Refused(503, 'mail', 'De mail versturen lukt nu even niet. Probeer het later nog eens.');
+    }
+    answer(['ok' => true]);
 }
 
 function code(array $in): string
