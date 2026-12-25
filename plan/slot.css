@@ -1,0 +1,14 @@
+@font-face{font-family:"Playfair Display";src:url(../coming-soon/playfair-display-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(../coming-soon/dm-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+html{background:#160d0c}
+body{margin:0;background:#160d0c;color:#f8eee2;font:400 1.08rem/1.6 "DM Sans",system-ui,sans-serif}
+#slot{display:grid;align-content:center;justify-items:start;gap:22px;box-sizing:border-box;width:min(440px,100%);min-height:100svh;margin:auto;padding:32px 20px}
+#slot[hidden],#deur[hidden]{display:none}
+#slot img{width:auto;height:38px}
+#slot h1{margin:14px 0 0;font:500 2.3rem/1.15 "Playfair Display",Georgia,serif}
+#deur{display:grid;gap:14px;width:100%}
+#deur input{box-sizing:border-box;width:100%;min-height:52px;padding:10px 16px;border:1px solid #8a6450;border-radius:10px;background:#2a1613;color:inherit;font:inherit;letter-spacing:.06em;text-transform:uppercase}
+#deur button{min-height:52px;border:0;border-radius:10px;background:#e0bb7e;color:#2b1712;font:600 1.08rem "DM Sans",system-ui,sans-serif;cursor:pointer}
+#deur button:disabled{opacity:.7}
+#deur p{min-height:1.6em;margin:0;color:#f3b9a0}
+#slot :focus-visible{outline:2px solid #e0bb7e;outline-offset:3px}

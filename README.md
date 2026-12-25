@@ -66,6 +66,9 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - Before real payments: written approval from Stripe for this kind of site, and separately for iDEAL | Wero (own ban on adult content); webhook with `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid` and `customer.subscription.deleted`; what happens to vonken after a refund or chargeback; Apple Pay domain; VAT; terms, privacy statement, withdrawal text and cancelling checked by a lawyer; company details on the site.
 - Tests: `NEP_STRIPE=/path/stand PHP_CLI_SERVER_WORKERS=8 php -S 127.0.0.1:8097 .github/tests/nep-stripe.php`, then with the setup from Accounts (at least 9 workers, an empty database, a copy of the config): `NEP_STRIPE=/path/stand NEP_STRIPE_POORT=8097 php .github/tests/betalen.php http://localhost:8099/preview/ /path/mail_file`.
 
+## Private page
+`plan/` is a private page outside `/preview`, not linked anywhere and not for search engines. Its content is encrypted in `inhoud.bin` and opens only in the browser with a code. This repository is public: never commit the readable source, the code or a description of the content. Both are kept in the project's own files, with the script that builds `inhoud.bin`. To withdraw access, build it again with a new code.
+
 ## Important
 - AI companions are fictional adult characters.
 - Never commit API keys, passwords, database credentials, private user data, or chat logs.
