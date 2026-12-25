@@ -1,4 +1,5 @@
-/* Verbindt de kassa met de server. Wat er gekocht wordt staat in sessionStorage (las-kassa: { wie, pakket } of { wie, bedrag }).
+/* Verbindt de kassa met de server. Wat er gekocht wordt staat in sessionStorage (las-kassa: { wie, pakket }, { wie, bedrag } of { wie, avond: true }).
+   Met avond koopt iemand een Avond voor drie, en gaat na het betalen terug naar samen.html.
    Met brief: true komt iemand van "Jouw eerste zin" (brief.js) en gaat die na het betalen terug naar de kamer.
    Met wie iemand praat gaat niet naar de server en niet naar Stripe. */
 (() => {
@@ -61,32 +62,35 @@
     if (nr) {
       history.replaceState(null, "", location.pathname);
       back = await api("bestelling", { nr });
-      if (back.ok && back.stand === "wacht") { stop("Je bank is nog bezig. Zodra de betaling binnen is, staan je vonken op je account. Je hoeft niets te doen."); return; }
-      if (back.ok && back.stand === "onbekend") { stop("We kunnen je betaling nog niet nakijken. Is er betaald, dan komen je vonken er vanzelf bij."); return; }
+      if (back.ok && back.stand === "wacht") { stop("Je bank is nog bezig. Zodra de betaling binnen is, staat je aankoop op je account. Je hoeft niets te doen."); return; }
+      if (back.ok && back.stand === "onbekend") { stop("We kunnen je betaling nog niet nakijken. Is er betaald, dan komt je aankoop er vanzelf bij."); return; }
       if (back.ok && back.stand !== "betaald") note = "Er is niets afgeschreven. Probeer het gerust opnieuw.";
     }
     const paid = back?.ok && back.stand === "betaald";
-    if (paid) pick = { ...pick, pakket: back.bestelling.pakket, bedrag: back.bestelling.pakket === null ? back.bestelling.bedrag / 100 : undefined };
+    if (paid && back.bestelling.wat === "avond") pick = { wie: "romy", avond: true };
+    else if (paid) pick = { ...pick, pakket: back.bestelling.pakket, bedrag: back.bestelling.pakket === null ? back.bestelling.bedrag / 100 : undefined };
     if (!pick && !back?.error) { location.replace(profile); return; }
-    const own = Number.isInteger(pick?.bedrag);
-    const r = paid || back?.error ? back : await api("koop", own ? { bedrag: pick.bedrag } : { pakket: pick.pakket });
+    const evening = pick?.avond === true;
+    const own = !evening && Number.isInteger(pick?.bedrag);
+    const r = paid || back?.error ? back : await api("koop", evening ? { avond: true } : own ? { bedrag: pick.bedrag } : { pakket: pick.pakket });
     if (r.error === "login") {
       signedIn(false);
       location.replace(`account.html${window.LAS.signedIn ? "" : "#registreren"}`);
       return;
     }
     if (r.error === "age") { location.replace("account.html#leeftijd"); return; }
+    if (r.error === "bezit") { go("samen.html"); return; }
     if (!r.ok) { forget(); stop(r.message); return; }
 
-    const p = own ? { name: "Jouw eigen bedrag", n: sparksFor(pick.bedrag), price: pick.bedrag } : PACKS[pick.pakket];
+    const p = evening ? { avond: true, name: "Eén avond met Romy", n: 200, price: 7.99 } : own ? { name: "Jouw eigen bedrag", n: sparksFor(pick.bedrag), price: pick.bedrag } : PACKS[pick.pakket];
     const c = people.find((x) => x.id === pick.wie) || people.find((x) => x.id === r.ik.deur);
     const cents = Math.round(p.price * 100);
     let order = r.nr;
     document.getElementById("wait").hidden = true; root.hidden = false;
-    const letter = pick.brief === true, room = window.LAS.talkLink(c.id), done = () => { forget(); if (letter) unseal(); };
+    const letter = pick.brief === true, room = evening ? "samen.html" : window.LAS.talkLink(c.id), done = () => { forget(); if (letter) unseal(); };
     if (paid) done();
     window.LAS_KASSA.open(root, {
-      ...p, who: { id: c.id, name: c.name }, photo: scene(c.id, own ? 1 : pick.pakket), have: r.ik.credits, paid, note, proef: !!r.voorbeeld, test: !!r.test, rest: restLine(r.ik.betalen, cents),
+      ...p, who: { id: c.id, name: c.name }, photo: scene(c.id, own || evening ? 1 : pick.pakket), have: r.ik.credits, paid, note, proef: !!r.voorbeeld, test: !!r.test, rest: restLine(r.ik.betalen, cents),
       pay: paid ? null : r.voorbeeld ? window.LAS_PROEF({ euro, price: p.price, monthly: p.monthly }) : stripePay(r.venster, cents),
       before: async () => {
         if (r.voorbeeld) return { ok: true };
@@ -94,15 +98,15 @@
         return a.ok ? a : { fout: a.message };
       },
       check: async () => {
-        if (r.voorbeeld) { done(); return { ok: true, have: r.ik.credits + p.n }; }
+        if (r.voorbeeld) { done(); return { ok: true, have: r.ik.credits + (evening ? 0 : p.n) }; }
         for (let i = 0; i < 4; i++) {
           const s = await api("bestelling", { nr: order });
           if (s.ok && s.stand === "betaald") { done(); return { ok: true, have: s.ik.credits }; }
           await new Promise((k) => { setTimeout(k, 1500); });
         }
-        return { fout: "Je betaling is nog onderweg. Betaal niet opnieuw: zodra hij binnen is, staan je vonken op je account." };
+        return { fout: "Je betaling is nog onderweg. Betaal niet opnieuw: zodra hij binnen is, staat je aankoop op je account." };
       },
-      back: () => go(letter ? room : profile), sparks: () => go(profile), talk: () => go(room)
+      back: () => go(letter || evening ? room : profile), sparks: () => go(profile), talk: () => go(room)
     });
     if (letter) {
       root.querySelector(".terug").textContent = "Terug naar je brief";

@@ -6,6 +6,7 @@ window.LAS_KASSA = (() => {
   const HALLO = {
     sophie: "Daar ben je. Nu kan ik je eindelijk goed zien.",
     romy: "Zo. Licht aan, deur op slot. Jij mag beginnen.",
+    avond: "Zo. Licht aan, deur op slot. Haal je partner er maar bij.",
     malik: "Mooi. Nu hoor je alleen ons nog.",
     amara: "Blijf zo staan. Precies in dit licht.",
     ravi: "Volle zaal! Oké, één persoon. Maar wel de goede.",
@@ -60,7 +61,7 @@ window.LAS_KASSA = (() => {
     requestAnimationFrame(frame);
   });
 
-  /* order: { name, n, price, monthly, who: { id, name }, photo, have (vonken nu), rest (regel over het maximum), proef, test, paid (al betaald: meteen het licht)
+  /* order: { avond (Avond voor drie: één avond in plaats van vonken), name, n, price, monthly, who: { id, name }, photo, have (vonken nu), rest (regel over het maximum), proef, test, paid (al betaald: meteen het licht)
      pay: { mount, confirm }, before() vlak voor het betalen, check() geeft na afloop { ok, have, fout }, back(), talk() } */
   const open = async (root, o) => {
     const { euro } = window.LAS_PRICES;
@@ -72,21 +73,21 @@ window.LAS_KASSA = (() => {
     root.innerHTML = `<div class="beeld">${img("donker", "")}${img("licht", o.who.name)}<div class="kaars" aria-hidden="true"><i class="bord"></i><i class="was"></i><i class="pit"></i><i class="kool"></i><i class="vlam"></i></div><p class="zin"></p></div>
       <div class="bon">
         <form class="koop" novalidate>
-          <button type="button" class="terug">Terug naar de prijzen</button>
-          ${o.proef ? '<p class="proef">Voorbeeld: er wordt niets betaald en je krijgt geen echte vonken.</p>' : o.test ? '<p class="proef">Testkassa: er gaat geen echt geld om. Betaal met kaart 4242 4242 4242 4242, een datum in de toekomst en drie cijfers naar keuze.</p>' : ""}
+          <button type="button" class="terug">${o.avond ? "Terug naar jullie avond" : "Terug naar de prijzen"}</button>
+          ${o.proef ? '<p class="proef">Voorbeeld: er wordt niets betaald en je krijgt ${o.avond ? "nog geen echte avond" : "geen echte vonken"}.</p>' : o.test ? '<p class="proef">Testkassa: er gaat geen echt geld om. Betaal met kaart 4242 4242 4242 4242, een datum in de toekomst en drie cijfers naar keuze.</p>' : ""}
           <h1 tabindex="-1">Steek het licht aan</h1>
-          <p class="wat"><b>${o.name}</b>, en ${o.who.name} zit al klaar.</p>
-          <p class="som"><span>${nf.format(o.n)} vonken${o.monthly ? ", elke maand" : ""}<small>1 vonk = 1 bericht, bij alle acht</small></span><span><strong>${euro(o.price)}</strong> <small>${o.monthly ? "per maand" : "één keer"}</small></span></p>
+          <p class="wat"><b>${o.name}</b>${o.avond ? ". Ze schenkt nog iets in." : `, en ${o.who.name} zit al klaar.`}</p>
+          <p class="som"><span>${o.avond ? "Alle rondes<small>Voor jullie samen, zo vaak je wilt</small>" : `${nf.format(o.n)} vonken${o.monthly ? ", elke maand" : ""}<small>1 vonk = 1 bericht, bij alle acht</small>`}</span><span><strong>${euro(o.price)}</strong> <small>${o.monthly ? "per maand" : "één keer"}</small></span></p>
           <div class="venster"></div>
-          <label class="akkoord"><input type="checkbox" id="kassa-akkoord"><span>Zet mijn vonken meteen klaar. Ik weet dat ik ze daarna niet meer kan teruggeven.${o.monthly ? ` Er gaat elke maand ${euro(o.price)} af tot ik opzeg, en dat kan altijd op mijn profiel.` : ""}</span></label>
+          <label class="akkoord"><input type="checkbox" id="kassa-akkoord"><span>${o.avond ? "Zet onze avond meteen klaar. Ik weet dat ik hem daarna niet meer kan teruggeven." : "Zet mijn vonken meteen klaar. Ik weet dat ik ze daarna niet meer kan teruggeven."}${o.monthly ? ` Er gaat elke maand ${euro(o.price)} af tot ik opzeg, en dat kan altijd op mijn profiel.` : ""}</span></label>
           <div class="voet"><p class="melding" role="alert"></p><button class="btn gold betaal koud">Betaal ${euro(o.price)}${per}</button></div>
           <p class="klein">${o.rest ? `${o.rest} ` : ""}Je betaling loopt via Stripe. Wij zien je kaart- en bankgegevens niet.</p>
         </form>
         <div class="dank" hidden>
-          <p class="teller" aria-hidden="true">0</p>
-          <h1 tabindex="-1">vonken voor jou</h1>
+          ${o.avond ? "" : '<p class="teller" aria-hidden="true">0</p>'}
+          <h1 tabindex="-1">${o.avond ? "De avond is van jullie" : "vonken voor jou"}</h1>
           <p class="wat" role="status"></p>
-          <div class="na"><button type="button" class="btn gold praat">Ga naar ${o.who.name}</button><button type="button" class="btn line verder">Bekijk mijn vonken</button></div>
+          <div class="na"><button type="button" class="btn gold praat">${o.avond ? "Speel verder" : `Ga naar ${o.who.name}`}</button><button type="button" class="btn line verder">${o.avond ? "Naar mijn profiel" : "Bekijk mijn vonken"}</button></div>
         </div>
       </div><canvas class="vonken" aria-hidden="true"></canvas>`;
     const $ = (s) => root.querySelector(s);
@@ -99,14 +100,16 @@ window.LAS_KASSA = (() => {
       $(".koop").hidden = true; $(".dank").hidden = false;
       root.scrollIntoView({ block: "start" });
       $(".dank h1").focus({ preventScroll: true });
-      const start = have - o.n;
+      const start = o.avond ? 0 : have - o.n;
+      if (o.avond) root.style.setProperty("--c", .9);
       await fly($(".vonken"), from, wick, o.n, (k) => {
+        if (o.avond) { if (k > o.n * .12 && root.dataset.stap !== "aan") step("aan"); return; }
         $(".teller").textContent = nf.format(k);
         root.style.setProperty("--c", height(start + o.n * k / o.n));
         if (k > o.n * .12 && root.dataset.stap !== "aan") step("aan");
       });
-      $(".zin").textContent = HALLO[o.who.id];
-      $(".dank .wat").textContent = `${o.proef ? "Zo ziet het er straks uit na een echte betaling. " : o.test ? "Testbetaling gelukt, er is geen echt geld afgeschreven. " : `${euro(o.price)}${per} betaald. `}${start > 0 ? `Samen met wat je al had, zijn het er nu ${nf.format(have)}.` : `Ze staan op je account.`}`;
+      $(".zin").textContent = HALLO[o.avond ? "avond" : o.who.id];
+      $(".dank .wat").textContent = `${o.proef ? "Zo ziet het er straks uit na een echte betaling. " : o.test ? "Testbetaling gelukt, er is geen echt geld afgeschreven. " : `${euro(o.price)}${per} betaald. `}${o.avond ? "Hij blijft op je profiel staan." : start > 0 ? `Samen met wat je al had, zijn het er nu ${nf.format(have)}.` : `Ze staan op je account.`}`;
       step("klaar");
     };
 

@@ -126,7 +126,7 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
-        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 6) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 7) {
             upgrade($db);
         }
         return;
@@ -163,7 +163,8 @@ function schema(PDO $db): void
    Versie 4: gratis en betaalde credits apart, en de potjes voor de AI-kosten. Alles van voor die tijd, ook de testcredits, telt als gratis.
    Sinds 25 december 2026 geven we geen gratis credits meer. las_gifts (codes van wie ze kreeg) loopt vanzelf leeg, zie clean_up().
    Versie 5: bestellingen en abonnementen. Wist iemand het account, dan blijft de bestelling zonder naam staan voor de boekhouding.
-   Versie 6: de lijst voor de opening, van de openbare pagina. Staat los van de accounts. */
+   Versie 6: de lijst voor de opening, van de openbare pagina. Staat los van de accounts.
+   Versie 7: Avond voor drie (samen.php): de lopende avonden, welke avond iemand heeft gekocht, en de knop voor ronde 4. */
 function upgrade(PDO $db): void
 {
     $columns = function (string $table, array $list) use ($db) {
@@ -204,7 +205,16 @@ function upgrade(PDO $db): void
     $db->exec('CREATE TABLE IF NOT EXISTS las_opening (
         email VARCHAR(190) PRIMARY KEY, code CHAR(64) NOT NULL UNIQUE, consent VARCHAR(16) NOT NULL, asked_at BIGINT NOT NULL,
         confirmed_at BIGINT NULL, INDEX (confirmed_at, asked_at))' . TABLE);
-    $db->exec('INSERT INTO las_meta (version) VALUES (6)');
+    $db->exec("CREATE TABLE IF NOT EXISTS las_avonden (
+        id CHAR(32) PRIMARY KEY, link CHAR(64) NULL UNIQUE, code CHAR(64) NULL UNIQUE, token_n CHAR(64) NOT NULL, token_d CHAR(64) NULL,
+        naam_n VARCHAR(16) NOT NULL, naam_d VARCHAR(16) NULL, stand TEXT NOT NULL, rev INT UNSIGNED NOT NULL, betaald TINYINT NOT NULL,
+        created_at BIGINT NOT NULL, op BIGINT NOT NULL, INDEX (op))" . TABLE);
+    $db->exec('CREATE TABLE IF NOT EXISTS las_bezit (
+        user_id INT UNSIGNED NOT NULL, wat VARCHAR(16) NOT NULL, hoe VARCHAR(8) NOT NULL, created_at BIGINT NOT NULL,
+        PRIMARY KEY (user_id, wat), FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)' . TABLE);
+    $db->exec('CREATE TABLE IF NOT EXISTS las_schakelaars (naam VARCHAR(16) PRIMARY KEY, aan TINYINT NOT NULL)' . TABLE);
+    $columns('las_orders', ["wat VARCHAR(8) NOT NULL DEFAULT 'vonken'"]);
+    $db->exec('INSERT INTO las_meta (version) VALUES (7)');
 }
 
 function run(string $sql, array $values = []): PDOStatement
@@ -356,6 +366,7 @@ function clean_up(): void
     run('DELETE FROM las_gifts WHERE at < ?', [$now - 365 * 86400]);
     run("DELETE FROM las_orders WHERE state IN ('open', 'mislukt') AND created_at < ?", [$now - 30 * 86400]);
     run('DELETE FROM las_users WHERE confirmed_at IS NULL AND created_at < ?', [$now - 2 * 86400]);
+    run('DELETE FROM las_avonden WHERE op < ?', [$now - 2 * 86400]);
     run('DELETE FROM las_opening WHERE confirmed_at IS NULL AND asked_at < ?', [$now - OPENING_WACHT]);
 }
 

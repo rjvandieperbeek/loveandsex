@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/lib.php';
 require __DIR__ . '/chat.php';
 require __DIR__ . '/betalen.php';
+require __DIR__ . '/samen.php';
 
 ini_set('display_errors', '0');
 header('Content-Type: text/plain; charset=utf-8');

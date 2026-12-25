@@ -39,10 +39,10 @@ function stripe_api(string $method, string $path, array $body = [], string $once
     return $data;
 }
 
-/* Maakt een betaling aan. Stripe krijgt het aantal vonken, het bedrag, het e-mailadres en ons bestelnummer. Nooit met welk personage iemand praat. */
+/* Maakt een betaling aan. Stripe krijgt wat er is gekocht (een aantal vonken of een avond), het bedrag, het e-mailadres en ons bestelnummer. Nooit met welk personage iemand praat. */
 function stripe_start(array $order, string $email): ?array
 {
-    $price = ['currency' => 'eur', 'unit_amount' => $order['cents'], 'product_data' => ['name' => "{$order['credits']} vonken"]];
+    $price = ['currency' => 'eur', 'unit_amount' => $order['cents'], 'product_data' => ['name' => $order['wat'] === 'avond' ? '1 avond op LoveAndSex.nl' : "{$order['credits']} vonken"]];
     $body = [
         'ui_mode' => 'elements', 'mode' => $order['monthly'] ? 'subscription' : 'payment', 'customer_email' => $email,
         'client_reference_id' => $order['nr'], 'metadata' => ['nr' => $order['nr']], 'allowed_payment_method_types' => STRIPE_KEUZES,

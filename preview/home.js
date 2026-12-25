@@ -112,3 +112,6 @@ nav.onclick=e=>{if(e.target.closest('a')&&nav.classList.contains('open'))bg.clic
   const kijk=new IntersectionObserver(l=>l.forEach(e=>{const a=links.find(x=>x.hash==='#'+e.target.id);if(e.isIntersecting)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}),{rootMargin:'-45% 0px -55%'});
   links.forEach(a=>kijk.observe(document.querySelector(a.hash)));
 }
+
+/* Loopt er op dit apparaat nog een Avond voor drie, dan brengt de deur je daar terug */
+try{if(localStorage.getItem('las-samen-tafel'))document.getElementById('samen-knop').textContent='Terug naar jullie avond'}catch{}

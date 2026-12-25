@@ -28,4 +28,17 @@
     $("melding").textContent = r.lijst.length ? "" : "Er heeft zich nog niemand ingeschreven.";
     $("lijst").hidden = !r.lijst.length;
   })();
+  /* De knop van ronde 4. Staat hij uit, dan biedt Romy die ronde niemand meer aan, ook niet in een avond die al loopt. */
+  const vier = async (data) => {
+    try { return await (await fetch("api/index.php?do=ronde4", { method: "POST", headers: { "X-LAS": "1", "Content-Type": "application/json" }, body: JSON.stringify(data) })).json(); } catch { return { ok: false }; }
+  };
+  const toon = (r) => {
+    $("knop4").hidden = false; $("ronde4").checked = r.aan;
+    $("ronde4-tekst").textContent = r.aan ? "Aan. Stellen kunnen deze ronde kiezen." : "Uit. Het spel heeft nu drie rondes.";
+  };
+  vier({}).then((r) => { if (r.ok) toon(r); });
+  $("ronde4").addEventListener("change", async (e) => {
+    const aan = e.target.checked, r = await vier({ aan });
+    if (r.ok) toon(r); else { e.target.checked = !aan; $("ronde4-tekst").textContent = "Dat lukte niet. Probeer het zo nog eens."; }
+  });
 })();
