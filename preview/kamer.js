@@ -2,7 +2,7 @@
    eerste plek, tot de afslag. Wie daar een sleutel maakt, gaat verder waar die was (las-hoofdstuk in de browser, gewist zodra het is gelezen).
    De avond staat in avond/<id>.json (plekken, zinnen, spelletjes, geheim), de spelletjes in spellen.js, licht en geluid in leven.js.
    Kiezen, spelen en meelopen is vooraf geschreven en altijd vrij. Zegt de server dat het personage live praat (ik.ai.wie), dan gaat
-   wat de bezoeker zelf typt via api/chat.php naar de AI en kost het 1 credit. De server telt de credits en bewaart de tekst niet.
+   wat de bezoeker zelf typt via api/chat.php naar de AI en kost het 1 betaalde credit. Gratis en testcredits tellen daar niet voor. De server telt de credits en bewaart de tekst niet.
 
    avond/<id>.json   stappen: { concept, foto, zeg, a: [[bezoeker, personage, opties], ...] }   concept = wat er begint te staan en weer wordt gewist
      opties          m = wat het personage onthoudt, weet = hoe dat aan het eind op het lijstje komt, stuk = nu komt het stukje geheim van deze plek,
@@ -25,6 +25,7 @@ const VERSIE = document.currentScript.src.split("?")[1] || "";
 const KORT = matchMedia("(prefers-reduced-motion:reduce)");
 let gast = false, credits = 0, ik, wie, w, S, beurt = 0, bezig = false, ai = 0;   /* S: de avond van wie er nu is. ai: welke aanbieder antwoordt, als er meer dan een is */
 const live = () => ik.ai.wie.includes(wie);
+const telt = (x) => x.ai.wie.length ? x.credits - x.gratis : x.credits;   /* staat de AI aan, dan tellen alleen gekochte vonken */
 const op = () => live() && credits < 1;
 const bijna = () => live() && credits > 0 && credits < 4;
 const staat = {}, avonden = {};        /* per personage: de avond tot nu toe, en de teksten */
@@ -362,7 +363,7 @@ const praat = async (bericht) => {
     erbij(r.error === "hulp" ? "regel hulp" : "regel melding", r.message);
     if (r.error === "draad") { s.draad = ""; s.vanaf = 0; }
     const nu = await api("me");
-    if (nu.ok) { ik.ai = nu.ik.ai; credits = nu.ik.credits; ai = Math.min(ai, Math.max(0, ik.ai.aanbieders.length - 1)); uitleg(); }
+    if (nu.ok) { ik.ai = nu.ik.ai; credits = telt(nu.ik); ai = Math.min(ai, Math.max(0, ik.ai.aanbieders.length - 1)); uitleg(); }
   }
   teken();
   if (daar()) { klaarMetPraten(); if (!op()) $("bericht").focus({ preventScroll: true }); }
@@ -404,7 +405,7 @@ const teken = () => {
   $("credits").textContent = credits; $("credits-w").textContent = credits === 1 ? "vonk" : "vonken";
   $("pc-n").textContent = `Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}`;
   $("vorm").hidden = op(); $("tegoed").hidden = gast; $("inlog").hidden = !gast;
-  $("onder-tekst").textContent = gast ? "Het eerste hoofdstuk is vrij, zonder account. Alles is vooraf geschreven." : op() ? `Je vonken zijn op. ${mens(wie).name} houdt je plek warm. Kiezen, spelen en meelopen blijven vrij.` : bijna() ? `De kaars brandt laag. Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}. Kiezen blijft vrij.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}Kiezen is vrij. Zelf typen is 1 vonk per bericht.` : "Vooraf geschreven avond. Er gaan nu geen vonken af.";
+  $("onder-tekst").textContent = gast ? "Het eerste hoofdstuk is vrij, zonder account. Alles is vooraf geschreven." : op() ? `Kiezen, spelen en het geheim zijn gratis. Met vonken praat je in je eigen woorden.` : bijna() ? `De kaars brandt laag. Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}. Kiezen blijft vrij.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}Kiezen is vrij. Zelf typen is 1 vonk per bericht.` : "Vooraf geschreven avond. Er gaan nu geen vonken af.";
 };
 
 /* Vraag om een foto: de volgende uit de galerij die nog niet is gestuurd. Verborgen foto's komen alleen via de avond zelf. */
@@ -531,7 +532,7 @@ const laad = async () => {
   }
   if (r.ok && !r.ik.leeftijd) { location.replace("account.html#leeftijd"); return; }
   if (!r.ok) { $("wacht-tekst").textContent = r.message; $("opnieuw").hidden = false; return; }
-  ik = r.ik; credits = ik.credits;
+  ik = r.ik; credits = telt(ik);
   signedIn(true); binnen();
 };
 const binnen = () => {

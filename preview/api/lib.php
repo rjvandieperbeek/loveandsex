@@ -161,6 +161,7 @@ function schema(PDO $db): void
 /* Versie 2: wanneer de leeftijd is gecontroleerd. De geboortedatum zelf wordt nooit bewaard.
    Versie 3: de AI-chat. Alleen aantallen en tijden, nooit tekst en nooit met welk personage.
    Versie 4: gratis en betaalde credits apart, en de potjes voor de AI-kosten. Alles van voor die tijd, ook de testcredits, telt als gratis.
+   Sinds 25 december 2026 geven we geen gratis credits meer. las_gifts (codes van wie ze kreeg) loopt vanzelf leeg, zie clean_up().
    Versie 5: bestellingen en abonnementen. Wist iemand het account, dan blijft de bestelling zonder naam staan voor de boekhouding.
    Versie 6: de lijst voor de opening, van de openbare pagina. Staat los van de accounts. */
 function upgrade(PDO $db): void
@@ -190,10 +191,6 @@ function upgrade(PDO $db): void
     $db->exec('CREATE TABLE IF NOT EXISTS las_ai_pot (naam VARCHAR(8) PRIMARY KEY, rest BIGINT NOT NULL)' . TABLE);
     $db->exec("INSERT IGNORE INTO las_ai_pot VALUES ('betaald', 0)");
     $db->exec('CREATE TABLE IF NOT EXISTS las_gifts (hash CHAR(64) PRIMARY KEY, at BIGINT NOT NULL, INDEX (at))' . TABLE);
-    $q = $db->prepare('INSERT IGNORE INTO las_gifts VALUES (?, ?)');
-    foreach ($db->query('SELECT email, confirmed_at FROM las_users WHERE confirmed_at IS NOT NULL')->fetchAll() as $u) {
-        $q->execute([gift_hash($u['email']), $u['confirmed_at']]);
-    }
     $columns('las_users', ['pay_max INT NOT NULL DEFAULT 30']);
     $db->exec("CREATE TABLE IF NOT EXISTS las_orders (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, nr CHAR(32) NOT NULL UNIQUE, user_id INT UNSIGNED NULL, pack TINYINT NULL, credits INT NOT NULL, cents INT NOT NULL,
@@ -208,25 +205,6 @@ function upgrade(PDO $db): void
         email VARCHAR(190) PRIMARY KEY, code CHAR(64) NOT NULL UNIQUE, consent VARCHAR(16) NOT NULL, asked_at BIGINT NOT NULL,
         confirmed_at BIGINT NULL, INDEX (confirmed_at, asked_at))' . TABLE);
     $db->exec('INSERT INTO las_meta (version) VALUES (6)');
-}
-
-/* Eén code per mailbox: naam+iets@ telt als naam@, en bij Gmail tellen punten niet mee. */
-function gift_hash(string $email): string
-{
-    [$name, $host] = explode('@', mb_strtolower($email), 2);
-    $name = explode('+', $name)[0];
-    if (in_array($host, ['gmail.com', 'googlemail.com'], true)) {
-        [$name, $host] = [str_replace('.', '', $name), 'gmail.com'];
-    }
-    return hash_hmac('sha256', "gift|$name@$host", 'las|' . config()['db_pass']);
-}
-
-/* Gratis credits, één keer per mailbox. Een account wissen en opnieuw maken levert dus niets op. */
-function give_free_credits(array $u): void
-{
-    if (run('INSERT IGNORE INTO las_gifts VALUES (?, ?)', [gift_hash($u['email']), time()])->rowCount()) {
-        run('INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)', [$u['id'], GRATIS_CREDITS, 'Gratis vonken', time()]);
-    }
 }
 
 function run(string $sql, array $values = []): PDOStatement

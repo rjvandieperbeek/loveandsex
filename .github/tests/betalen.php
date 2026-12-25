@@ -84,7 +84,7 @@ check('alleen onze betaalkeuzes', $call['in']['allowed_payment_method_types'] ==
 $nr = $r['nr'];
 check('zonder vinkje niet verder', $a->post('akkoord', ['nr' => $nr])['field'] === 'akkoord' && $a->post('akkoord', ['nr' => $nr, 'akkoord' => true])['ok']);
 $r = $a->post('bestelling', ['nr' => $nr]);
-check('nog niet betaald: geen vonken', $r['stand'] === 'open' && $r['ik']['credits'] === 5, $r);
+check('nog niet betaald: geen vonken', $r['stand'] === 'open' && $r['ik']['credits'] === 0, $r);
 $b = member('b@voorbeeld.nl');
 check('bestelling van een ander', $b->post('bestelling', ['nr' => $nr])['status'] === 404);
 $pay($nr, ['amount_total' => 1]);
@@ -97,9 +97,9 @@ $raw = json_encode(['type' => 'checkout.session.completed', 'livemode' => false,
 together(array_map(fn () => $a->handle('bestelling', ['nr' => $nr]), range(1, 8)));
 check('melding erbij', news($raw, $sign($raw)) === 200);
 $r = $a->post('bestelling', ['nr' => $nr]);
-check('tien keer nagevraagd, één keer 200 vonken', $r['stand'] === 'betaald' && $r['ik']['credits'] === 205, $r);
+check('tien keer nagevraagd, één keer 200 vonken', $r['stand'] === 'betaald' && $r['ik']['credits'] === 200, $r);
 check('één mail', count(mails()) === $n + 1 && str_contains(mails()[$n][2], 'DIT WAS EEN TEST') && str_contains(mails()[$n][2], '9,99'));
-check('testvonken zijn gratis vonken: geen AI-geld in het potje', $r['ik']['gratis'] === 205 && (int) $one("SELECT rest FROM las_ai_pot WHERE naam = 'betaald'") === 0);
+check('testvonken zijn gratis vonken: geen AI-geld in het potje', $r['ik']['gratis'] === 200 && (int) $one("SELECT rest FROM las_ai_pot WHERE naam = 'betaald'") === 0);
 check('uitgaven bijgehouden', $r['ik']['betalen']['uitgegeven'] === 999);
 
 echo "\nMaximum\n";
@@ -108,24 +108,24 @@ check('maximum aanpassen', $a->post('maximum', ['maximum' => 45])['status'] === 
 $r1 = $a->post('koop', ['bedrag' => 50]); $r2 = $a->post('koop', ['bedrag' => 50]);
 check('eigen bedrag: 25 vonken per euro', (int) $one("SELECT credits FROM las_orders WHERE nr = '{$r1['nr']}'") === 1250);
 $a->post('akkoord', ['nr' => $r1['nr'], 'akkoord' => true]); $pay($r1['nr']);
-check('niet teruggekomen naar de site: vonken komen er toch bij', $a->post('me')['ik']['credits'] === 1455);
+check('niet teruggekomen naar de site: vonken komen er toch bij', $a->post('me')['ik']['credits'] === 1450);
 check('tweede venster stopt bij het maximum', $a->post('akkoord', ['nr' => $r2['nr'], 'akkoord' => true])['error'] === 'maximum');
 
 echo "\nPer maand\n";
 $r = $b->post('koop', ['pakket' => 3]); $other = $b->post('koop', ['pakket' => 3]);
 $b->post('akkoord', ['nr' => $r['nr'], 'akkoord' => true]); $pay($r['nr']);
 $r = $b->post('bestelling', ['nr' => $r['nr']]);
-check('maandpakket loopt', $r['ik']['credits'] === 405 && $r['ik']['betalen']['abo'] === ['pakket' => 3, 'stopt' => null], $r);
+check('maandpakket loopt', $r['ik']['credits'] === 400 && $r['ik']['betalen']['abo'] === ['pakket' => 3, 'stopt' => null], $r);
 check('geen tweede maandpakket', $b->post('koop', ['pakket' => 4])['error'] === 'abo' && $b->post('akkoord', ['nr' => $other['nr'], 'akkoord' => true])['error'] === 'abo');
 $sub = $one('SELECT ref FROM las_abos');
 $month = fn (string $id, int $cents = 1499, string $why = 'subscription_cycle') => json_encode(['type' => 'invoice.paid', 'livemode' => false, 'data' => ['object' => ['id' => $id, 'billing_reason' => $why, 'amount_paid' => $cents, 'parent' => ['subscription_details' => ['subscription' => $sub]]]]]);
 $raw = $month('in_1');
 check('valse handtekening', news($raw, $sign($raw, null, 'whsec_fout')) === 400 && news($raw, '') === 400 && news($raw . ' ', $sign($raw)) === 400);
 check('oude handtekening', news($raw, $sign($raw, time() - 4000)) === 400);
-check('nog 400', $b->post('me')['ik']['credits'] === 405);
+check('nog 400', $b->post('me')['ik']['credits'] === 400);
 news($raw, $sign($raw)); news($raw, $sign($raw));
 $x = $month('in_0', 1499, 'subscription_create'); news($x, $sign($x)); $x = $month('in_2', 1); news($x, $sign($x));
-check('nieuwe maand één keer, eerste maand niet dubbel, ander bedrag niet', $b->post('me')['ik']['credits'] === 805);
+check('nieuwe maand één keer, eerste maand niet dubbel, ander bedrag niet', $b->post('me')['ik']['credits'] === 800);
 stripe(function (&$d) { $d['stuk'] = true; });
 check('storing: opzeggen en wissen zeggen eerlijk dat het niet lukte', $b->post('opzeggen')['status'] === 502 && $b->post('delete', ['pass' => 'avond aan zee'])['status'] === 502 && $b->post('me')['status'] === 200);
 check('storing: kopen ook', $a->post('koop', ['pakket' => 0])['error'] === 'kassa' || $a->post('maximum', ['maximum' => 0])['ok'] && $a->post('koop', ['pakket' => 0])['error'] === 'kassa');
@@ -133,7 +133,7 @@ stripe(function (&$d) { unset($d['stuk']); });
 check('opgezegd, loopt nog door', ($b->post('opzeggen')['ik']['betalen']['abo']['stopt'] ?? 0) > time());
 $raw = json_encode(['type' => 'customer.subscription.deleted', 'data' => ['object' => ['id' => $sub]]]);
 news($raw, $sign($raw));
-check('afgelopen: vonken blijven', ($ik = $b->post('me')['ik'])['betalen']['abo'] === null && $ik['credits'] === 805);
+check('afgelopen: vonken blijven', ($ik = $b->post('me')['ik'])['betalen']['abo'] === null && $ik['credits'] === 800);
 $r = $b->post('maximum', ['maximum' => 0]); $r = $b->post('koop', ['pakket' => 4]); $b->post('akkoord', ['nr' => $r['nr'], 'akkoord' => true]); $pay($r['nr']); $b->post('bestelling', ['nr' => $r['nr']]);
 check('download bevat bestellingen', count($b->post('export')['gegevens']['bestellingen']) === 3);
 check('account wissen', $b->post('delete', ['pass' => 'avond aan zee'])['ok'] === true);

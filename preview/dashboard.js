@@ -23,9 +23,9 @@
     $("greet").textContent = `${h < 6 ? "Goedenacht" : h < 12 ? "Goedemorgen" : h < 18 ? "Goedemiddag" : "Goedenavond"}, ${ik.naam}`;
     for (const id of ["roomkey", "profkey"]) drawKey($(id), ik.naam, ik.deur);
     $("left").textContent = $("n-left").textContent = n;
-    $("leftnote").textContent = n > 0 ? `${n === 1 ? "vonk" : "vonken"} over${ik.gratis === n ? ", gekregen om te proberen" : ik.gratis > 0 ? `, waarvan ${ik.gratis} gratis` : ""}` : `vonken over. ${room.name} houdt je plek warm. Kom terug wanneer je wilt.`;
+    $("leftnote").textContent = n > 0 ? `${n === 1 ? "vonk" : "vonken"} over${ik.gratis > 0 ? `, waarvan ${ik.gratis} om te testen. Daarmee praat je niet live` : ""}` : "vonken. De avonden zijn gratis. Met vonken praat je in je eigen woorden.";
     $("candle").classList.toggle("out", n < 1);
-    $("last").textContent = n > 0 ? room.last : room.empty;
+    $("last").textContent = n > 0 || !ik.overzicht.length ? room.last : room.empty;
     $("talk").textContent = `Naar ${room.name}`;
     $("talk").href = talkLink(room.id);
   };

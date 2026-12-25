@@ -135,9 +135,7 @@ function confirm(array $in): never
     }
     $db = db();
     $db->beginTransaction();
-    if (run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']])->rowCount()) {
-        give_free_credits($u);
-    }
+    run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']]);
     run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
     $db->commit();
     cookie(COOKIE_PENDING, '', 1);
@@ -201,9 +199,7 @@ function reset_pass(array $in): never
     $db = db();
     $db->beginTransaction();
     run('UPDATE las_users SET pass_hash = ? WHERE id = ?', [$hash, $u['id']]);
-    if (run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']])->rowCount()) {
-        give_free_credits($u);
-    }
+    run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']]);
     run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
     run('DELETE FROM las_sessions WHERE user_id = ?', [$u['id']]);
     $db->commit();

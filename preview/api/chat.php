@@ -1,5 +1,5 @@
 <?php
-/* De echte AI-chat. Volgorde per bericht: controleren, één credit vastzetten, de AI vragen, daarna afboeken of teruggeven.
+/* De echte AI-chat. Alleen voor betaalde credits. Volgorde per bericht: controleren, één betaalde credit vastzetten, de AI vragen, daarna afboeken of teruggeven.
    Alles staat uit tot er in private/loveandsex-config.php een aanbieder en een sleutel staan. Zie README, "AI-chat".
    De tekst van een gesprek wordt nergens op de server bewaard of in een logboek gezet. */
 declare(strict_types=1);
@@ -207,10 +207,9 @@ function reserve(array $u, string $nr, string $provider): int
             && run('SELECT 1 FROM las_sessions WHERE hash = ? AND expires_at > ?', [$me['chat_session'], $now])->fetch()) {
             throw new Refused(409, 'apparaat', 'Er wordt met dit account al op een ander apparaat gepraat. Dat kan er maar één tegelijk. Probeer het over vijf minuten opnieuw.');
         }
-        $free = balance((int) $u['id'], 'gratis') > 0;
-        $paid = balance((int) $u['id'], 'betaald') > 0;
-        if (!$free && !$paid) {
-            throw new Refused(402, 'op', 'Je vonken zijn op.');
+        /* Alleen betaalde credits. Oude gratis credits en die van een testbetaling bereiken de AI nooit. */
+        if (balance((int) $u['id'], 'betaald') < 1) {
+            throw new Refused(402, 'op', 'Vrij praten kan met gekochte vonken. Kiezen, spelen en het geheim blijven gratis.');
         }
         if ($count('user_id = ? AND at > ?', [$u['id'], $now - 60]) >= PER_MINUUT) {
             throw new Refused(429, 'tempo', 'Rustig aan, je gaat sneller dan je kaars. Wacht een minuutje.');
@@ -228,19 +227,15 @@ function reserve(array $u, string $nr, string $provider): int
         if ($count("state = 'open' AND at > ?", [$now - WACHTTIJD - 15]) >= TEGELIJK) {
             throw new Refused(503, 'druk', 'Het is even druk op de gang. Probeer het zo nog eens.');
         }
-        /* Eerst de gratis credits, uit het kleine dagpotje. Is dat leeg, dan een betaalde credit, uit het AI-potje. */
         $held = hold($provider);
-        $kind = $free && set_aside('gratis', $held, $day) ? 'gratis' : ($paid && set_aside('betaald', $held, $day) ? 'betaald' : null);
-        if ($kind === null) {
-            throw $paid
-                ? new Refused(503, 'potje', 'De live chat neemt even pauze. Je vonken blijven staan. Kiezen en spelen kan gewoon.')
-                : new Refused(503, 'gratis', 'De gratis berichten voor vandaag zijn op. Morgen zijn er nieuwe, en die van jou blijven staan. Kiezen en spelen kan gewoon.');
+        if (!set_aside($held)) {
+            throw new Refused(503, 'potje', 'De live chat neemt even pauze. Je vonken blijven staan. Kiezen en spelen kan gewoon.');
         }
         run('UPDATE las_ai_days SET calls = calls + 1 WHERE day = ?', [$day]);
         run('UPDATE las_users SET chat_session = ?, chat_at = ? WHERE id = ?', [$session, $now, $u['id']]);
-        run("INSERT INTO las_ai_calls (user_id, nr, net, state, kind, held, at) VALUES (?, ?, ?, 'open', ?, ?, ?)", [$u['id'], $nr, $net, $kind, $held, $now]);
+        run("INSERT INTO las_ai_calls (user_id, nr, net, state, kind, held, at) VALUES (?, ?, ?, 'open', 'betaald', ?, ?)", [$u['id'], $nr, $net, $held, $now]);
         $id = (int) $db->lastInsertId();
-        run("INSERT INTO las_credits (user_id, amount, kind, reason, created_at) VALUES (?, -1, ?, 'Berichten', ?)", [$u['id'], $kind, $now]);
+        run("INSERT INTO las_credits (user_id, amount, kind, reason, created_at) VALUES (?, -1, 'betaald', 'Berichten', ?)", [$u['id'], $now]);
         $db->commit();
         return $id;
     } catch (Throwable $e) {
@@ -278,11 +273,7 @@ function settle(int $id, string $state, int $cost, mixed $usage): bool
             if ($state !== 'klaar') {
                 run("INSERT INTO las_credits (user_id, amount, kind, reason, created_at) VALUES (?, 1, ?, 'Berichten', ?)", [$call['user_id'], $call['kind'], time()]);
             }
-            if ($call['kind'] === 'betaald') {
-                run("UPDATE las_ai_pot SET rest = rest + ? WHERE naam = 'betaald'", [$rest]);
-            } else {
-                run('UPDATE las_ai_days SET free = free - ? WHERE day = ?', [$rest, $day]);
-            }
+            run("UPDATE las_ai_pot SET rest = rest + ? WHERE naam = 'betaald'", [$rest]);
         }
         $db->commit();
         return $first && $state === 'klaar';
@@ -345,5 +336,5 @@ function chat(array $in): never
             ? new Refused(422, 'grens', 'Daar gaat dit gesprek niet heen. Zeg iets anders, dit bericht kostte geen vonk.')
             : new Refused(502, 'ai', 'Er kwam geen antwoord terug. Dit bericht kostte geen vonk. Probeer het zo nog eens.');
     }
-    answer(['ok' => true, 'zegt' => $reply, 'credits' => balance($uid), 'draad' => thread_pack($uid, $who, [...$lines, ['zij', $reply]])]);
+    answer(['ok' => true, 'zegt' => $reply, 'credits' => balance($uid, 'betaald'), 'draad' => thread_pack($uid, $who, [...$lines, ['zij', $reply]])]);
 }
