@@ -123,7 +123,16 @@
     $("abo-text").textContent = `${PACKS[abo.pakket].name}: ${PACKS[abo.pakket].n} vonken voor ${euro(PACKS[abo.pakket].price)} per maand.${abo.stopt ? ` Opgezegd, loopt tot ${day(abo.stopt)}.` : ""}`;
     $("stop").hidden = !!abo.stopt; $("stop-yes").hidden = true;
   };
-  const draw = () => { drawHero(); drawDoors(); drawPhotos(); drawProfile(); paintBuy(); drawPay(); };
+  /* Avond voor drie: gekocht of gekregen, en of er op dit apparaat nog een avond loopt. */
+  const drawEvenings = () => {
+    const a = ik.avonden[0];
+    let loopt = false;
+    try { loopt = !!localStorage.getItem("las-samen-tafel"); } catch { /* opslag uit */ }
+    $("av-tekst").textContent = !a ? "Een spel voor jullie samen, ieder op je eigen telefoon. Romy deelt de kaarten uit. De eerste ronde is gratis."
+      : `De avond met Romy is van jullie${a.hoe === "test" ? " (testbetaling)" : a.hoe === "cadeau" ? ", als cadeau bij De gouden sleutel" : ""}, sinds ${day(a.sinds)}. Speel hem zo vaak je wilt. Kaarten die al langskwamen, komen achteraan.`;
+    $("av-knop").textContent = loopt ? "Terug naar jullie avond" : a ? "Begin een avond" : "Klop samen aan";
+  };
+  const draw = () => { drawEvenings(); drawHero(); drawDoors(); drawPhotos(); drawProfile(); paintBuy(); drawPay(); };
 
   const page = (prof, focus = true) => {
     $("dash").hidden = prof; $("prof").hidden = !prof;

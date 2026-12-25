@@ -49,7 +49,13 @@ function buy(array $in): never
 {
     $u = user();
     $mode = stripe_aan();
-    if (is_int($in['bedrag'] ?? null)) {
+    $what = 'vonken';
+    if (($in['avond'] ?? false) === true) {
+        if (owns_evening((int) $u['id'])) {
+            throw new Refused(409, 'bezit', 'Deze avond is al van jullie. Je vindt hem op je profiel.');
+        }
+        [$what, $pack, $credits, $cents, $monthly] = ['avond', null, 0, AVOND_CENTEN, false];
+    } elseif (is_int($in['bedrag'] ?? null)) {
         $euro = $in['bedrag'];
         if ($euro < 5 || $euro > 75) {
             throw new Refused(400, 'input', 'Kies een bedrag tussen € 5 en € 75.', 'bedrag');
@@ -70,13 +76,13 @@ function buy(array $in): never
         answer(['ok' => true, 'voorbeeld' => true, 'ik' => profile($u)]);
     }
     limit('koop', (string) $u['id'], 30, 3600);
-    $order = ['nr' => bin2hex(random_bytes(16)), 'credits' => $credits, 'cents' => $cents, 'monthly' => $monthly];
+    $order = ['nr' => bin2hex(random_bytes(16)), 'wat' => $what, 'credits' => $credits, 'cents' => $cents, 'monthly' => $monthly];
     $start = stripe_start($order, $u['email']);
     if (!$start) {
         throw new Refused(502, 'kassa', 'De kassa is even niet bereikbaar. Er is niets afgeschreven. Probeer het zo nog eens.');
     }
-    run("INSERT INTO las_orders (nr, user_id, pack, credits, cents, monthly, provider, ref, test, state, created_at) VALUES (?, ?, ?, ?, ?, ?, 'stripe', ?, ?, 'open', ?)",
-        [$order['nr'], $u['id'], $pack, $credits, $cents, (int) $monthly, $start['ref'], (int) ($mode === 'test'), time()]);
+    run("INSERT INTO las_orders (nr, user_id, pack, credits, cents, monthly, provider, ref, test, state, created_at, wat) VALUES (?, ?, ?, ?, ?, ?, 'stripe', ?, ?, 'open', ?, ?)",
+        [$order['nr'], $u['id'], $pack, $credits, $cents, (int) $monthly, $start['ref'], (int) ($mode === 'test'), time(), $what]);
     answer(['ok' => true, 'nr' => $order['nr'], 'test' => $mode === 'test', 'venster' => $start['venster'], 'ik' => profile($u)]);
 }
 
@@ -102,6 +108,9 @@ function agree_order(array $in): never
     }
     if ($order['monthly'] && subscription((int) $u['id'])) {
         throw new Refused(409, 'abo', 'Je hebt al een maandpakket. Zeg dat eerst op, op je profiel.');
+    }
+    if ($order['wat'] === 'avond' && owns_evening((int) $u['id'])) {
+        throw new Refused(409, 'bezit', 'Deze avond is al van jullie. Je vindt hem op je profiel.');
     }
     check_max($u, (int) $order['cents']);
     run('UPDATE las_orders SET agreed_at = ? WHERE nr = ?', [time(), $order['nr']]);
@@ -138,14 +147,19 @@ function settle_order(array $order): string
         }
         run("INSERT IGNORE INTO las_abos (user_id, pack, provider, ref, test, state, created_at) VALUES (?, ?, 'stripe', ?, ?, 'loopt', ?)", [$user, $order['pack'], $now['abo'], $order['test'], time()]);
     }
-    add_bought($user, (int) $order['credits'], "stripe:{$order['ref']}", (bool) $order['test']);
+    $evening = $order['wat'] === 'avond';
+    if ($evening) {
+        give_evening($user, $order['test'] ? 'test' : 'gekocht');
+    } else {
+        add_bought($user, (int) $order['credits'], "stripe:{$order['ref']}", (bool) $order['test']);
+    }
     if (run("UPDATE las_orders SET state = 'betaald', paid_at = ? WHERE nr = ? AND state = 'open'", [time(), $order['nr']])->rowCount()) {
         $email = run('SELECT email FROM las_users WHERE id = ?', [$user])->fetchColumn();
         $euro = '€ ' . number_format($order['cents'] / 100, 2, ',', '.');
         send_mail((string) $email, 'Je bestelling', "Hoi,\n\n" . ($order['test'] ? "DIT WAS EEN TEST. Er is geen echt geld afgeschreven.\n\n" : '')
-            . "Je kocht {$order['credits']} vonken voor $euro" . ($order['monthly'] ? ' per maand' : '') . ". Ze staan op je account.\n\n"
+            . ($evening ? "Je kocht een avond voor $euro. Hij staat op je profiel, en jullie kunnen hem zo vaak spelen als je wilt.\n\n" : "Je kocht {$order['credits']} vonken voor $euro" . ($order['monthly'] ? ' per maand' : '') . ". Ze staan op je account.\n\n")
             . ($order['monthly'] ? "Elke maand krijg je nieuwe vonken, tot je opzegt. Opzeggen doe je op je profiel:\n" . page_url('dashboard.html#profiel') . "\n\n" : '')
-            . "Je vroeg ons om de vonken meteen klaar te zetten en weet dat je ze daarna niet meer kunt teruggeven.\n\nBestelnummer: {$order['nr']}\nVragen? Mail info@loveandsex.nl.\n");
+            . "Je vroeg ons om " . ($evening ? 'de avond meteen klaar te zetten en weet dat je hem' : 'de vonken meteen klaar te zetten en weet dat je ze') . " daarna niet meer kunt teruggeven.\n\nBestelnummer: {$order['nr']}\nVragen? Mail info@loveandsex.nl.\n");
     }
     return 'betaald';
 }
@@ -173,7 +187,7 @@ function order_state(array $in): never
     $order = own_order($u, $in);
     $state = settle_order($order);
     answer(['ok' => true, 'stand' => $state, 'test' => (bool) $order['test'], 'ik' => profile(user()),
-        'bestelling' => ['pakket' => $order['pack'] === null ? null : (int) $order['pack'], 'vonken' => (int) $order['credits'], 'bedrag' => (int) $order['cents'], 'maand' => (bool) $order['monthly']]]);
+        'bestelling' => ['wat' => $order['wat'], 'pakket' => $order['pack'] === null ? null : (int) $order['pack'], 'vonken' => (int) $order['credits'], 'bedrag' => (int) $order['cents'], 'maand' => (bool) $order['monthly']]]);
 }
 
 function set_max(array $in): never
