@@ -103,6 +103,25 @@ function check_message(string $text): void
     }
 }
 
+/* De zin van "Jouw eerste zin", nagekeken vóór iemand ervoor betaalt. Er gaat niets naar de AI en er wordt niets bewaard. */
+function check_letter(array $in): never
+{
+    $u = user();
+    limit('brief', (string) $u['id'], 60, 3600);
+    $asked = text($in, 'tekst', MAX_BERICHT);
+    if ($asked === '') {
+        throw new Refused(400, 'input', 'Er staat nog niets op het kaartje.', 'tekst');
+    }
+    check_message($asked);
+    if (($in['live'] ?? false) === true) {
+        $max = config()['ai_day_max'] ?? SITE_PER_DAG;
+        if (!ai_providers() || (int) run('SELECT calls FROM las_ai_days WHERE day = ?', [gmdate('Y-m-d')])->fetchColumn() >= $max) {
+            throw new Refused(503, 'vol', 'Er kan vandaag niemand meer live antwoorden. Probeer het morgen nog eens, dan betaal je niet voor niets.');
+        }
+    }
+    answer(['ok' => true]);
+}
+
 /* Geeft [antwoord of null, statuscode]. Code 0: geen antwoord, dan weten we niet of het toch geld kostte. */
 function http_json(string $url, string $key, array $body, int $seconds): array
 {

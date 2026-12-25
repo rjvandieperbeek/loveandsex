@@ -1,4 +1,5 @@
 /* Verbindt de kassa met de server. Wat er gekocht wordt staat in sessionStorage (las-kassa: { wie, pakket } of { wie, bedrag }).
+   Met brief: true komt iemand van "Jouw eerste zin" (brief.js) en gaat die na het betalen terug naar de kamer.
    Met wie iemand praat gaat niet naar de server en niet naar Stripe. */
 (() => {
   const { api, signedIn } = window.LAS_KEY;
@@ -10,6 +11,8 @@
   const stop = (text) => { document.getElementById("wait-text").textContent = text; document.getElementById("wait-acts").hidden = false; };
   const forget = () => { try { sessionStorage.removeItem("las-kassa"); } catch { /* opslag uit */ } };
   const go = (href) => { forget(); location.href = href; };
+  /* De brief mag open: hij is betaald. */
+  const unseal = () => { try { const b = JSON.parse(sessionStorage.getItem("las-brief")); if (b) sessionStorage.setItem("las-brief", JSON.stringify({ ...b, betaald: true })); } catch { /* opslag uit */ } };
   let pick = null;
   try { pick = JSON.parse(sessionStorage.getItem("las-kassa")); } catch { /* opslag uit */ }
 
@@ -80,7 +83,8 @@
     const cents = Math.round(p.price * 100);
     let order = r.nr;
     document.getElementById("wait").hidden = true; root.hidden = false;
-    if (paid) forget();
+    const letter = pick.brief === true, room = window.LAS.talkLink(c.id), done = () => { forget(); if (letter) unseal(); };
+    if (paid) done();
     window.LAS_KASSA.open(root, {
       ...p, who: { id: c.id, name: c.name }, photo: scene(c.id, own ? 1 : pick.pakket), have: r.ik.credits, paid, note, proef: !!r.voorbeeld, test: !!r.test, rest: restLine(r.ik.betalen, cents),
       pay: paid ? null : r.voorbeeld ? window.LAS_PROEF({ euro, price: p.price, monthly: p.monthly }) : stripePay(r.venster, cents),
@@ -90,16 +94,20 @@
         return a.ok ? a : { fout: a.message };
       },
       check: async () => {
-        if (r.voorbeeld) { forget(); return { ok: true, have: r.ik.credits + p.n }; }
+        if (r.voorbeeld) { done(); return { ok: true, have: r.ik.credits + p.n }; }
         for (let i = 0; i < 4; i++) {
           const s = await api("bestelling", { nr: order });
-          if (s.ok && s.stand === "betaald") { forget(); return { ok: true, have: s.ik.credits }; }
+          if (s.ok && s.stand === "betaald") { done(); return { ok: true, have: s.ik.credits }; }
           await new Promise((k) => { setTimeout(k, 1500); });
         }
         return { fout: "Je betaling is nog onderweg. Betaal niet opnieuw: zodra hij binnen is, staan je vonken op je account." };
       },
-      back: () => go(profile), sparks: () => go(profile), talk: () => go(window.LAS.talkLink(c.id))
+      back: () => go(letter ? room : profile), sparks: () => go(profile), talk: () => go(room)
     });
+    if (letter) {
+      root.querySelector(".terug").textContent = "Terug naar je brief";
+      root.querySelector(".praat").textContent = `Geef ${c.name} je brief`;
+    }
   };
   /* Na de terugknop nooit een oude kassa tonen. */
   addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });

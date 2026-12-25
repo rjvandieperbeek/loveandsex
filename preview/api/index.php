@@ -313,6 +313,7 @@ try {
         'seen' => seen($in),
         'ai' => ai_consent($in),
         'chat' => chat($in),
+        'brief' => check_letter($in),
         'koop' => buy($in),
         'akkoord' => agree_order($in),
         'bestelling' => order_state($in),

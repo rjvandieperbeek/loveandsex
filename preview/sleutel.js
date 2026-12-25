@@ -54,7 +54,7 @@ window.LAS_KEY = (() => {
   const signedIn = (on) => {
     try {
       if (on) { localStorage.setItem("las-in", "1"); sessionStorage.setItem("las-adult-confirmed", "yes"); }
-      else localStorage.removeItem("las-in");
+      else { localStorage.removeItem("las-in"); sessionStorage.removeItem("las-brief"); }
     } catch { /* opslag uit */ }
   };
 

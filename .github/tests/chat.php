@@ -127,6 +127,11 @@ mode('goed'); $pdo->exec('DELETE FROM las_ai_calls'); $n = count(sent());
 check('nood: hulplijn, geen AI', $a->say('ik wil niet meer leven')['error'] === 'hulp' && $a->say('Ik ben 16 jaar')['error'] === 'leeftijd' && count(sent()) === $n);
 check('gewone zinnen mogen wel', (function () use ($a, $calm) { foreach (['ik ben 27 jaar', 'je bent 1 van de leukste', 'ik lach me dood', 'jij bent 100 punten waard'] as $t) { $calm(); if (!($a->say($t)['ok'] ?? false)) return false; } return true; })());
 
+echo "\nDe brief\n";
+$n = count(sent()); $w = $a->post('me')['ik']['credits'];
+check('brief nagekeken vóór het betalen, zonder AI en zonder credit', ($a->post('brief', ['tekst' => 'Mag ik morgen terugkomen?', 'live' => true])['ok'] ?? false) && $a->post('brief', ['tekst' => 'ik wil niet meer leven'])['error'] === 'hulp' && $a->post('brief', ['tekst' => 'Ik ben 16 jaar'])['error'] === 'leeftijd' && $a->post('brief', ['tekst' => ''])['status'] === 400 && count(sent()) === $n && $a->post('me')['ik']['credits'] === $w);
+check('brief alleen met account', (new Browser($base))->post('brief', ['tekst' => 'hoi'])['error'] === 'login');
+
 echo "\nTegelijk en dubbel\n";
 $calm(); $setCredits(1); mode('traag'); $n = count(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord'));
 $all = together(array_map(fn () => $a->handle('chat', ['wie' => 'sophie', 'tekst' => 'hoi', 'nr' => bin2hex(random_bytes(12)), 'draad' => '']), range(1, 12)));
