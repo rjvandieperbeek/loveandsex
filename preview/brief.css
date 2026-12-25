@@ -1,0 +1,62 @@
+/* "Jouw eerste zin": het kaartje, de envelop en het lakzegel aan het einde van een gratis avond. Hoort bij brief.js, bovenop kamer.css en merk.css. */
+/* Zolang de brief op tafel ligt, brandt de kaars laag. Na het betalen wordt het licht. */
+.nacht{background:rgba(12,6,5,.5);opacity:0;transition:opacity 1.6s}.schrijft .nacht{opacity:1}
+.leest .nacht{opacity:0}
+.schrijft :is(.rol,.onder){display:none}
+.brieftafel{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;padding:18px 4px 22px}
+.brieftafel>*{flex:none}
+.brieftafel h2{font-size:clamp(1.75rem,3vw,2.5rem);text-align:center;text-wrap:balance}
+.brieftafel p{max-width:27em;text-align:center;text-wrap:pretty}.brieftafel .stil{color:var(--soft);font-size:.96rem}
+.brieftafel :is(.goud,.lijn){width:min(400px,100%);min-height:56px;font-size:1.08rem;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.brieftafel .goud:disabled{background:rgba(74,42,32,.9);color:var(--soft);cursor:default}
+.brieftafel .link{margin:0;min-height:44px;color:var(--soft)}
+
+/* Het papier */
+.papier{width:min(460px,100%);padding:22px 26px 18px;background:linear-gradient(100deg,#fbf3e6,#f3e5cf);color:#2b1710;border-radius:3px;box-shadow:0 26px 60px rgba(6,2,2,.6);rotate:-1.1deg;animation:schuif .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes schuif{from{opacity:0;transform:translate(-50px,-70px) rotate(-9deg)}}
+.papier q{display:block;quotes:none;font:italic 500 1.42rem/1.32 var(--serif);text-wrap:balance}
+.papier label{display:block;margin-top:14px;font-size:.95rem;color:#6d4630}
+.papier textarea{display:block;width:100%;height:calc(2.1rem*3 + 2px);margin-top:2px;padding:0;border:0;border-radius:0;resize:none;background:repeating-linear-gradient(transparent 0 calc(2.1rem - 1px),rgba(122,74,42,.38) calc(2.1rem - 1px) 2.1rem) local;color:#5a1822;font:italic 500 1.28rem/2.1rem var(--serif);outline:0}
+.papier:focus-within{box-shadow:0 26px 60px rgba(6,2,2,.6),0 0 0 2px var(--gold)}
+.papier small{display:block;text-align:right;color:#6d4630;font-size:.86rem;min-height:1.3em;margin-top:6px}
+.begin{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.begin button{min-height:44px;padding:8px 16px;border-radius:14px;background:rgba(74,42,32,.9);box-shadow:inset 0 1px rgba(255,235,205,.13);font-size:.98rem}.begin button:hover{background:#6a3c29}
+
+/* De envelop: achterkant, brief, voorkant, klep en lak */
+.env{--b:min(380px,86vw,58dvh);position:relative;width:var(--b);height:calc(var(--b)*.62);margin:calc(var(--b)*.2) 0 10px;perspective:1200px;filter:drop-shadow(0 22px 34px rgba(6,2,2,.6))}
+[data-stap=vouw] .env,[data-stap=open] .env{margin-top:calc(var(--b)*.36)}
+.env>*{position:absolute;inset:0}
+.achter{border-radius:5px;background:#a98559}
+.blad-in{inset:5% 5% 8%!important;padding:7% 8%;background:linear-gradient(100deg,#fbf3e6,#f3e5cf);color:#5a1822;border-radius:2px;font:italic 500 clamp(1rem,2.6vw,1.2rem)/1.35 var(--serif);overflow:hidden}
+.voor{border-radius:5px;overflow:hidden}
+.voor::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#e2c8a0,#d3b385);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.voor::after{content:"";position:absolute;inset:0;background:linear-gradient(#e9d2ad,#d9bb8e);clip-path:polygon(0 100%,50% 46%,100% 100%)}
+.klep{transform-origin:50% 0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.5,0,.3,1)}
+.klep i{position:absolute;inset:0 0 34%;border-radius:5px 5px 0 0;background:linear-gradient(#e6cda6,#d0ae7e);clip-path:polygon(0 0,100% 0,54% 96%,50% 100%,46% 96%)}
+.klep.open{transform:rotateX(180deg)}.klep.open i{background:#b8946a}
+.lak{inset:auto!important;left:50%!important;top:57%!important;width:25%;aspect-ratio:1;translate:-50% -50%;padding:0;border-radius:50%}
+.lak svg{display:block;width:100%;height:100%;stroke:none;overflow:visible}
+.lak.zacht{animation:lak 1.6s ease-in-out infinite}@keyframes lak{50%{scale:1.05;filter:brightness(1.25)}}
+.lak .merk{opacity:0;transition:opacity .15s}.lak.af .merk{opacity:1}.lak.af{animation:druk .5s cubic-bezier(.2,1.5,.4,1)}@keyframes druk{0%{scale:1.05}35%{scale:.86}}
+.stil-lak{animation:none!important}.brieftafel h2:focus{outline:0}.brief-fout{color:#ffc9a8}.brief-fout:empty{display:none}
+.lak g{transition:transform .9s cubic-bezier(.3,.7,.4,1),opacity .9s .25s;transform-origin:50px 50px}
+.lak.breek .li{transform:translate(-26px,34px) rotate(-34deg);opacity:0}.lak.breek .re{transform:translate(28px,40px) rotate(30deg);opacity:0}
+.adres{font:italic 500 1.05rem/1 var(--serif);inset:auto 0 5%!important;color:#5a1822;text-align:center}
+.in .blad-in{animation:erin 1s cubic-bezier(.4,0,.3,1) both}@keyframes erin{from{transform:translateY(-62%)}}
+.uit .blad-in{transform:translateY(-38%);transition:transform 1s .15s cubic-bezier(.3,.8,.3,1)}
+.trilt{animation:tril .5s linear 2}@keyframes tril{25%{translate:-3px 0;rotate:-.6deg}75%{translate:3px 0;rotate:.6deg}}
+
+/* De prijs, rustig en in echte euro's */
+.keus{width:min(460px,100%);display:grid;gap:8px}
+.keus label{display:flex;align-items:center;gap:13px;min-height:58px;padding:8px 18px;border-radius:14px;background:rgba(42,23,18,.94);cursor:pointer;line-height:1.3}
+.keus label:has(:checked){background:#432519;box-shadow:inset 0 0 0 2px #efc983}.keus label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.keus input{flex:none;width:20px;height:20px;margin:0;appearance:none;-webkit-appearance:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(248,226,190,.55);outline:0}.keus input:checked{background:#efc983;box-shadow:inset 0 0 0 5px #432519,inset 0 0 0 7px #efc983}
+.keus b{display:block;font:500 1.12rem/1.25 var(--serif)}.keus small{color:var(--soft);font-size:.92rem}.keus strong{margin-left:auto;font:500 1.3rem/1 var(--serif);font-variant-numeric:lining-nums;color:#ecd3a4;white-space:nowrap}
+
+.jij.brief-zin{background:linear-gradient(100deg,#fbf3e6,#f3e5cf);color:#5a1822;border-radius:3px;rotate:.8deg;font:italic 500 1.24rem/1.4 var(--serif);box-shadow:0 14px 34px rgba(8,3,3,.42)}
+.noot{align-self:stretch;margin:12px 0 4px;padding:12px 16px;border-radius:14px;background:rgba(42,23,18,.94);color:#ffe2ad;font-size:.94rem;text-align:center}
+@media(max-width:860px){
+  .schrijft .wie{padding-top:clamp(4px,5dvh,50px)}.brieftafel{padding:8px 4px 16px;gap:12px}.papier{padding:16px 20px 12px}.papier q{font-size:1.2rem}
+  .env{--b:min(300px,78vw,36dvh)}.brieftafel p{font-size:1rem}.blad-in{font-size:.95rem}
+}
+@media(prefers-reduced-motion:reduce){.brieftafel *,.nacht{animation:none!important;transition:none!important}}
+[data-stap=kies] .env{--b:min(290px,70vw,34dvh)}

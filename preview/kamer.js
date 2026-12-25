@@ -292,13 +292,16 @@ const slot = () => {
     for (const s of ["ruimte", "lijf"]) { const i = el("img"); i.src = beeldVan(foto, s); i.alt = ""; f.append(i); }
     li.append(f, el("b", "", r.tijd), r.zin ? `Jij: “${r.zin}”` : w.plekken[r.id].naam); ol.append(li);
   }
-  toon(d); S.klaar = kiesbaar = true; bewaarToon(); bezig = false; teken(); knoppen();
+  toon(d); if (briefKan()) toon(el("p", "regel", `${mens(wie).name} schuift nog een kaartje naar je toe.`));
+  S.klaar = kiesbaar = true; bewaarToon(); bezig = false; teken(); knoppen();
   const boven = () => $("rol").scrollTo({ top: d.offsetTop - 60, behavior: "auto" }); boven(); setTimeout(boven, 600);
 };
 const eindKnoppen = () => {
   $("zinnen").classList.add("schuif");
-  const s = splitsing();
-  if (s && w.plekken[s].afslag.keuzes.some((k) => !S.route.some((r) => r.id === k.naar))) knop("Neem de andere afslag", () => andereAfslag(s), "gooi");
+  const s = splitsing(), kaartje = briefKan();
+  if (kaartje) knop(S.zin ? "Pak je brief er weer bij" : `Pak ${w.haar.toLowerCase()} kaartje aan`, () => brief(), "gooi");
+  if (kaartje && S.zin) knop("Schrijf een andere zin", () => { S.zin = ""; brief(); });
+  if (s && w.plekken[s].afslag.keuzes.some((k) => !S.route.some((r) => r.id === k.naar))) knop("Neem de andere afslag", () => andereAfslag(s), kaartje ? "" : "gooi");
   knop("Nog een avond, kies de toon", vraagToon); knop("Bij iemand anders aankloppen", gang);
 };
 /* Terug naar de splitsing; het begin van de avond blijft staan. */
@@ -338,10 +341,10 @@ const grens = async (t) => {
 
 /* Live: het bericht gaat naar de server, die een credit afboekt en de AI vraagt. Loopt de bezoeker naar een andere kamer,
    dan staat het antwoord klaar bij terugkomst. s.draad is de geschiedenis, door de server ondertekend. */
-const praat = async (bericht) => {
+const praat = async (bericht, soort = "") => {
   const s = S, id = wie;
-  if (!ik.ai.akkoord) { vraagToestemming(bericht); return; }
-  const mijn = toon(el("p", "jij", bericht)), n = toon(stippen(w.denkt)), daar = () => s === S && wie === id;
+  if (!ik.ai.akkoord) { if (await vraagToestemming("Ja, verstuur mijn bericht")) praat(bericht, soort); else $("bericht").value = bericht; return; }
+  const mijn = toon(el("p", `jij ${soort}`, bericht)), n = toon(stippen(w.denkt)), daar = () => s === S && wie === id;
   /* Een antwoord dat komt als de bezoeker bij iemand anders is, gaat in de bewaarde lijst. */
   const erbij = (soort, t) => { const r = el("p", soort, t); if (daar()) toon(r); else s.lijst.push(r); };
   const weghalen = (x) => { x.remove(); if (s.lijst) s.lijst = s.lijst.filter((y) => y !== x); };
@@ -353,6 +356,7 @@ const praat = async (bericht) => {
   weghalen(n); s.bezig = false;
   if (r.error === "login") { weg(); return; }
   if (r.ok) {
+    if (soort) s.beantwoord = true;
     s.draad = r.draad; s.vanaf = tot; credits = r.credits;
     erbij("zij", r.zegt); countMessage(id);
     if (daar()) { S.tijd += 3; klok(); warm(S.hitte + .05); }
@@ -370,19 +374,51 @@ const praat = async (bericht) => {
 };
 
 const namen = (wat) => ik.ai.aanbieders.map((a) => a[wat]).join(" en ");
-const vraagToestemming = (tekst) => {
+/* Geeft true als de bezoeker toestemming geeft. */
+const vraagToestemming = (ja) => new Promise((klaar) => {
   $("t-tekst").textContent = `${mens(wie).name} antwoordt met AI van ${namen("bedrijf")}. Wat je typt, wat je die avond koos en de toon die je koos, gaat daarnaartoe, ook buiten Europa, en kan daar tot 30 dagen worden bewaard om misbruik op te sporen. Je naam en e-mailadres sturen we niet mee. Zelf bewaren we de tekst van je gesprek niet.`;
+  $("t-ja").textContent = ja;
   $("t-ja").onclick = async () => {
     $("t-ja").disabled = true;
     const r = await api("ai", { akkoord: true });
     $("t-ja").disabled = false;
     if (r.error === "login") { weg(); return; }
     if (!r.ok || !r.ik.ai.akkoord) { $("t-fout").textContent = r.message || "Dit lukte niet. Probeer het zo nog eens."; return; }
-    ik.ai = r.ik.ai; uitleg(); $("toestemming").close(); praat(tekst);
+    ik.ai = r.ik.ai; uitleg(); $("toestemming").close();
   };
-  $("t-nee").onclick = () => { $("toestemming").close(); $("bericht").value = tekst; };
+  $("t-nee").onclick = () => { $("toestemming").close(); };
+  $("toestemming").onclose = () => klaar(ik.ai.akkoord);
   $("t-fout").textContent = "";
   $("toestemming").showModal();
+});
+
+/* Het kaartje aan het einde van de avond, zie brief.js. Echt als het personage live praat en er vonken zijn of te koop zijn. Anders is het een voorbeeld,
+   en dat laten we alleen zien zolang de kassa niet echt is: niemand betaalt voor een vooraf geschreven antwoord. */
+const briefEcht = () => live() && (credits > 0 || ik.betalen.kassa === "echt");
+const briefKan = () => !gast && !S.beantwoord && (briefEcht() || ik.betalen.kassa !== "echt");
+const brief = (betaald = live() && credits > 0) => {
+  const s = S, id = wie;
+  BRIEF.begin({
+    id, naam: mens(id).name, hij: w.hem === "hem" ? "hij" : "ze", live: briefEcht(), betaald, zin: s.zin,
+    keur: (t) => api("brief", { tekst: t, live: briefEcht() }),
+    akkoord: async () => !briefEcht() || ik.ai.akkoord || vraagToestemming("Ja, dat is goed"),
+    kassa: (pakket, zin) => {
+      const { lijst, bezig, antw, ...avond } = s; BRIEF.bewaar({ wie: id, zin, avond });
+      try { sessionStorage.setItem("las-kassa", JSON.stringify({ wie: id, pakket, brief: true })); } catch { /* opslag uit */ }
+      location.href = "kassa.html";
+    },
+    geef: async (zin, voorbeeld) => {
+      s.zin = "";
+      if (live() && credits > 0) { praat(zin, "brief-zin"); return; }
+      const mijn = ++beurt; bezig = true; leeg(); toon(el("p", "jij brief-zin", zin));
+      if (!await zeg(voorbeeld, mijn)) return;
+      s.beantwoord = true; toon(el("p", "noot", `Dit antwoord is een voorbeeld en vooraf geschreven. Straks leest de AI je zin en antwoordt ${mens(id).name} daar live op.`)); klaarMetPraten();
+    },
+    weg: async (t, antwoord, zin) => {
+      s.zin = zin; const mijn = ++beurt; bezig = true; leeg(); if (t) toon(el("p", "jij", t));
+      if (await zeg(antwoord, mijn)) klaarMetPraten();
+    }
+  });
 };
 
 /* De teksten in de wolkjes, passend bij live of vooraf geschreven. */
@@ -417,11 +453,12 @@ const vraagFoto = async () => {
   if (await stuurFotos([[f.file, f.say]], mijn)) klaarMetPraten();
 };
 
-const nieuw = () => ({ plek: "", stap: 0, gezegd: false, gebleven: false, geraden: false, klaar: false, m: {}, weet: [], stukken: [], route: [], fotos: [], gehad: [], pad: [], vanaf: 0, draad: "", tijd: 0, hitte: .05, bezig: false, antw: null, lijst: null });
+const nieuw = () => ({ plek: "", stap: 0, gezegd: false, gebleven: false, geraden: false, klaar: false, m: {}, weet: [], stukken: [], zin: "", beantwoord: false, route: [], fotos: [], gehad: [], pad: [], vanaf: 0, draad: "", tijd: 0, hitte: .05, bezig: false, antw: null, lijst: null });
 
 /* Naar een personage: een nieuwe avond, of verder waar je was. */
 const ga = async (id, zwaai) => {
   const m = mens(id), mijn = ++beurt;
+  BRIEF.sluit();
   if (S && wie !== id) {               /* de avond van wie je achterlaat, blijft staan */
     if (naarPlekStraks) aankomst();
     S.lijst = [...$("lijst").children].filter((n) => !n.matches(".concept,.kaarten,.munt") && (S.bezig || !n.matches(".denkt")));
@@ -438,6 +475,9 @@ const ga = async (id, zwaai) => {
   wie = id; w = avonden[id]; S = staat[id] ||= nieuw();
   /* Verder na het eerste hoofdstuk: de avond van voor het inloggen terugzetten. De foto's en de vraag bij de afslag komen dan nog eens. */
   let verdergaan = false;
+  /* Terug uit de kassa: de avond van toen, met de brief dicht op tafel. */
+  const post = !gast && BRIEF.lees(), terugMetBrief = !S.plek && post?.wie === id && !!w.plekken[post.avond?.plek] && !!post.zin;
+  if (terugMetBrief) S = staat[id] = Object.assign(nieuw(), post.avond, { zin: post.zin, klaar: true, gezegd: true });
   if (!gast) try {
     const h = JSON.parse(sessionStorage.getItem("las-hoofdstuk"));
     if (h?.wie === id && !S.plek && w.plekken[h.avond.plek]) { S = staat[id] = Object.assign(nieuw(), h.avond, { gezegd: false, fotos: [] }); verdergaan = true; }
@@ -458,6 +498,11 @@ const ga = async (id, zwaai) => {
   if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
   if (!deur.hidden) deur.classList.add("open");
   if (zwaai) { $("naam").focus({ preventScroll: true }); if (!KORT.matches) await wacht(900); if (mijn !== beurt) return; }
+  if (terugMetBrief) {
+    toon(el("p", "regel", `${$("klok").textContent}, ${plek().naam}`)); bezig = false; knoppen();
+    if (briefKan()) brief(!!post.betaald || (live() && credits > 0)); else BRIEF.vergeet();
+    return;
+  }
   if (verdergaan) toon(el("p", "regel", `${$("klok").textContent}, ${plek().naam}. Jullie gaan verder waar je was.`));
   if (eerste && kiesbaar) {
     toon(el("p", "regel", `De toon is ${TONEN[stand][0]}. Veranderen kan bij het plusje.`));
