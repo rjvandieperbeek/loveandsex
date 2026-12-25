@@ -145,7 +145,7 @@ function settle_order(array $order): string
         send_mail((string) $email, 'Je bestelling', "Hoi,\n\n" . ($order['test'] ? "DIT WAS EEN TEST. Er is geen echt geld afgeschreven.\n\n" : '')
             . "Je kocht {$order['credits']} vonken voor $euro" . ($order['monthly'] ? ' per maand' : '') . ". Ze staan op je account.\n\n"
             . ($order['monthly'] ? "Elke maand krijg je nieuwe vonken, tot je opzegt. Opzeggen doe je op je profiel:\n" . page_url('dashboard.html#profiel') . "\n\n" : '')
-            . "Je vroeg ons om de vonken meteen klaar te zetten en weet dat je ze daarna niet meer kunt teruggeven.\n\nBestelnummer: {$order['nr']}\nVragen? Mail contact@loveandsex.nl.\n");
+            . "Je vroeg ons om de vonken meteen klaar te zetten en weet dat je ze daarna niet meer kunt teruggeven.\n\nBestelnummer: {$order['nr']}\nVragen? Mail info@loveandsex.nl.\n");
     }
     return 'betaald';
 }
@@ -196,7 +196,7 @@ function cancel_subscription(): never
     if ($abo['ends_at'] === null) {
         $end = stripe_stop($abo['ref'], false);
         if ($end === null) {
-            throw new Refused(502, 'kassa', 'Opzeggen lukte nu niet. Probeer het zo nog eens, of mail contact@loveandsex.nl.');
+            throw new Refused(502, 'kassa', 'Opzeggen lukte nu niet. Probeer het zo nog eens, of mail info@loveandsex.nl.');
         }
         run('UPDATE las_abos SET ends_at = ? WHERE id = ?', [$end, $abo['id']]);
     }
@@ -208,7 +208,7 @@ function stop_paying(int $user): void
 {
     $abo = subscription($user);
     if ($abo && stripe_stop($abo['ref'], true) === null) {
-        throw new Refused(502, 'kassa', 'Je maandpakket stoppen lukte niet, daarom is je account nog niet gewist. Probeer het zo nog eens, of mail contact@loveandsex.nl.');
+        throw new Refused(502, 'kassa', 'Je maandpakket stoppen lukte niet, daarom is je account nog niet gewist. Probeer het zo nog eens, of mail info@loveandsex.nl.');
     }
     run("UPDATE las_abos SET state = 'einde' WHERE user_id = ?", [$user]);
 }

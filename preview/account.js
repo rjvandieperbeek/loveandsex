@@ -154,12 +154,12 @@
     $("pass").autocomplete = view === "in" || view === "confirm" ? "current-password" : "new-password";
     settle();
     $("dial").classList.remove("open");
-    if (view === "age") $("lead").textContent = "Nieuw: we vragen iedereen een keer naar de geboortedatum. Liever niet? Mail dan contact@loveandsex.nl, dan wissen we je account.";
+    if (view === "age") $("lead").textContent = "Nieuw: we vragen iedereen een keer naar de geboortedatum. Liever niet? Mail dan info@loveandsex.nl, dan wissen we je account.";
     $("knock").disabled = quiet();
     if (quiet()) say("");
     if (view === "young") {
       for (const [id] of RINGS) $(id).value = "";
-      $("lead").textContent = "LoveAndSex.nl is alleen voor mensen van 18 jaar en ouder. We bewaren je geboortedatum niet. Heb je je vergist? Probeer het morgen opnieuw of mail contact@loveandsex.nl.";
+      $("lead").textContent = "LoveAndSex.nl is alleen voor mensen van 18 jaar en ouder. We bewaren je geboortedatum niet. Heb je je vergist? Probeer het morgen opnieuw of mail info@loveandsex.nl.";
     }
     if (focus) $("title").focus({ preventScroll: true });
   };
