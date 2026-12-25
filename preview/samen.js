@@ -1,16 +1,9 @@
 /* Avond voor drie: het scherm van één telefoon. De server (api/samen.php) deelt de kaarten uit en vertelt alleen wat deze speler mag zien.
-   De kaarten zelf staan in api/kaarten/romy.php. Hier staat wat Romy tussendoor zegt, en hoe alles eruitziet.
+   De kaarten staan in api/kaarten/romy.php en, als de eigenaar ze zelf maakte, in de database (api/kaartenbeheer.php). Hier staat wat Romy tussendoor zegt, en hoe alles eruitziet.
    In deze browser: las-samen-tafel (de sleutel van de lopende avond) en las-samen (codes van kaarten die al langskwamen, zodat een volgende avond anders is). */
 (() => {
-/* Een plek in goud, bij elke standjeskaart. Alleen voorwerpen, nooit mensen. Een nieuwe plek in kaarten/romy.php krijgt hier zijn tekening. */
-const PLEK = {
-  stoel: '<path d="M76 62C70 6 130 6 124 62M86 62C82 22 118 22 114 62M100 20v42"/><ellipse cx="100" cy="66" rx="29" ry="7.5"/><path d="M73 69 66 108M127 69l7 39M84 73l-2 25M116 73l2 25"/><path d="M70 88c18 7 42 7 60 0" class="dun"/>',
-  bed: '<path d="M34 104V28c0-7 9-11 17-11h98c8 0 17 4 17 11v76"/><path d="M34 62c0-6 5-9 11-9h110c6 0 11 3 11 9M28 104V72c0-6 4-9 9-9h126c5 0 9 3 9 9v32M28 92h144"/><path d="M52 53c-3-14 2-17 20-17s24 3 21 17M107 53c-3-14 3-17 21-17s23 3 20 17"/><path d="M28 78c30 9 46-5 72 2s46 4 72-3M58 80v12M118 82v10M146 80v12" class="dun"/>',
-  spiegel: '<ellipse cx="100" cy="50" rx="27" ry="42"/><ellipse cx="100" cy="50" rx="22" ry="37" class="dun"/><path d="M66 34v64M134 34v64M66 52h7M134 52h-7M66 98l-12 10M66 98l10 10M134 98l12 10M134 98l-10 10M66 98h68"/><path d="M89 40l14-17M89 54l22-27" class="dun"/><circle cx="66" cy="31" r="3"/><circle cx="134" cy="31" r="3"/>',
-  trap: '<path d="M30 106h30V90h28V74h28V58h28V42h26v64H30"/><path d="M24 74 152 4M24 74v32M74 90V47M102 74V32M130 58V16"/><path d="M24 74a4 4 0 1 0-6-4M152 4c6-3 11 0 10 5"/><path d="M60 95h28M88 79h28M116 63h28M144 47h26" class="dun"/>',
-  haard: '<path d="M44 18h112M50 18v8h100v-8M56 26v62M144 26v62M50 88h22V54c0-10 12-16 28-16s28 6 28 16v34h22"/><path d="M100 50c4 9 14 14 12 25-1 8-6 12-12 12s-12-5-12-12c0-6 4-8 5-14 3 2 4 4 4 7 3-5 4-11 3-18Z"/><path d="M84 88h32" /><ellipse cx="100" cy="101" rx="62" ry="8"/><path d="M52 101c20 6 76 6 96 0" class="dun"/>',
-  kussen: '<path d="M52 98c-7-2-6-24 0-26 22-4 58-4 78 0 7 2 7 24 0 26-20 4-56 4-78 0Z"/><path d="M58 72c-6-3-5-19 2-21 18-4 44-4 62 0 7 2 7 18 1 21"/><path d="M62 82c8 4 12 4 16 9M120 80c-6 4-9 6-10 11M68 58c6 2 9 4 11 8" class="dun"/><path d="M150 40l8-26h18l8 26ZM167 40v36M156 78h22M144 84h46M150 84v22M184 84v22"/><path d="M143 46l-8 8M191 46l8 8M167 46" class="dun"/>'
-};
+/* De tekeningen bij de standjeskaarten staan in plek.js. */
+const PLEK = window.LAS_PLEK;
 
 const RONDES = { 2: ["Doen of de waarheid", "Bekennen of bewijzen"], 3: ["Op het randje", "Langer, dichterbij, minder aan"], 4: ["De standjeskaarten", "Ieder de helft van de kaart"], 0: ["Genoeg voor vanavond", "Ook een goed einde"] };
 const FOTO = { start: "romy", kom: "romy", wacht: "romy", klopt: "romy", rand: "romy-sleutel", kaars: "romy-sleutel", plekken: "romy-sleutel", half: "romy-sleutel", op: "romy-sleutel", afscheid: "romy-sleutel", donker: "romy-sleutel" };
@@ -69,10 +62,10 @@ const inhoud = () => {
     }
     case "rand": return V.klaar ? wacht("Lucifer ligt klaar.") : zeg(esc(V.regel)) + kaart(V.tekst) + rij(knop("anders", "Andere kaart"), gelezen("Steek aan"));
     case "kaars": return Date.now() >= kaarsTot ? kaars("uit") + zeg("De kaars is op. Dat betekent niet dat jullie moeten ophouden.") + knop("door", "Verder", "goud") : kaars("brandt") + zeg("Tot de kaars op is.") + rij(knop("terug", "Lees opnieuw"), knop("door", "Verder"));
-    case "plekken": return V.klaar ? wacht("Ik zoek de goede kaart erbij. Spreek intussen een stopwoord af.") : zeg("Waar mag het vanavond? Tik aan wat jij wilt.") + `<div class="plekken">${V.plekken.map(([id, n]) => `<button type="button" data-plek="${id}" aria-pressed="${mag.has(id)}">${teken(id)}<span>${esc(n)}</span></button>`).join("")}</div>${stil("Wat je overslaat, blijft tussen jou en mij.")}${knop("mag", "Klaar")}`;
+    case "plekken": return V.klaar ? wacht("Ik zoek de goede kaart erbij. Spreek intussen een stopwoord af.") : zeg("Waar mag het vanavond? Tik aan wat jij wilt.") + `<div class="plekken">${V.plekken.map(([id, n, t]) => `<button type="button" data-plek="${id}" aria-pressed="${mag.has(id)}">${teken(t)}<span>${esc(n)}</span></button>`).join("")}</div>${stil("Wat je overslaat, blijft tussen jou en mij.")}${knop("mag", "Klaar")}`;
     case "half":
       if (hoe) return `<div class="hoe"><h2>${esc(V.naam)}</h2><p>${esc(V.hoe)}</p><p>Doet iets pijn of voelt het niet goed? Dan stop je, zonder uitleg.</p></div>` + knop("hoe", "Terug naar de kaart", "goud") + links(link("genoeg", "Klaar met deze ronde"));
-      return V.klaar ? wacht("Ik kijk naar het plafond. Mooi plafond.") : kaart(V.tekst, V.id) + zeg(esc(V.regel)) + rij(knop("hoe", "Hoe dan?"), gelezen()) + links(link("ruil", "Ruil de helften"), link("anders", "Andere kaart"));
+      return V.klaar ? wacht("Ik kijk naar het plafond. Mooi plafond.") : kaart(V.tekst, V.teken) + zeg(esc(V.regel)) + rij(knop("hoe", "Hoe dan?"), gelezen()) + links(link("ruil", "Ruil de helften"), link("anders", "Andere kaart"));
     case "op": return zeg("De rest van mijn kaarten hou ik vanavond zelf. Dat doe ik soms, ook als er nog iets bij zat.") + knop("door", "Verder", "goud");
     case "afscheid": return V.klaar ? kaars("uit") + zeg(`Nu ${o} nog.`) : kaars() + zeg("Ik pak mijn jas. Vanaf hier hebben jullie mij niet meer nodig.") + knop("klaar", "Blaas de kaars uit", "goud");
     case "donker":
@@ -93,7 +86,10 @@ const teken_alles = () => {
   const nieuw = inhoud();
   if (nieuw === html) return;
   const zelfde = html.includes('class="plekken"') && nieuw.includes('class="plekken"');
-  html = nieuw; vloer.classList.toggle("rustig", zelfde); vloer.innerHTML = html;
+  html = nieuw; vloer.classList.toggle("rustig", zelfde);
+  const hoog = vloer.querySelector(".plekken")?.scrollTop || 0;
+  vloer.innerHTML = html;
+  if (zelfde) vloer.querySelector(".plekken").scrollTop = hoog;
   const w = vloer.querySelector(".brandt"); if (w) { w.style.setProperty("--duur", `${V.duur}s`); w.firstChild.style.animationDelay = `${(kaarsTot - Date.now()) / 1000 - V.duur}s`; }
 };
 
@@ -186,5 +182,12 @@ vloer.addEventListener("keyup", dicht);
 const start = () => { if (uitnodiging()) { scherm = "kom"; fout = ""; } else if (tafel) scherm = "spel"; teken_alles(); };
 addEventListener("hashchange", start);
 addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+/* Het voorbeeld op kaarten.html: dezelfde schermen, maar zonder server en met de kaart open. */
+if (location.hash === "#voorbeeld" && parent !== window) {
+  document.body.classList.add("voorbeeld"); tel.inert = true;
+  window.LAS_VOORBEELD = (v, uitleg) => { V = v; hoe = uitleg; scherm = "spel"; teken_alles(); vloer.querySelector(".kaart")?.classList.add("open"); };
+  parent.postMessage("las-voorbeeld", location.origin);
+  return;
+}
 start(); tik();
 })();

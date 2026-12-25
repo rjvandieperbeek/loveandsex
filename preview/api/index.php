@@ -5,6 +5,7 @@ require __DIR__ . '/lib.php';
 require __DIR__ . '/chat.php';
 require __DIR__ . '/betalen.php';
 require __DIR__ . '/samen.php';
+require __DIR__ . '/kaartenbeheer.php';
 
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
@@ -318,6 +319,7 @@ try {
         'brief' => check_letter($in),
         'samen' => samen($in),
         'ronde4' => set_ronde4($in),
+        'kaarten' => manage_cards($in),
         'koop' => buy($in),
         'akkoord' => agree_order($in),
         'bestelling' => order_state($in),

@@ -61,7 +61,7 @@ $state = function (Phone $p, ?callable $change = null) use ($pdo) {
 $cards = require __DIR__ . '/../../preview/api/kaarten/romy.php';
 
 echo "De kaarten\n";
-$places = file_get_contents(__DIR__ . '/../../preview/samen.js');
+$places = file_get_contents(__DIR__ . '/../../preview/plek.js');
 foreach ($cards['plekken'] as $id => $c) check("plek $id is compleet en heeft een tekening", isset($c['naam'], $c['a'], $c['b'], $c['regel'], $c['hoe']) && preg_match("/\\b$id: ?['\"`]/", $places) === 1);
 $codes = array_merge(...array_map(fn ($p) => array_map('strval', array_keys($p)), [...array_values($cards['plagen']), $cards['waarheid'], $cards['doen'], $cards['rand'], $cards['plekken']]));
 check('elke code komt één keer voor', count($codes) === count(array_unique($codes)), $codes);
@@ -135,7 +135,7 @@ check('de keuzes zijn gewist', $state($n)['mag'] === ['n' => [], 'd' => []]);
 $n->tap('door'); $n->tap('kies', 4); $d->tap('kies', 4);
 $n->tap('mag', [...$all, 'verzonnen']); $d->tap('mag', $all);
 check('ieder een helft van dezelfde kaart', $n->look()['st'] === 'half' && $n->zie['id'] === $d->look()['id'] && $n->zie['tekst'] !== $d->zie['tekst'], $n->zie);
-check('nergens staat hoeveel er nog zijn', array_diff(array_keys($n->zie), ['rev', 'sid', 'st', 'ik', 'namen', 'pauze', 'betaald', 'klaar', 'id', 'naam', 'tekst', 'regel', 'hoe', 'ok']) === [], array_keys($n->zie));
+check('nergens staat hoeveel er nog zijn', array_diff(array_keys($n->zie), ['rev', 'sid', 'st', 'ik', 'namen', 'pauze', 'betaald', 'klaar', 'id', 'teken', 'naam', 'tekst', 'regel', 'hoe', 'ok']) === [], array_keys($n->zie));
 $first = $n->zie['tekst']; $n->tap('ruil');
 check('helften ruilen', $d->look()['tekst'] === $first || str_replace('Noor', 'Daan', $d->zie['tekst']) === $first, [$first, $d->zie['tekst']]);
 $n->tap('anders'); $n->look();
@@ -155,6 +155,39 @@ $state($n, function (&$s) { $s['st'] = 'kies'; $s['klaar'] = $s['keus'] = []; })
 check('ronde 4 staat niet meer in de lijst', $n->look()['rondes'] === [2, 3, 0], $n->zie);
 check('en is ook niet te kiezen', $n->tap('kies', 4)['gekozen'] === false);
 $pdo->exec('DELETE FROM las_schakelaars');
+
+echo "Eigen kaarten\n";
+check('kaarten beheren kan niet zonder slot', $owner->post('kaarten')['status'] === 403);
+file_put_contents($router = tempnam(sys_get_temp_dir(), 'slot'), '<?php http_response_code(401);');
+$lock = proc_open([PHP_BINARY, '-S', 'localhost:8096', $router], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+cfg(['site_url' => 'http://localhost:8096/'] + $test);
+$l = $owner->post('kaarten');
+check('de eigenaar ziet alle vaste kaarten', ($l['ok'] ?? false) && count($l['kaarten']) === count($codes), $l);
+check('elke vaste kaart past in de velden', array_filter($l['kaarten'], fn ($c) => count($c['velden']) !== count($l['velden'][$c['ronde']]) || array_filter($c['velden'], fn ($t, $i) => mb_strlen($t) > $l['velden'][$c['ronde']][$i][1], ARRAY_FILTER_USE_BOTH)) === []);
+$add = fn (string $round, array ...$cards) => $owner->post('kaarten', ['wat' => 'nieuw', 'ronde' => $round, 'kaarten' => array_map(fn ($c) => ['velden' => $c, 'teken' => 'tafel'], $cards)]);
+check('lege, te lange en foute teksten worden geweigerd', $add('waarheid', [' '])['status'] === 400 && $add('waarheid', [str_repeat('a', 131)])['status'] === 400 && $add('doen', ['een'])['status'] === 400 && $add('waarheid', ['<b>x'])['status'] === 400 && $add('rand', ['a', 'b', '{ander}'])['status'] === 400 && $add('niets', ['a'])['status'] === 400);
+check('één foute kaart: niets bewaard', $add('waarheid', ['goed'], [''])['status'] === 400 && (int) $one('SELECT COUNT(*) FROM las_kaarten') === 0);
+$p = $add('plagen', ['Proef een'], ['Proef twee']);
+check('plagen wordt verdeeld over twee stapels', $one("SELECT GROUP_CONCAT(stapel ORDER BY stapel) FROM las_kaarten") === 'eerste,tweede', $p);
+$t = $add('plekken', ['Proeftafel', 'Helft een {ander}', 'Helft twee', 'Regel', 'Uitleg'])['nieuw'][0];
+$owner->post('kaarten', ['wat' => 'weg', 'code' => 'stoel']);
+$q = new Phone(new Browser($base)); $q->start(['wat' => 'maak', 'naam' => 'Noor']); $deck = $state($q)['stapel']['plekken'];
+check('een nieuwe avond heeft de nieuwe kaart en niet de weggehaalde', in_array($t, $deck, true) && !in_array('stoel', $deck, true), $deck);
+$state($q, function (&$s) use ($t) { $s['st'] = 'half'; $s['plek'] = $t; $s['eerst'] = 'n'; });
+$q->look(); check('de eigen kaart komt in het spel, met tekening', ($q->zie['naam'] ?? '') === 'Proeftafel' && $q->zie['teken'] === 'tafel', $q->zie);
+$owner->post('kaarten', ['wat' => 'weg', 'code' => $t]);
+check('een lopende avond houdt een weggehaalde kaart', $q->look()['naam'] === 'Proeftafel');
+$state($q, function (&$s) { $s['st'] = 'plekken'; });
+check('de lijst van een lopende avond verandert niet', in_array($t, array_column($q->look()['plekken'], 0), true) && !in_array('stoel', array_column($q->zie['plekken'], 0), true));
+$owner->post('kaarten', ['wat' => 'terug', 'code' => 'stoel']);
+$owner->post('kaarten', ['wat' => 'wijzig', 'code' => 'w1', 'velden' => ['Andere proefvraag?']]);
+$find = fn (array $r, string $c) => array_values(array_filter($r['kaarten'], fn ($k) => $k['code'] === $c))[0];
+check('aanpassen en terugzetten', $find($r = $owner->post('kaarten'), 'w1')['velden'] === ['Andere proefvraag?'] && $find($r, 'w1')['anders'] === true && $find($r, 'stoel')['weg'] === false && $find($r, 'stoel')['anders'] === false);
+check('oorspronkelijke tekst terug', $find($owner->post('kaarten', ['wat' => 'eerst', 'code' => 'w1']), 'w1')['velden'] === [$cards['waarheid']['w1']]);
+foreach (['r1', 'r2', 'r3'] as $c) $last = $owner->post('kaarten', ['wat' => 'weg', 'code' => $c]);
+check('de laatste kaart van een stapel blijft', $last['status'] === 409);
+$pdo->exec('DELETE FROM las_kaarten'); $pdo->exec("DELETE FROM las_avonden WHERE id = '{$q->id}'");
+proc_terminate($lock); unlink($router); cfg($test);
 
 echo "Afscheid en ochtend\n";
 $n->tap('kies', 0); $d->tap('kies', 3);

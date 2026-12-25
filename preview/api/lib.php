@@ -126,7 +126,7 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
-        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 7) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 8) {
             upgrade($db);
         }
         return;
@@ -164,7 +164,8 @@ function schema(PDO $db): void
    Sinds 25 december 2026 geven we geen gratis credits meer. las_gifts (codes van wie ze kreeg) loopt vanzelf leeg, zie clean_up().
    Versie 5: bestellingen en abonnementen. Wist iemand het account, dan blijft de bestelling zonder naam staan voor de boekhouding.
    Versie 6: de lijst voor de opening, van de openbare pagina. Staat los van de accounts.
-   Versie 7: Avond voor drie (samen.php): de lopende avonden, welke avond iemand heeft gekocht, en de knop voor ronde 4. */
+   Versie 7: Avond voor drie (samen.php): de lopende avonden, welke avond iemand heeft gekocht, en de knop voor ronde 4.
+   Versie 8: de kaarten die de eigenaar zelf maakt (kaartenbeheer.php). */
 function upgrade(PDO $db): void
 {
     $columns = function (string $table, array $list) use ($db) {
@@ -214,7 +215,10 @@ function upgrade(PDO $db): void
         PRIMARY KEY (user_id, wat), FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)' . TABLE);
     $db->exec('CREATE TABLE IF NOT EXISTS las_schakelaars (naam VARCHAR(16) PRIMARY KEY, aan TINYINT NOT NULL)' . TABLE);
     $columns('las_orders', ["wat VARCHAR(8) NOT NULL DEFAULT 'vonken'"]);
-    $db->exec('INSERT INTO las_meta (version) VALUES (7)');
+    $db->exec('CREATE TABLE IF NOT EXISTS las_kaarten (
+        code VARCHAR(16) PRIMARY KEY, ronde VARCHAR(8) NOT NULL, stapel VARCHAR(8) NOT NULL, velden TEXT NOT NULL, teken VARCHAR(8) NOT NULL,
+        weg TINYINT NOT NULL, created_at BIGINT NOT NULL)' . TABLE);
+    $db->exec('INSERT INTO las_meta (version) VALUES (8)');
 }
 
 function run(string $sql, array $values = []): PDOStatement

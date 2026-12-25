@@ -1,7 +1,8 @@
 <?php
 /* De kaarten van "Avond voor drie" met Romy. Alles is vooraf geschreven, er komt geen AI aan te pas.
 
-   Een kaart erbij? Zet een regel onder de andere, met een eigen code vooraan (p.., w.., d.., r.. of een woord bij de standjes).
+   De eigenaar maakt eigen kaarten op kaarten.html; die staan in de database, niet hier (zie ../kaartenbeheer.php).
+   Een vaste kaart erbij? Zet een regel onder de andere, met een eigen code vooraan (p.., w.., d.., r.. of een woord bij de standjes).
    Verander nooit de code van een bestaande kaart: de browser van een stel onthoudt daarmee wat al is langsgekomen.
    {ander} wordt de naam van de partner. Schrijf niets waaruit blijkt of iemand een man of een vrouw is, behalve met die naam.
    De server deelt de kaarten uit, dus wie niet heeft betaald kan ze ook niet lezen. */
@@ -48,7 +49,7 @@ return [
         'r3' => ['Geef je hand uit handen. {ander} bepaalt waar die heen gaat.', 'Pak de hand van {ander}. Leg die waar jij wilt, zo lang als jij wilt.', 'Niet praten. Je hand zegt genoeg.'],
     ],
 
-    /* Ronde 4, de standjeskaarten. Het beeld bij een plek staat in samen.js (PLEK): alleen het voorwerp, nooit mensen.
+    /* Ronde 4, de standjeskaarten. Het beeld bij een plek staat in plek.js, met dezelfde naam als de code: alleen het voorwerp, nooit mensen.
        a en b zijn de twee helften, regel is wat Romy zegt, hoe is de rustige uitleg. */
     'plekken' => [
         'stoel' => [
