@@ -27,7 +27,7 @@ check('nog geen mail', mails() === []);
 $first = post('inschrijven', ['mail' => ' A@voorbeeld.nl ']);
 check('ingeschreven', $first === ['status' => 200, 'ok' => true]);
 $m = mails();
-check('mail met herkenbare afzender en neutraal onderwerp', count($m) === 1 && $m[0][0] === 'a@voorbeeld.nl' && $m[0][1] === 'Je inschrijving bevestigen' && $m[0][3] === 'LoveAndSex.nl');
+check('mail met herkenbare afzender en neutraal onderwerp', count($m) === 1 && $m[0][0] === 'a@voorbeeld.nl' && $m[0][1] === 'Je inschrijving bevestigen' && $m[0][3] === '"LoveAndSex.nl" <noreply@loveandsex.nl>');
 $code = code_from('bevestigen');
 check('elke mail heeft een link om je uit te schrijven', code_from('uitschrijven') === $code && $code !== '');
 check('nog niet op de lijst', $row('a@voorbeeld.nl')['confirmed_at'] === null);

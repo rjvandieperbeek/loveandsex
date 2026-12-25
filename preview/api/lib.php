@@ -366,18 +366,22 @@ function link_to(string $hash): string
     return (config()['site_url'] ?? 'https://loveandsex.nl/preview/') . "account.html#$hash";
 }
 
-function send_mail(string $to, string $subject, string $text, string $name = 'LAS'): void
+function send_mail(string $to, string $subject, string $text, string $name = 'LAS'): bool
 {
-    $from = config()['mail_from'] ?? 'noreply@loveandsex.nl';
+    $address = config()['mail_from'] ?? 'noreply@loveandsex.nl';
+    /* De naam moet tussen aanhalingstekens: met een punt erin is de afzender anders ongeldig en weigeren mailbedrijven de mail. */
+    $from = "\"$name\" <$address>";
     if (isset(config()['mail_file'])) {
-        file_put_contents(config()['mail_file'], json_encode([$to, $subject, $text, $name]) . "\n", FILE_APPEND);
-        return;
+        file_put_contents(config()['mail_file'], json_encode([$to, $subject, $text, $from]) . "\n", FILE_APPEND);
+        return true;
     }
     $headers = [
-        'From' => "$name <$from>", 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8',
+        'From' => $from, 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8',
         'Content-Transfer-Encoding' => 'base64', 'Auto-Submitted' => 'auto-generated',
     ];
-    if (!@mail($to, mb_encode_mimeheader($subject, 'UTF-8', 'B'), chunk_split(base64_encode($text)), $headers, "-f$from")) {
+    if (!@mail($to, mb_encode_mimeheader($subject, 'UTF-8', 'B'), chunk_split(base64_encode($text)), $headers, "-f$address")) {
         error_log('LAS mail: versturen mislukt');
+        return false;
     }
+    return true;
 }
