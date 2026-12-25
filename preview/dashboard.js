@@ -235,6 +235,7 @@
     if (!r.ok) { $("wait-text").textContent = r.message; $("wait-acts").hidden = false; return; }
     ik = r.ik;
     signedIn(true);
+    $("n-owner").hidden = !r.ik.eigenaar;
     draw(); prices.person(room.id); drawTale(); page(location.hash === "#profiel", false);
     $("wait").hidden = true; $("home").hidden = false;
   };

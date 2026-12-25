@@ -32,6 +32,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - The form on the public page (`coming-soon/inschrijven.js`) talks to `inschrijven/api.php`. It stands outside `/preview` because that folder has a password, but it uses `preview/api/lib.php` and the same database (table `las_opening`).
 - Only an e-mail address is asked, never a favourite companion. Someone is on the list only after confirming by mail and a click on `inschrijven/`. Every mail holds a link to leave; leaving deletes the row. Unconfirmed addresses go after seven days (`clean_up()`).
 - `consent` holds the version of the text people agreed to (`TOESTEMMING` in `api.php`). Change it together with that text. The privacy statement is `privacy.html#inschrijving`.
+- `preview/inschrijvingen.html` shows the list to the owner only: the account whose address is in `private/loveandsex-eigenaar.txt` on the server (just the address, nothing else). Without that file nobody can see it.
 - The mail for the opening does not exist yet. Send it once, only to rows with `confirmed_at`, in portions (Cloud86 allows 250 mails an hour), with the sender LoveAndSex.nl and the link to leave. Consent must stay provable for up to five years after sending, so from then on do not delete that proof when someone leaves.
 - Optional setting: `public_url`. Test: `php .github/tests/inschrijven.php http://localhost:8099/ /path/mail_file`, with the setup from Accounts.
 

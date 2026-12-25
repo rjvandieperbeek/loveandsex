@@ -78,6 +78,21 @@ function config(): array
     return $config;
 }
 
+/* Wie de inschrijvingen mag zien: het adres in private/loveandsex-eigenaar.txt, naast het instellingenbestand.
+   Een account bestaat pas na bevestiging per mail, dus alleen wie bij dat postvak kan is de eigenaar. Geen bestand: niemand. */
+function owner_mail(): string
+{
+    $file = dirname(getenv('LAS_CONFIG') ?: dirname(__DIR__, 3) . '/private/x') . '/loveandsex-eigenaar.txt';
+    $mail = @is_file($file) ? preg_replace('/^\xEF\xBB\xBF/', '', (string) @file_get_contents($file, false, null, 0, 300)) : '';
+    return mb_strtolower(trim($mail));
+}
+
+function is_owner(array $user): bool
+{
+    $mail = owner_mail();
+    return $mail !== '' && $mail === mb_strtolower($user['email']);
+}
+
 function db(): PDO
 {
     static $db = null;
