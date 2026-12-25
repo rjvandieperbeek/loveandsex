@@ -1,0 +1,17 @@
+/* Overzicht van de inschrijvingen, alleen voor de eigenaar. Bovenop account.css en dashboard.css. */
+.lijst{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+.lijst main{flex:1;width:min(1240px,100% - clamp(40px,10vw,144px));margin:0 auto;padding:130px 0 80px}
+.lijst h1{font-size:clamp(2.3rem,4.3vw,3.6rem)}
+#melding{max-width:36em;margin-top:18px;white-space:pre-line}
+.tel{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin-top:26px}
+.tel strong{font:500 4rem/1 var(--serif);font-variant-numeric:lining-nums;color:#ffe2ad}
+.lijst table{width:100%;margin-top:32px;border-collapse:collapse;text-align:left}
+.lijst th{padding:0 16px 10px 0;color:var(--soft);font-weight:500}
+.lijst td{padding:14px 16px 14px 0;border-top:1px solid rgba(224,187,126,.22);overflow-wrap:anywhere}
+.lijst .nee{color:var(--soft)}
+@media(max-width:820px){
+  .lijst thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .lijst tr{display:block;padding:14px 0;border-top:1px solid rgba(224,187,126,.22)}
+  .lijst td{display:block;padding:0;border:0}.lijst td:first-child{font-weight:600}
+  .lijst td[data-kop]{color:var(--soft)}.lijst td[data-kop]::before{content:attr(data-kop) ": "}
+}
