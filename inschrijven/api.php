@@ -86,7 +86,6 @@ try {
     $in = json_decode((string) file_get_contents('php://input', false, null, 0, 4000), true);
     $in = is_array($in) ? $in : [];
     match ($_GET['do'] ?? '') {
-        'slot' => (function () { limit('slot', ip(), 10, 3600); answer(['ok' => true, 'dicht' => preview_locked()]); })(), /* TIJDELIJK */
         'inschrijven' => sign_up($in),
         'bevestigen' => confirm_list($in),
         'uitschrijven' => leave_list($in),
