@@ -49,15 +49,17 @@ function member(string $mail): Browser
     return $b;
 }
 $calm = fn () => $pdo->exec("UPDATE las_ai_calls SET at = at - 200 WHERE state <> 'open'"); /* tempo per minuut even vergeten */
-$setCredits = function (int $n) use ($pdo) { $pdo->exec("DELETE FROM las_credits WHERE user_id = 1"); $pdo->exec("INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (1, $n, 'Test', 1)"); };
-$ai = ['ai_provider' => 'openai', 'openai_key' => 'nep-openai', 'grok_key' => 'nep-grok', 'ai_test_url' => 'http://127.0.0.1:8098/antwoord', 'ai_test_check' => 'http://127.0.0.1:8098/controle', 'ai_day_max' => 10000, 'ai_free_day' => 100000];
+$setCredits = function (int $n) use ($pdo) { $pdo->exec("DELETE FROM las_credits WHERE user_id = 1"); $pdo->exec("INSERT INTO las_credits (user_id, amount, kind, reason, created_at) VALUES (1, $n, 'betaald', 'Test', 1)"); };
+$pay = fn (string $mail, int $n = 50) => $pdo->exec("INSERT INTO las_credits (user_id, amount, kind, reason, created_at) SELECT id, $n, 'betaald', 'Test', 1 FROM las_users WHERE email = '$mail'");
+$ai = ['ai_provider' => 'openai', 'openai_key' => 'nep-openai', 'grok_key' => 'nep-grok', 'ai_test_url' => 'http://127.0.0.1:8098/antwoord', 'ai_test_check' => 'http://127.0.0.1:8098/controle', 'ai_day_max' => 10000];
 mode('goed');
 (new Browser($base))->post('login', ['mail' => 'x@voorbeeld.nl', 'pass' => 'maakt de tabellen']);
 
 echo "\nZonder sleutel\n";
 $a = member('a@voorbeeld.nl');
 $me = $a->post('me')['ik'];
-check('AI staat uit, 5 gratis credits', $me['ai']['wie'] === [] && $me['credits'] === 5 && $me['gratis'] === 5, $me);
+check('AI staat uit, een nieuw account heeft 0 credits', $me['ai']['wie'] === [] && $me['credits'] === 0 && $me['gratis'] === 0, $me);
+$setCredits(5); $pdo->exec('UPDATE las_ai_pot SET rest = 1000000000');
 check('bericht geweigerd, niets verstuurd', $a->say('hoi')['error'] === 'uit' && sent() === []);
 cfg(['openai_key' => ''] + $ai);
 check('aanbieder gekozen maar sleutel leeg: uit', $a->say('hoi')['error'] === 'uit');
@@ -136,7 +138,7 @@ $setCredits(50); mode('goed'); $nr = bin2hex(random_bytes(12));
 $a->say('hoi', ['nr' => $nr]); $calm();
 check('zelfde bericht nog eens: geen tweede credit', $a->say('hoi', ['nr' => $nr])['error'] === 'dubbel' && $a->post('me')['ik']['credits'] === 49);
 $pdo->exec("INSERT INTO las_ai_calls (user_id, nr, net, state, at) VALUES (1, 'blijft-hangen-1234', 'x', 'open', UNIX_TIMESTAMP() - 130)");
-$pdo->exec("INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (1, -1, 'Berichten', 1)");
+$pdo->exec("INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES (1, -1, 'Berichten', 1)"); $pdo->exec("UPDATE las_credits SET kind = 'betaald' WHERE user_id = 1"); $pdo->exec("UPDATE las_ai_calls SET kind = 'betaald'");
 $a->say('hoi'); $calm(); $a->say('hoi');
 check('blijven hangen: precies één keer terug', $a->post('me')['ik']['credits'] === 47, $a->post('me')['ik']['credits']);
 
@@ -149,7 +151,7 @@ $net = $one("SELECT net FROM las_ai_calls WHERE state = 'klaar' LIMIT 1");
 $pdo->exec('DELETE FROM las_ai_calls'); $fill(1, 150, 'thuis');
 check('dagmaximum per account', $a->say('hoi')['error'] === 'dag');
 $pdo->exec('DELETE FROM las_ai_calls');
-$b = member('b@voorbeeld.nl'); $b->post('ai', ['akkoord' => true]);
+$b = member('b@voorbeeld.nl'); $b->post('ai', ['akkoord' => true]); $pay('b@voorbeeld.nl');
 $pdo->exec("INSERT INTO las_ai_calls (user_id, nr, net, state, at) SELECT 1, CONCAT('n-', seq), '$net', 'klaar', UNIX_TIMESTAMP() - 3600 FROM seq_1_to_300");
 check('veel accounts op één aansluiting: samen een maximum', $b->say('hoi')['error'] === 'dag');
 $pdo->exec('DELETE FROM las_ai_calls');
@@ -166,11 +168,9 @@ $wa = $a->post('me')['ik']['credits']; $wb = $b->post('me')['ik']['credits'];
 $b->say('hoi', ['draad' => $r['draad']]); $pdo->exec('DELETE FROM las_ai_calls'); $b->say('hoi');
 check('B gebruikt alleen eigen credits, gesprek van A werkt niet bij B', $a->post('me')['ik']['credits'] === $wa && $b->post('me')['ik']['credits'] === $wb - 1);
 
-echo "\nGratis credits verzamelen\n";
+echo "\nGeen gratis credits\n";
 $b->post('delete', ['pass' => 'avond aan zee']);
-check('wissen en opnieuw beginnen geeft niets', member('b@voorbeeld.nl')->post('me')['ik']['credits'] === 0);
-check('naam+iets@ geeft niets extra', member('a+nog@voorbeeld.nl')->post('me')['ik']['credits'] === 0);
-check('een ander adres wel', member('c.d@gmail.com')->post('me')['ik']['credits'] === 5 && member('cd@googlemail.com')->post('me')['ik']['credits'] === 0);
+check('een nieuw account begint op 0, ook na wissen', member('b@voorbeeld.nl')->post('me')['ik']['credits'] === 0 && member('c.d@gmail.com')->post('me')['ik']['credits'] === 0);
 
 echo "\nKosten: het plafond\n";
 $pdo->exec('DELETE FROM las_ai_calls');
@@ -180,8 +180,8 @@ foreach (TARIEF as $p => $t) {
     check("$p: langste vraag plus langste antwoord blijft onder 1,2 cent", $worst <= PLAFOND && $worst > PLAFOND * .9, $worst);
 }
 $k = member('kosten@voorbeeld.nl'); $k->post('ai', ['akkoord' => true]); $kid = (int) $one("SELECT id FROM las_users WHERE email = 'kosten@voorbeeld.nl'");
-$free = function (int $n) use ($pdo, $kid) { $pdo->exec("DELETE FROM las_credits WHERE user_id = $kid"); if ($n) $pdo->exec("INSERT INTO las_credits (user_id, amount, reason, created_at) VALUES ($kid, $n, 'Test', 1)"); };
-$free(40); $draad = ''; $most = 0;
+$own = function (int $n) use ($pdo, $kid) { $pdo->exec("DELETE FROM las_credits WHERE user_id = $kid"); if ($n) $pdo->exec("INSERT INTO las_credits (user_id, amount, kind, reason, created_at) VALUES ($kid, $n, 'betaald', 'Test', 1)"); };
+$own(40); $draad = ''; $most = 0;
 /* Tekens die elk vier tokens kosten: het duurste wat iemand kan typen. */
 for ($i = 0; $i < 10; $i++) {
     $x = $k->say(str_repeat('🫠', 400), ['draad' => $draad]); $draad = $x['draad'] ?? ''; $calm();
@@ -193,12 +193,11 @@ check('tien keer het duurste bericht: past altijd, en het gesprek loopt door', $
 echo "\nKosten: betaalde credits en het AI-potje\n";
 $cli = function (string $code) { return trim((string) shell_exec('php -r ' . escapeshellarg('require "' . __DIR__ . '/../../preview/api/lib.php"; require "' . __DIR__ . '/../../preview/api/chat.php"; ' . $code))); };
 $pot = fn () => (int) $one("SELECT rest FROM las_ai_pot WHERE naam = 'betaald'");
-$today = gmdate('Y-m-d'); $freeUsed = fn () => (int) $one("SELECT free FROM las_ai_days WHERE day = '$today'");
-$free(0);
+$own(0); $pdo->exec('UPDATE las_ai_pot SET rest = 0');
 check('betaling legt 1,2 cent per credit in het potje, dubbele melding telt niet', $cli("var_export(add_paid_credits($kid, 3, 'b-1')); var_export(add_paid_credits($kid, 3, 'b-1'));") === 'truefalse' && $pot() === 36000, $pot());
 check('geen adres op de site dat betaalde credits geeft', $k->post('add_paid_credits', ['n' => 5])['status'] === 404 && $k->post('credits', ['n' => 5])['status'] === 404);
-$f = $freeUsed(); $k->say('hoi'); $calm();
-check('echte kosten eraf: 900 in, 40 uit = 1100', $pot() === 34900 && $freeUsed() === $f, $pot());
+$k->say('hoi'); $calm();
+check('echte kosten eraf: 900 in, 40 uit = 1100', $pot() === 34900, $pot());
 mode('duur'); $k->say('hoi'); $calm();
 check('duurste antwoord: 12.000 en niet meer', $pot() === 22900, $pot());
 mode('zonder-telling'); $k->say('hoi'); $calm();
@@ -211,39 +210,39 @@ $calm(); $pdo->exec("UPDATE las_ai_pot SET rest = 24000"); mode('onleesbaar'); $
 check('afgebroken antwoord: credit terug, geld telt als uitgegeven', $x['error'] === 'ai' && $pot() === 12000 && $k->post('me')['ik']['credits'] === 4, $pot());
 mode('stuk'); $k->say('hoi'); $calm();
 check('storing: credit en geld terug', $pot() === 12000 && $k->post('me')['ik']['credits'] === 4, $pot());
-mode('goed'); $free(3); $cli("add_paid_credits($kid, 2, 'b-3');"); $p = $pot(); $k->say('hoi'); $calm();
-check('gratis credits gaan eerst, betaald potje blijft dicht', $pot() === $p && $k->post('me')['ik']['gratis'] === 2 && $k->post('me')['ik']['credits'] === 4);
+mode('goed');
 
-echo "\nKosten: gratis berichten\n";
-cfg(['ai_free_day' => 0] + $ai);
-$k->say('hoi'); $calm();
-check('dagpotje leeg: wie betaald heeft, kan door', $pot() === $p - 1100 && $k->post('me')['ik']['gratis'] === 2, $pot());
-$free(3); $n = count(sent()); $p = $pot();
-check('dagpotje leeg zonder betaalde credits: stop, betaald potje blijft dicht', $k->say('hoi')['error'] === 'gratis' && $pot() === $p && count(sent()) === $n && $k->post('me')['ik']['credits'] === 3);
-cfg(['ai_free_day' => 3] + $ai); mode('traag'); $pdo->exec("UPDATE las_ai_days SET free = 0"); $pdo->exec('DELETE FROM las_ai_calls');
-$many = array_map(function ($i) { $m = member("g$i@voorbeeld.nl"); $m->post('ai', ['akkoord' => true]); return $m; }, range(1, 5));
-$all = together(array_map(fn ($m) => $m->handle('chat', ['wie' => 'sophie', 'tekst' => 'hoi', 'nr' => bin2hex(random_bytes(12)), 'draad' => '']), $many));
-check('5 tegelijk, dagpotje 3 cent: hoogstens 2 onderweg', count(array_filter($all, fn ($x) => $x['ok'] ?? false)) === 2, array_map(fn ($x) => $x['error'] ?? 'ok', $all));
-check('dagpotje klopt daarna precies', $freeUsed() === 2200, $freeUsed());
+echo "\nAlleen betaalde credits bereiken de AI\n";
+$own(0); $gift = fn (string $why, ?string $ref) => $pdo->prepare("INSERT INTO las_credits (user_id, amount, kind, reason, ref, created_at) VALUES ($kid, 500, 'gratis', ?, ?, 1)")->execute([$why, $ref]);
+$gift('Gratis vonken', null); $gift('Testbetaling', 'test-1');
+cfg(['ai_free_day' => 100000] + $ai); $pdo->exec('UPDATE las_ai_pot SET rest = 600000'); $n = count(sent());
+$x = $k->say('hoi');
+check('gratis en testcredits: geweigerd, niets verstuurd, potje blijft vol, ook met een oude ai_free_day', $x['status'] === 402 && $x['error'] === 'op' && count(sent()) === $n && $pot() === 600000 && $k->post('me')['ik']['credits'] === 1000, $x);
+$all = together(array_map(fn () => $k->handle('chat', ['wie' => 'sophie', 'tekst' => 'hoi', 'nr' => bin2hex(random_bytes(12)), 'draad' => '']), range(1, 10)));
+check('tien tegelijk: nog steeds niets', count(array_filter($all, fn ($x) => ($x['error'] ?? '') === 'op')) === 10 && count(sent()) === $n && $pot() === 600000, $all);
+$cli("add_paid_credits($kid, 2, 'b-3');"); $p = $pot(); $x = $k->say('hoi'); $calm(); $me = $k->post('me')['ik'];
+check('met betaalde credits wel, en alleen die gaan eraf', ($x['ok'] ?? false) && $x['credits'] === 1 && $pot() === $p - 1100 && $me['gratis'] === 1000 && $me['credits'] === 1001, $x);
+$k->say('hoi'); $calm(); $n = count(sent());
+check('betaalde credits op: stop', $k->say('hoi')['error'] === 'op' && count(sent()) === $n && $k->post('me')['ik']['gratis'] === 1000);
 
 echo "\nKosten: tegengehouden berichten en Grok\n";
-cfg($ai); mode('antwoord-verboden'); $pdo->exec('DELETE FROM las_ai_calls'); $free(40);
+cfg($ai); mode('antwoord-verboden'); $pdo->exec('DELETE FROM las_ai_calls'); $own(40); $pdo->exec('UPDATE las_ai_pot SET rest = 1000000');
 for ($i = 0; $i < 5; $i++) { $x = $k->say('hoi'); $calm(); }
 $n = count(sent()); mode('goed');
 check('na vijf tegengehouden berichten stopt het voor die dag', $x['error'] === 'grens' && $k->say('hoi')['error'] === 'dag' && count(sent()) === $n);
-$pdo->exec('DELETE FROM las_ai_calls'); mode('verboden'); $n = count(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord')); $f = $freeUsed(); $k->say('hoi');
-check('verboden bericht bereikt de AI niet en kost niets', count(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord')) === $n && $freeUsed() === $f);
+$pdo->exec('DELETE FROM las_ai_calls'); mode('verboden'); $n = count(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord')); $p = $pot(); $k->say('hoi');
+check('verboden bericht bereikt de AI niet en kost niets', count(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord')) === $n && $pot() === $p);
 $pdo->exec('DELETE FROM las_ai_calls'); mode('geweigerd'); cfg(['ai_provider' => 'grok'] + $ai); $k->post('ai', ['akkoord' => true]);
-$free(0); $cli("add_paid_credits($kid, 9, 'b-4');"); $pdo->exec('UPDATE las_ai_pot SET rest = 49999');
+$own(0); $cli("add_paid_credits($kid, 9, 'b-4');"); $pdo->exec('UPDATE las_ai_pot SET rest = 49999');
 check('Grok gaat alleen door als ook de boete van 5 dollarcent in het potje zit', $k->say('hoi')['error'] === 'potje');
 $pdo->exec('UPDATE las_ai_pot SET rest = 60000'); $x = $k->say('hoi');
 check('Grok-boete wordt echt afgeboekt', $x['error'] === 'grens' && $pot() === 10000, $pot());
 mode('goed');
 
 echo "\nHele site\n";
-$pdo->exec('DELETE FROM las_ai_calls'); $pdo->exec('UPDATE las_ai_days SET calls = 0');
+$pdo->exec('DELETE FROM las_ai_calls'); $pdo->exec('UPDATE las_ai_days SET calls = 0'); $pdo->exec('UPDATE las_ai_pot SET rest = 1000000000');
 cfg(['ai_day_max' => 2] + $ai);
-$users = array_map(function ($i) { $m = member("s$i@voorbeeld.nl"); $m->post('ai', ['akkoord' => true]); return $m; }, range(1, 5));
+$users = array_map(function ($i) { $m = member("s$i@voorbeeld.nl"); $m->post('ai', ['akkoord' => true]); global $pay; $pay("s$i@voorbeeld.nl"); return $m; }, range(1, 5));
 $all = together(array_map(fn ($m) => $m->handle('chat', ['wie' => 'sophie', 'tekst' => 'hoi', 'nr' => bin2hex(random_bytes(12)), 'draad' => '']), $users));
 check('5 accounts tegelijk, maximum 2: 2 antwoorden', count(array_filter($all, fn ($x) => $x['ok'] ?? false)) === 2, array_map(fn ($x) => $x['error'] ?? 'ok', $all));
 cfg($ai); mode('traag');
@@ -265,7 +264,7 @@ $a->post('ai', ['akkoord' => true]);
 check('naast elkaar: allebei te kiezen', ($a->say('hoi', ['ai' => 'grok'])['ok'] ?? false) && ($a->say('hoi', ['ai' => 'openai'])['ok'] ?? false));
 $a->post('ai', ['akkoord' => false]);
 check('toestemming ingetrokken: stop', $a->say('hoi')['error'] === 'akkoord');
-check('geen potje onder nul', (int) $one('SELECT MIN(rest) FROM las_ai_pot') >= 0 && (int) $one('SELECT MIN(free) FROM las_ai_days') >= 0);
+check('geen potje onder nul', (int) $one('SELECT MIN(rest) FROM las_ai_pot') >= 0);
 check('nooit een saldo onder nul', (int) $one('SELECT COUNT(*) FROM (SELECT SUM(amount) s FROM las_credits GROUP BY user_id HAVING s < 0) x') === 0);
 file_put_contents($cfgFile, '<?php return ' . var_export($start, true) . ';');
 echo $fails ? "\n$fails FOUT\n" : "\nAlles goed\n";

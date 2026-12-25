@@ -1,12 +1,11 @@
 <?php
 /* Wat de AI mag kosten. Bedragen zijn miljoensten van een euro: 10.000 = 1 cent.
    Regel: vóór elk bericht wordt het hoogste bedrag dat het kan kosten apart gezet. Lukt dat niet, dan gaat er niets naar de AI.
-   Na het antwoord gaat het verschil met de echte kosten terug. Zo geven de potjes nooit meer uit dan erin zit. */
+   Na het antwoord gaat het verschil met de echte kosten terug. Zo geeft het potje nooit meer uit dan erin zit.
+   Er is maar één potje, en dat wordt alleen gevuld door betaalde credits. Gratis bezoekers kunnen dus nooit iets kosten. */
 declare(strict_types=1);
 
 const PLAFOND = 12000;         /* 1,2 cent: hoogste kosten van één bericht, en wat elke betaalde credit in het potje legt */
-const GRATIS_PER_DAG = 500000; /* 50 cent: hoogste kosten van alle gratis berichten samen per dag; aan te passen met ai_free_day (in centen) */
-const GRATIS_CREDITS = 5;      /* per nieuwe klant */
 const KOERS = 1.0;             /* euro per dollar. Bewust te hoog: op 18 december 2026 was het 0,934 */
 const MAX_ANTWOORD = 200;      /* tokens */
 
@@ -71,18 +70,10 @@ function cost(string $provider, mixed $usage): int
     return $cost;
 }
 
-function free_day(): int
-{
-    $max = config()['ai_free_day'] ?? null;
-    return is_int($max) && $max >= 0 ? $max * 10000 : GRATIS_PER_DAG;
-}
-
 /* Zet geld apart. Alleen aanroepen achter de sloten van reserve(). Geeft false als het potje te leeg is. */
-function set_aside(string $kind, int $amount, string $day): bool
+function set_aside(int $amount): bool
 {
-    return $kind === 'betaald'
-        ? run("UPDATE las_ai_pot SET rest = rest - ? WHERE naam = 'betaald' AND rest >= ?", [$amount, $amount])->rowCount() === 1
-        : run('UPDATE las_ai_days SET free = free + ? WHERE day = ? AND free + ? <= ?', [$amount, $day, $amount, free_day()])->rowCount() === 1;
+    return run("UPDATE las_ai_pot SET rest = rest - ? WHERE naam = 'betaald' AND rest >= ?", [$amount, $amount])->rowCount() === 1;
 }
 
 /* Betaalde credits, met voor elke credit het AI-geld in het potje. De enige plek waar betaalde credits ontstaan.
