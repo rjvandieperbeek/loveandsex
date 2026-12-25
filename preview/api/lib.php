@@ -78,19 +78,25 @@ function config(): array
     return $config;
 }
 
-/* Wie de inschrijvingen mag zien: het adres in private/loveandsex-eigenaar.txt, naast het instellingenbestand.
-   Een account bestaat pas na bevestiging per mail, dus alleen wie bij dat postvak kan is de eigenaar. Geen bestand: niemand. */
-function owner_mail(): string
+/* De inschrijvingen zijn voor wie de login van /preview heeft: dat wachtwoord heeft alleen de eigenaar.
+   De server vraagt daarom eerst zelf, zonder wachtwoord, zijn eigen adres op. Alleen als dat wordt geweigerd (401) staat het slot er echt op,
+   en is wie hier binnenkomt er dus langs gekomen. Verdwijnt het slot, bijvoorbeeld bij de lancering, dan ziet niemand de lijst meer.
+   REMOTE_USER is geen bewijs: die kan een bezoeker zonder slot zelf invullen. Het verzoek is een GET, en die weigert index.php meteen (405), dus dit kan niet rondzingen. */
+function preview_locked(): bool
 {
-    $file = dirname(getenv('LAS_CONFIG') ?: dirname(__DIR__, 3) . '/private/x') . '/loveandsex-eigenaar.txt';
-    $mail = @is_file($file) ? preg_replace('/^\xEF\xBB\xBF/', '', (string) @file_get_contents($file, false, null, 0, 300)) : '';
-    return mb_strtolower(trim($mail));
-}
-
-function is_owner(array $user): bool
-{
-    $mail = owner_mail();
-    return $mail !== '' && $mail === mb_strtolower($user['email']);
+    $site = config()['site_url'] ?? 'https://loveandsex.nl/preview/';
+    if (parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST) !== parse_url($site, PHP_URL_HOST)
+        || str_starts_with($site, 'https:') && in_array(strtolower($_SERVER['HTTPS'] ?? ''), ['', 'off'], true)) {
+        return false;
+    }
+    $c = curl_init("{$site}api/index.php?do=inschrijvingen");
+    curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 8]);
+    curl_exec($c);
+    $status = curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+    if ($status !== 401) {
+        error_log("LAS inschrijvingen: het slot op /preview gaf $status in plaats van 401");
+    }
+    return $status === 401;
 }
 
 function db(): PDO
