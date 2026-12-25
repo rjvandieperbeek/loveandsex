@@ -1,6 +1,6 @@
 <?php
 /* Avond voor drie: twee telefoons, één avond. De server deelt de kaarten uit en houdt de stand bij, zodat elke telefoon alleen ziet wat voor die speler is.
-   Alles via index.php?do=samen met 'wat': maak, kom, kijk, doe, open of cadeau. De kaarten staan in kaarten/<gastvrouw>.php.
+   Alles via index.php?do=samen met 'wat': maak, kom, kijk, doe, open of cadeau. De kaarten staan in kaarten/<gastvrouw>.php, die van de eigenaar in de database, zie kaartenbeheer.php.
    Een avond is een rij in las_avonden. Daarin staat wat ze kozen, tot het afscheid; de hele rij verdwijnt twee dagen na de laatste keuze.
    n is wie de avond begon, d is de partner. */
 declare(strict_types=1);
@@ -12,10 +12,11 @@ const AVOND_NACHT = 6 * 3600;     /* zo lang na het afscheid ligt de ochtendkaar
 const AVOND_WOORDEN = ['GEMBER', 'KANEEL', 'FLUWEEL', 'MIDDERNACHT', 'KERS', 'HONING', 'SAFFRAAN', 'AMBER', 'ZIJDE', 'VANILLE', 'LIMOEN', 'KOPER', 'SCHEMER', 'KOMPAS', 'PERZIK', 'ROBIJN'];
 const AVOND_CENTEN = 799;
 
+/* Ook met de weggehaalde kaarten: een avond die al loopt, kan er nog een hebben. */
 function samen_kaarten(): array
 {
     static $k = null;
-    return $k ??= require __DIR__ . '/kaarten/romy.php';
+    return $k ??= game_cards(true);
 }
 
 /* De knop van de eigenaar op inschrijvingen.html. Staat hij uit, dan bestaat ronde 4 nergens meer. */
@@ -25,11 +26,17 @@ function ronde4(): bool
     return $aan === false || (int) $aan === 1;
 }
 
-function set_ronde4(array $in): never
+/* Alleen voor wie de login van /preview heeft, zie preview_locked() in lib.php. */
+function owner_only(string $what): void
 {
     if (!preview_locked()) {
-        throw new Refused(403, 'open', 'Deze knop werkt alleen als de site achter het wachtwoord van de preview staat. Dat kon de server nu niet vaststellen.');
+        throw new Refused(403, 'open', "$what werkt alleen als de site achter het wachtwoord van de preview staat. Dat kon de server nu niet vaststellen.");
     }
+}
+
+function set_ronde4(array $in): never
+{
+    owner_only('Deze knop');
     if (is_bool($in['aan'] ?? null)) {
         run("INSERT INTO las_schakelaars (naam, aan) VALUES ('ronde4', ?) ON DUPLICATE KEY UPDATE aan = VALUES(aan)", [(int) $in['aan']]);
     }
@@ -84,7 +91,7 @@ function deck(array $cards, array $seen, ?string $first = null): array
 
 function fresh_evening(array $seen, ?string $first): array
 {
-    $k = samen_kaarten();
+    $k = game_cards(false);
     return [
         'st' => 'wacht', 'sid' => 1, 'wint' => 'n', 'munt' => false, 'eerst' => random_int(0, 1) ? 'n' : 'd', 'ronde' => 0,
         'ruil' => ['n' => 0, 'd' => 0], 'klaar' => [], 'stem' => [], 'keus' => [], 'mag' => ['n' => [], 'd' => []], 'ochtend' => [],
@@ -274,7 +281,7 @@ function play(array &$s, string $p, string $do, mixed $x, bool $paid): void
             break;
         case 'plekken':
             if ($do === 'mag' && is_array($x) && !isset($s['klaar'][$p])) {
-                $s['mag'][$p] = array_values(array_intersect(array_map('strval', array_keys(samen_kaarten()['plekken'])), $x));
+                $s['mag'][$p] = array_values(array_intersect($s['stapel']['plekken'], $x));
                 $s['klaar'][$p] = 1;
                 if (both($s['klaar'])) {
                     $match = array_values(array_intersect($s['stapel']['plekken'], $s['mag']['n'], $s['mag']['d']));
@@ -355,14 +362,15 @@ function seen_by(array $row, array $s, string $p): array
         'winnaar' => ['wint' => $s['wint'], 'munt' => $s['munt']],
         'kies' => ['gekozen' => isset($s['keus'][$p]), 'opnieuw' => $s['ronde'] > 0, 'rondes' => ronde4() ? [2, 3, 4, 0] : [2, 3, 0]],
         'tod' => ['beurt' => $s['beurt'], 'soort' => $s['soort']] + match (true) {
-            $s['soort'] === 'waarheid' && $p !== $s['beurt'] => ['id' => top($s, 'waarheid'), 'tekst' => $k['waarheid'][top($s, 'waarheid')]],
+            $s['soort'] === 'waarheid' && $p !== $s['beurt'] => ['id' => top($s, 'waarheid'), 'tekst' => $fill($k['waarheid'][top($s, 'waarheid')])],
             $s['soort'] === 'doen' => ['id' => top($s, 'doen'), 'tekst' => $fill($k['doen'][top($s, 'doen')][$p === $s['beurt'] ? 0 : 1])],
             default => [],
         },
         'rand' => ['id' => top($s, 'rand'), 'tekst' => $fill($k['rand'][top($s, 'rand')][$p === $s['eerst'] ? 0 : 1]), 'regel' => $k['rand'][top($s, 'rand')][2]],
         'kaars' => ['rest' => max(0, $s['tot'] - time()), 'duur' => AVOND_KAARS],
-        'plekken' => ['plekken' => array_map(fn ($id, $x) => [(string) $id, $x['naam']], array_keys($k['plekken']), $k['plekken'])],
-        'half' => ['id' => $s['plek'], 'naam' => $k['plekken'][$s['plek']]['naam'], 'tekst' => $fill($k['plekken'][$s['plek']][$p === $s['eerst'] ? 'a' : 'b']),
+        'plekken' => ['plekken' => array_map(fn ($id) => [$id, $k['plekken'][$id]['naam'], $k['plekken'][$id]['teken']],
+            array_values(array_filter(array_map('strval', array_keys($k['plekken'])), fn ($id) => in_array($id, $s['stapel']['plekken'], true))))],
+        'half' => ['id' => $s['plek'], 'teken' => $k['plekken'][$s['plek']]['teken'], 'naam' => $k['plekken'][$s['plek']]['naam'], 'tekst' => $fill($k['plekken'][$s['plek']][$p === $s['eerst'] ? 'a' : 'b']),
             'regel' => $k['plekken'][$s['plek']]['regel'], 'hoe' => $k['plekken'][$s['plek']]['hoe']],
         'donker' => ['ochtend' => time() - $s['eind'] >= AVOND_NACHT, 'opties' => morning($s), 'gekozen' => isset($s['ochtend'][$p])]
             + (both($s['ochtend']) ? ['uitslag' => $s['ochtend']['n'] === $s['ochtend']['d'] ? $s['ochtend']['n'] : false] : []),

@@ -1,0 +1,32 @@
+/* Kaarten beheren, alleen voor de eigenaar. Bovenop account.css, dashboard.css en inschrijvingen.css (.lijst). */
+.rondes,.kiezer{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.rondes button,.kiezer button{min-height:46px;padding:0 16px;border:1px solid rgba(248,226,190,.32);border-radius:99px;background:none;color:inherit;font:inherit;cursor:pointer}
+.rondes [aria-pressed=true],.kiezer [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#24140d;font-weight:600}
+.werk{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(28px,5vw,72px);align-items:start;margin:34px 0 64px}
+.lijst h2{font-size:1.9rem}
+.maak .f{margin:18px 0 0}.maak .f>label{display:flex!important;justify-content:space-between;gap:12px}
+.maak output{color:var(--soft);font-size:.9rem;white-space:nowrap}.maak .teveel{color:#ffb3a4;font-weight:600}
+.maak textarea,.maak .f input{display:block;width:100%;padding:12px 16px;border:1px solid rgba(248,226,190,.45);border-radius:12px;background:rgba(18,9,9,.72);color:inherit;font:inherit;font-size:1.03rem;line-height:1.45;resize:vertical}
+.maak textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.maak .link,.kaarten .link{min-height:44px;padding:0;border:0;background:none;color:var(--soft);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.maak .btn{margin-top:20px}.maak .naast{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px}.maak .naast .btn{margin-right:4px}
+.maak .melding{margin-top:14px;color:#ffc9a8}.maak .melding:empty,.gelukt:empty{display:none}
+.gelukt{margin-top:14px;padding:12px 16px;border-radius:12px;background:#17352a}
+.wissel{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:16px}
+.tekens{margin:18px 0 0;padding:0;border:0}.tekens legend{margin-bottom:6px;padding:0;font-size:.95rem}
+.tekens>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.tekens label{position:relative;display:grid;place-items:center;height:58px;border-radius:10px;background:#17352a;cursor:pointer}.tekens label:has(:checked){box-shadow:inset 0 0 0 2px var(--gold);background:#24503f}.tekens label:has(:focus-visible){outline:2px solid #fff;outline-offset:2px}
+.tekens input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tekens svg,.kaarten svg{width:70px;height:40px;fill:none;stroke:#efc983;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.tekens .dun,.kaarten .dun{opacity:.55}
+.zien{position:sticky;top:100px}.zien .kiezer{margin:0 0 12px}.zien .kiezer:empty{display:none}.zien .kiezer button{flex:1;padding:0 10px}
+.zien iframe{display:block;width:330px;max-width:100%;height:600px;margin:0 auto;border:0;border-radius:24px;background:#130d0b}
+.gevonden{display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none}.gevonden:empty{display:none}
+.gevonden button{display:block;width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:12px;background:#2a1712;color:inherit;font:inherit;line-height:1.4;text-align:left;cursor:pointer;overflow-wrap:anywhere}.gevonden [aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.gevonden b{display:block;margin-top:4px;color:#ffc9a8;font-weight:500}
+.kaarten{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin:22px 0 0;padding:0;list-style:none}
+.kaarten li{display:flex;flex-direction:column;padding:18px 20px 8px;border-radius:14px;background:#211210;overflow-wrap:anywhere}
+.kaarten p{margin:0 0 8px;line-height:1.45}.kaarten p+p{padding-top:8px;border-top:1px solid rgba(224,187,126,.18);color:var(--soft)}
+.kaarten .naar{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:auto}.kaarten small{margin-left:auto;color:var(--gold);font-size:.9rem}
+#weg-vak{margin-top:44px}#weg-vak summary{min-height:44px;cursor:pointer}
+@media(max-width:900px){.werk{grid-template-columns:minmax(0,1fr)}.zien{position:static}.maak .btn{width:100%}}
+#maak-kop,#gelukt{scroll-margin-top:110px}

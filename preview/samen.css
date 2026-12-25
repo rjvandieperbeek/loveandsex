@@ -82,3 +82,7 @@ svg{fill:none;stroke:var(--goud);stroke-width:2;stroke-linecap:round;stroke-line
 a.goud,a.hout{display:grid;place-items:center;text-decoration:none}
 .net{position:absolute;z-index:5;inset:64px 16px auto;padding:10px 14px;border-radius:12px;background:#3a2016;color:#ffe2ad;font-size:.92rem;text-align:center}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* Veel plekken: dan schuift de lijst. */
+.plekken{max-height:44cqh;overflow-y:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:thin;scrollbar-color:#8f6230 transparent}
+.voorbeeld *{animation:none!important;transition:none!important}
