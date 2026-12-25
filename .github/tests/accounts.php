@@ -112,20 +112,6 @@ check('ook in een andere browser geen nieuwe poging', $c->post('age', $on('-30 y
 $pdo->exec('UPDATE las_users SET age_checked_at = 1');
 check('nergens een geboortedatum', !preg_match('/geboren|birth/i', json_encode($pdo->query('SHOW COLUMNS FROM las_users')->fetchAll()) . json_encode($c->post('export'))));
 
-$ownerFile = dirname(getenv('LAS_CONFIG')) . '/loveandsex-eigenaar.txt';
-@unlink($ownerFile);
-$pdo->exec("INSERT INTO las_opening VALUES ('lijst@voorbeeld.nl', '" . str_repeat('a', 64) . "', '2026-12-25', " . time() . ', NULL)');
-check('inschrijvingen: niet zonder inloggen', (new Browser($base))->post('inschrijvingen')['status'] === 401);
-check('inschrijvingen: zonder eigenaar niemand', $c->post('inschrijvingen')['error'] === 'no_owner');
-file_put_contents($ownerFile, 'ander@voorbeeld.nl');
-check('inschrijvingen: niet voor een gewoon account', ($r = $c->post('inschrijvingen'))['status'] === 403 && !isset($r['lijst']) && $c->post('me')['ik']['eigenaar'] === false);
-file_put_contents($ownerFile, "\xEF\xBB\xBF A@voorbeeld.nl\r\n");
-check('inschrijvingen: wel voor de eigenaar, zonder codes', array_map('array_keys', $c->post('inschrijvingen')['lijst'] ?? []) === [['mail', 'op', 'bevestigd']] && $c->post('me')['ik']['eigenaar'] === true);
-$pdo->exec('UPDATE las_users SET age_checked_at = NULL');
-check('inschrijvingen: ook voor de eigenaar pas na de leeftijd', $c->post('inschrijvingen')['error'] === 'age');
-$pdo->exec('UPDATE las_users SET age_checked_at = 1');
-unlink($ownerFile);
-
 $old = $c->jar;
 $c->post('logout');
 $b->jar = $old;

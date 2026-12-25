@@ -5,7 +5,7 @@ $fails = 0;
 function check(string $what, bool $ok): void { global $fails; echo $ok ? 'ok   ' : 'FOUT ', $what, "\n"; $fails += $ok ? 0 : 1; }
 function post(string $do, array $data = [], array $headers = ['X-LAS: 1']): array
 {
-    $c = curl_init("{$GLOBALS['base']}inschrijven/api.php?do=$do");
+    $c = curl_init($GLOBALS['base'] . (str_starts_with($do, '../') ? substr($do, 3) : "inschrijven/api.php?do=$do"));
     curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($data), CURLOPT_PROXY => '', CURLOPT_HTTPHEADER => [...$headers, 'Content-Type: application/json']]);
     $body = json_decode((string) curl_exec($c), true) ?? [];
     return ['status' => curl_getinfo($c, CURLINFO_RESPONSE_CODE)] + $body;
@@ -59,6 +59,26 @@ $again();
 for ($i = 0; $i < 10; $i++) { $last = post('inschrijven', ['mail' => "c$i@voorbeeld.nl"]); }
 check('elfde keer in een uur geweigerd', $last['ok'] === true && post('inschrijven', ['mail' => 'd@voorbeeld.nl'])['status'] === 429);
 check('adressen staan niet leesbaar in de telling', !str_contains(json_encode($pdo->query('SELECT * FROM las_attempts')->fetchAll()), '@'));
+
+/* Het overzicht: alleen als het adres van de site zonder wachtwoord een 401 geeft. Een nepserver speelt het slot. */
+$cfgFile = getenv('LAS_CONFIG'); $start = include $cfgFile;
+$cfg = function (string $site) use ($cfgFile, $start) { file_put_contents($cfgFile, '<?php return ' . var_export(['site_url' => $site] + $start, true) . ';'); sleep(3); };
+file_put_contents($router = tempnam(sys_get_temp_dir(), 'slot'), '<?php http_response_code((int) explode("/", $_SERVER["REQUEST_URI"])[1]);');
+$slot = proc_open([PHP_BINARY, '-S', 'localhost:8096', $router], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+$list = fn () => post('../preview/api/index.php?do=inschrijvingen');
+$cfg("{$base}preview/");
+check('overzicht: zonder slot dicht', ($r = $list())['status'] === 403 && !isset($r['lijst']));
+$cfg('http://localhost:8096/200/');
+check('overzicht: open slot is dicht', $list()['status'] === 403);
+$cfg('http://localhost:8095/401/');
+check('overzicht: geen antwoord is dicht', $list()['status'] === 403);
+$cfg('http://127.0.0.1:8096/401/');
+check('overzicht: via een ander adres dicht', $list()['status'] === 403);
+$cfg('https://localhost:8096/401/');
+check('overzicht: zonder https dicht', $list()['status'] === 403);
+$cfg('http://localhost:8096/401/');
+check('overzicht: achter het slot open, zonder codes', array_keys($list()['lijst'][0] ?? []) === ['mail', 'op', 'bevestigd']);
+proc_terminate($slot); unlink($router); file_put_contents($cfgFile, '<?php return ' . var_export($start, true) . ';');
 
 echo $fails ? "\n$fails fout\n" : "\nalles goed\n";
 exit($fails ? 1 : 0);

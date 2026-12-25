@@ -1,6 +1,5 @@
-/* Wie zich inschreef voor de opening. De server geeft de lijst alleen aan de eigenaar, zie owner_mail() in api/lib.php. */
+/* Wie zich inschreef voor de opening. Alleen voor wie de login van /preview heeft, zie preview_locked() in api/lib.php. */
 (() => {
-  const { api, signedIn } = window.LAS_KEY;
   const $ = (id) => document.getElementById(id);
   const wanneer = (s) => new Date(s * 1000).toLocaleString("nl-NL", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
   const vak = (text, kop, stil) => {
@@ -11,15 +10,11 @@
     return td;
   };
   (async () => {
-    const r = await api("inschrijvingen");
-    if (r.error === "login") { signedIn(false); location.replace("account.html#inloggen"); return; }
-    if (r.error === "age") { location.replace("account.html#leeftijd"); return; }
-    if (!r.ok) {
-      $("melding").textContent = r.error === "no_owner"
-        ? "Er is nog geen eigenaar ingesteld. Maak in Plesk in de map private het bestand loveandsex-eigenaar.txt, met daarin alleen het e-mailadres van je eigen account."
-        : r.message;
-      return;
-    }
+    let r;
+    try {
+      r = await (await fetch("api/index.php?do=inschrijvingen", { method: "POST", headers: { "X-LAS": "1", "Content-Type": "application/json" }, body: "{}" })).json();
+    } catch { r = { ok: false, message: "Ophalen lukte niet. Ververs de pagina om het nog eens te proberen." }; }
+    if (!r.ok) { $("melding").textContent = r.message; return; }
     const zeker = r.lijst.filter((x) => x.bevestigd).length, wacht = r.lijst.length - zeker;
     $("zeker").textContent = zeker;
     $("zeker-tekst").textContent = zeker === 1 ? "bevestigde inschrijving" : "bevestigde inschrijvingen";

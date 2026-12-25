@@ -45,7 +45,7 @@ function new_pass(array $in, string $key, string $email): string
 function profile(array $u): array
 {
     return [
-        'eigenaar' => is_owner($u), 'naam' => $u['name'], 'mail' => $u['email'], 'avond' => $u['mood'], 'deur' => $u['door'], 'sinds' => (int) $u['created_at'],
+        'naam' => $u['name'], 'mail' => $u['email'], 'avond' => $u['mood'], 'deur' => $u['door'], 'sinds' => (int) $u['created_at'],
         'leeftijd' => $u['age_checked_at'] !== null, 'onthoud' => $u['remember_at'] !== null, 'credits' => balance((int) $u['id']), 'gratis' => balance((int) $u['id'], 'gratis'), 'ai' => ai_info($u), 'betalen' => pay_info($u),
         'gesprekken' => run('SELECT companion AS id, messages AS berichten, last_at AS laatst FROM las_contacts WHERE user_id = ? ORDER BY last_at DESC', [$u['id']])->fetchAll(),
         'overzicht' => run("SELECT CAST(SUM(amount) AS SIGNED) AS aantal, MAX(reason) AS wat, MAX(created_at) AS op FROM las_credits WHERE user_id = ?
@@ -53,12 +53,11 @@ function profile(array $u): array
     ];
 }
 
-/* De lijst voor de opening, alleen voor de eigenaar. De codes uit de mails gaan niet mee. */
+/* De lijst voor de opening, alleen voor de eigenaar en zonder account. De codes uit de mails gaan niet mee. */
 function opening_list(): never
 {
-    $u = user();
-    if (!is_owner($u)) {
-        throw new Refused(403, owner_mail() === '' ? 'no_owner' : 'not_owner', 'Dit overzicht is alleen voor de eigenaar.');
+    if (!preview_locked()) {
+        throw new Refused(403, 'open', 'Dit overzicht gaat alleen open als de site achter het wachtwoord van de preview staat. Dat kon de server nu niet vaststellen.');
     }
     clean_up();
     $list = run('SELECT email AS mail, asked_at AS op, confirmed_at AS bevestigd FROM las_opening ORDER BY asked_at DESC, email')->fetchAll();
