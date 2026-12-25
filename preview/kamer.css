@@ -52,6 +52,7 @@ header{grid-column:1/-1;display:flex;justify-content:space-between;padding:16px 
 form{display:flex;align-items:center;gap:8px;padding:6px;border-radius:32px;background:#1b0e0d;box-shadow:0 0 0 1px rgba(248,226,190,.3)}
 form:focus-within{box-shadow:0 0 0 2px var(--gold)}
 #bericht{flex:1;height:46px;border:0;padding:0 4px;background:none;outline:0}#bericht::placeholder{color:var(--soft);opacity:1}
+.zelf{flex:1;display:flex;align-items:center;min-height:46px;color:var(--soft);text-underline-offset:4px;text-decoration-color:rgba(224,187,126,.5)}.zelf:hover{color:var(--ivory)}
 .extra,.stuur{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;flex:none}.extra{background:#35201b}.extra:hover{background:#4b2c24}
 .stuur{background:var(--gold);color:#24140d}.stuur:hover{background:#f2d39c}
 .onder>.klein{margin-top:8px;text-align:center}.bijna .onder>.klein{color:var(--gold)}

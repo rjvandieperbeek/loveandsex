@@ -404,8 +404,8 @@ const teken = () => {
   $("kamer").style.setProperty("--c", c);
   $("credits").textContent = credits; $("credits-w").textContent = credits === 1 ? "vonk" : "vonken";
   $("pc-n").textContent = `Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}`;
-  $("vorm").hidden = op(); $("tegoed").hidden = gast; $("inlog").hidden = !gast;
-  $("onder-tekst").textContent = gast ? "Het eerste hoofdstuk is vrij, zonder account. Alles is vooraf geschreven." : op() ? `Kiezen, spelen en het geheim zijn gratis. Met vonken praat je in je eigen woorden.` : bijna() ? `De kaars brandt laag. Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}. Kiezen blijft vrij.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}Kiezen is vrij. Zelf typen is 1 vonk per bericht.` : "Vooraf geschreven avond. Er gaan nu geen vonken af.";
+  $("bericht").hidden = $("vorm").querySelector(".stuur").hidden = op(); $("zelf").hidden = !op(); $("tegoed").hidden = gast; $("inlog").hidden = !gast;
+  $("onder-tekst").textContent = gast ? "Het eerste hoofdstuk is vrij, zonder account. Alles is vooraf geschreven." : op() ? "Kiezen, spelen en het geheim zijn gratis." : bijna() ? `De kaars brandt laag. Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}. Kiezen blijft vrij.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}Kiezen is vrij. Zelf typen is 1 vonk per bericht.` : "Vooraf geschreven avond. Er gaan nu geen vonken af.";
 };
 
 /* Vraag om een foto: de volgende uit de galerij die nog niet is gestuurd. Verborgen foto's komen alleen via de avond zelf. */
