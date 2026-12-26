@@ -12,3 +12,11 @@ Opruimen: verwijder de map `preview/ontwerp-3d`.
 - `beeld/`: eigen renders, gemaakt met `bron/voorwerpen.py` (Blender 5.3.1, `pip install bpy`).
 - `schakel.css` en `schakel.js`: alleen voor de knop Vóór / Na in dit voorbeeld.
 - `python3 bron/bouw.py <map>` maakt een losse kopie om te delen.
+
+## Tweede voorbeeld: slot, dashboard, kamer van Sophie en Avond voor drie
+
+- `onderdelen/`: per pagina een stylesheet (`na-account.css`, `na-dashboard.css`, `na-kamer.css`, `na-samen.css`) die bovenop het bestaande laadt, plus `diepte.js` (foto in twee lagen, rollende cijfers) en `na-kamer.js` (hartjes). `index.html` en `voorbeeld.js` (nagemaakte serverantwoorden) zijn alleen voor het voorbeeld en gaan nooit live.
+- `bron/bouw-onderdelen.py <lege map>` maakt het losse voorbeeld uit de echte pagina's. Er staat dus geen kopie van een pagina in deze map.
+- Beelden: `slot`, `beugel`, `stam`, `schotel`, `blad` komen uit `bron/voorwerpen.py` (Blender) en `bron/kleur.py`, `vlam` uit `bron/vlam.py`, `drie` is samengesteld uit stam, schotel en vlam.
+- Niet aangeraakt: spelletjes, kaarten, velden, stappen, server, routes. De hoogte van de kaars op het dashboard blijft het aantal vonken.
+- Omgevingsvariabelen: geen. Opruimen: deze map weggooien, buiten deze map is niets veranderd.

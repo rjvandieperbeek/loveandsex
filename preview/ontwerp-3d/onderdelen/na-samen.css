@@ -1,0 +1,12 @@
+/* Na: alleen het begin van Avond voor drie (naam invullen of een code). Zodra het spel begint geldt niets hiervan. */
+.tel:has(form[data-form]) .foto{height:max(72cqh,140cqw);-webkit-mask-image:linear-gradient(#000 60%,transparent 99%);mask-image:linear-gradient(#000 60%,transparent 99%)}
+.tel:has(form[data-form]) .foto .lijf{filter:drop-shadow(-10px 12px 26px rgba(3,10,6,.6))}
+.vloer:has(form[data-form]){padding-top:0;background:linear-gradient(90deg,rgba(12,5,4,.72),transparent 30% 70%,rgba(12,5,4,.72)) 0 62px/100% 54px no-repeat,radial-gradient(150px 40px at 50% 82px,rgba(255,190,104,.55),transparent),url(../beeld/blad.webp) 40% 62px/900px 54px no-repeat,linear-gradient(transparent 62px,rgba(8,3,2,.96) 116px,var(--nacht) 150px)}
+.vloer:has(form[data-form]) h1{font-size:2.3rem;text-shadow:0 2px 22px #0c0605}
+.vloer form[data-form] input{min-height:54px;border-radius:16px;background:rgba(52,28,22,.9);color:var(--ivoor);box-shadow:inset 0 0 0 1px rgba(243,207,150,.5),inset 0 2px 8px rgba(6,2,2,.4)}
+.vloer form[data-form] input:focus{outline:2px solid var(--goud);outline-offset:0}.vloer form[data-form] input::placeholder{color:#d9c8b8}
+.vloer form[data-form] .goud{min-height:54px;border-radius:16px;box-shadow:0 8px 34px rgba(236,178,96,.42),inset 0 1px rgba(255,250,235,.7)}
+/* Drie kaarsen boven de titel, voor jullie en Romy */
+.vloer:has(form[data-form])::before{content:"";flex:none;width:188px;height:94px;margin-bottom:22px;filter:drop-shadow(0 8px 10px rgba(6,2,1,.6)) drop-shadow(0 0 16px rgba(255,170,72,.4));background:url(../beeld/drie.webp) 50%/contain no-repeat}
+/* Laag scherm: geen tafel, dan blijft Romy in beeld */
+@media(max-height:660px){.vloer:has(form[data-form])::before{display:none}.vloer:has(form[data-form]){padding-top:70px;background:linear-gradient(transparent,rgba(19,13,11,.86) 30%,var(--nacht) 62%)}}

@@ -1,0 +1,38 @@
+/* Na: de kamer. Alleen het gesprek en waar de naam staat. Kaarten, spelletjes en alles in .spel houden precies hun oude uiterlijk. */
+.zij,.jij,.denkt{font-size:1.04rem;line-height:1.42}
+.lijst{gap:4px}
+.zij,.jij{position:relative;padding:10px 16px 11px;border-radius:20px;max-width:min(82%,30em)}
+.zij{background:linear-gradient(170deg,color-mix(in oklab,var(--tint) 66%,#3a1c28),color-mix(in oklab,var(--tint) 48%,#200f14));box-shadow:0 12px 26px rgba(6,2,2,.34),inset 0 1px rgba(255,230,200,.14)}
+.zij:not(:has(+.zij)){border-bottom-left-radius:5px;margin-bottom:6px}
+.jij{margin-block:6px 12px;background:linear-gradient(#f4d6a1,#e2b978);color:#24140d;box-shadow:0 12px 26px rgba(6,2,2,.34),inset 0 1px rgba(255,250,235,.6);border-radius:20px 20px 5px}
+.zij.nieuw{animation:komt .38s cubic-bezier(.2,.8,.3,1.15) both;transform-origin:0 100%}.jij.nieuw{animation:komt .34s cubic-bezier(.2,.8,.3,1.15) both;transform-origin:100% 100%}
+@keyframes komt{from{opacity:0;transform:translateY(12px) scale(.94)}}
+.denkt{align-self:flex-start;width:fit-content;padding:9px 16px 9px 14px;border-radius:20px 20px 20px 5px;background:color-mix(in oklab,var(--tint) 34%,rgba(30,14,16,.86));color:#eadbc9}
+.denkt i{background:#ffd894}
+
+/* Hartjes: van haar op jouw bericht, en van jou op haar laatste */
+.lh{position:absolute;display:grid;place-items:center;padding:0;border:0;background:none}
+.lh svg{fill:#f0c37c;stroke:none}
+.jij .lh{left:-13px;bottom:-10px;width:28px;height:28px;border-radius:50%;background:#3a1c22;box-shadow:0 0 0 2px rgba(22,10,10,.9),0 4px 10px rgba(0,0,0,.4);animation:komt .4s cubic-bezier(.2,.8,.3,1.5) both}.jij .lh svg{width:15px}
+.zij .lh{right:-46px;bottom:-2px;width:44px;height:44px;cursor:pointer;animation:zacht .6s .4s both}@keyframes zacht{from{opacity:0}}
+.zij .lh svg{width:22px;fill:rgba(20,8,8,.35);stroke:#ecd3b4;stroke-width:1.6;transition:fill .25s,stroke .25s}.zij .lh:hover svg{stroke:#ffd894}
+.zij .lh[aria-pressed=true] svg{fill:#f0c37c;stroke:#f0c37c;filter:drop-shadow(0 0 8px rgba(255,180,84,.7));animation:hartklop .55s cubic-bezier(.2,.8,.3,1)}@keyframes hartklop{0%{transform:scale(.6)}45%{transform:scale(1.24)}}
+.zij:not(.laatste) .lh:not([aria-pressed=true]){display:none}
+
+/* Jouw antwoorden en de balk: warm glas */
+.zinnen button:not(.mee,.gooi,.goud){border-radius:22px;background:rgba(74,40,34,.74);box-shadow:inset 0 0 0 1px rgba(243,207,150,.44),0 8px 20px rgba(6,2,2,.28);color:#ffeccf}
+.zinnen button:not(.mee,.gooi,.goud):hover{background:rgba(120,72,46,.9)}
+#vorm{background:rgba(34,16,16,.88);box-shadow:inset 0 0 0 1px rgba(255,226,190,.26),0 16px 36px rgba(6,2,2,.45)}#vorm:focus-within{box-shadow:0 0 0 2px var(--gold)}
+
+/* Persoon los van de ruimte */
+#lijf{filter:drop-shadow(-12px 14px 30px rgba(8,3,3,.5))}
+.wie .ai{background:rgba(34,16,16,.78);box-shadow:inset 0 0 0 1px rgba(255,226,190,.2)}.wie .ai:hover{background:#3a1f19}
+@media(max-width:860px){
+  /* De naam onder de kin in plaats van over de mond */
+  .wie{padding-top:clamp(14px,calc(62vw - 52px),26dvh)}
+  .wie h1{font-size:2.2rem}
+  .zinnen:not(.schuif){justify-content:flex-end}
+  .schemer{background:linear-gradient(transparent 26%,color-mix(in oklab,var(--tint) 22%,rgba(16,8,8,.5)) 45%,#140b0a min(70%,128vw))}
+}
+@media(max-width:860px) and (max-height:700px){.wie{padding-top:clamp(4px,15dvh,110px)}}
+@media(prefers-reduced-motion:reduce){.lh{animation:none!important}}

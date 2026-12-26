@@ -156,11 +156,61 @@ elif mode=='kaart':
     b=plaat([P['hart'],P['gat']],0,0,mat('g2',(.80,.48,.17),.42,1),.0015,k);b.data.extrude=.0006;b.data.bevel_depth=.0008;b.location=(0,.002,.0016)
   krt(-.006,17,.022,mat('k2',(.05,.012,.03),.62));krt(0,-4,-.012,mat('k1',(.19,.02,.06),.58))
   lichten(.55);cam((0,-1.0,.12),(0,0,.0),122,1.0)
-elif mode.startswith('tafel'):
-  smal=mode!='tafel'
+elif mode in('slot','beugel','stam','schotel'):
+  # Maten in beeldpunten van de pagina, gedeeld door 1000. Recht van voren, zodat vensters en cijfers precies op elkaar vallen.
+  omgeving()
+  def rk(x0,z0,x1,z1,r,n=14):return [[cx+r*math.cos(t+q),cz+r*math.sin(t+q)] for cx,cz,q in((x1-r,z1-r,0),(x0+r,z1-r,math.pi/2),(x0+r,z0+r,math.pi),(x1-r,z0+r,1.5*math.pi)) for t in [math.pi/2*k/n for k in range(n+1)]]
+  def orto(b,h,z,hoekje=0):
+    d=1.2;cam((0,-d*math.cos(R(hoekje)),z+d*math.sin(R(hoekje))),(0,0,z),50,h/b);S.camera.data.type='ORTHO';S.camera.data.ortho_scale=max(b,h)
+  if mode=='slot':
+    messing=mat('messing',(.93,.72,.40),.27,1);B=.005
+    win=[(-.138,-.063143),(-.056143,.018714),(.025714,.138)]
+    g=leeg((90,0,0))
+    h=[[x*.00105,y*.00105-.053] for x,y in P['gat']]
+    hh=[[x*.00085,y*.00085-.0565] for x,y in P['hart']]
+    b=plaat([rk(-.154+B,-.082+B,.154-B,.081-B,.020)]+[rk(x0-B,-.035-B,x1+B,.065+B,.012) for x0,x1 in win],0,B,messing,1,g);b.data.extrude=.014
+    rug=plaat([rk(-.145,-.075,.145,.075,.018)],0,0,mat('rug',(.03,.010,.006),.6),1,g);rug.location=(0,0,-.115)
+    tube([(x,y,.0190) for x,y in rk(-.1475,-.0755,.1475,.0752,.015)],.0010,oud,True,g)
+    k=plaat([[[x*.00092,y*.00092-.0582] for x,y in P['hart']]],.0004,.0030,goud,1,g);k.location=(0,0,.0200)
+    kg=plaat([[[x*.00086,y*.00086-.0585] for x,y in P['gat']]],.0006,0,mat('zwart',(.012,.004,.003),.7),1,g);kg.location=(0,0,.0238)
+    for x in(-.128,.128):lathe([(0,.0034),(.003,.0030),(.0048,.0012),(.0052,0)],oud,(x,-.0195,-.0565)).rotation_euler=(R(90),0,0)
+    trom=mat('trom',(.16,.075,.035),.36,1)
+    for x0,x1 in win:
+      R0=.056;pr=[]
+      for j in range(720):
+        t=2*math.pi*j/720;u=math.degrees(math.atan2(math.sin(t),-math.cos(t)))
+        pr.append(R0-(.0022*max(0,math.cos(j*2*math.pi/10))**.5 if abs(u)>26 else 0))
+      v=[];fs=[]
+      for i,xx in enumerate((x0-.004,x1+.004)):v+=[(xx,q*math.cos(2*math.pi*j/720),q*math.sin(2*math.pi*j/720)) for j,q in enumerate(pr)]
+      for j in range(720):fs.append((j,(j+1)%720,720+(j+1)%720,720+j))
+      me=bpy.data.meshes.new('d');me.from_pydata(v,[],fs);me.update();[setattr(p,'use_smooth',True) for p in me.polygons]
+      o=bpy.data.objects.new('d',me);o.location=(0,.056-.004,.015);add(o,trom)
+    lichten(1.5);area((0,-.9,.75),(0,0,0),1.2,.16,7,(1,.86,.66));area((-.5,-1.1,-.05),(0,0,0),.10,.9,3,(1,.8,.6));orto(.312,.170,0)
+  elif mode=='beugel':
+    p=[(-.038,0,-.06)]+[(-.038*math.cos(math.pi*k/40),0,.012+.038*math.sin(math.pi*k/40)*1.0) for k in range(41)]+[(.038,0,-.06)]
+    tube(p,.0075,mat('staal',(.95,.76,.46),.16,1));lichten(1.4);area((0,-.9,.75),(0,0,0),1.2,.16,6,(1,.86,.66));orto(.120,.120,0)
+  elif mode=='stam':
+    w=mat('stam',(.96,.84,.66),.38,sss=.65);w.node_tree.nodes['Principled BSDF'].inputs['Subsurface Radius'].default_value=(.03,.014,.007);H=.46
+    lathe([(.044,-H),(.0445,-.02),(.0452,-.006),(.0440,0),(.0405,.0006),(.0365,-.0035),(.024,-.0085),(.010,-.0095),(0,-.0095)],w)
+    for a_,l_,r_ in((-120,.050,.0046),(-55,.026,.0040)):
+      c,s_=math.cos(R(a_)),math.sin(R(a_));tube([(.0445*c,.0445*s_,.0-.0015),(.0452*c,.0452*s_,-.006),(.0450*c,.0450*s_,-l_)],r_,w);lathe([(0,-.0060),(.0030,-.0052),(.0050,-.0022),(.0052,.001),(.0046,.006),(0,.007)],w,(.0446*c,.0446*s_,-l_))
+    tube([(0,0,-.0095),(.0008,0,.004),(.002,0,.013)],.0013,mat('lont',(.02,.01,.01),.9))
+    l=bpy.data.lights.new('p','POINT');l.energy=1.5;l.color=(1,.60,.28);l.shadow_soft_size=.012;o=bpy.data.objects.new('p',l);o.location=(0,-.004,.034);S.collection.objects.link(o)
+    lichten(.34);b=.092;h=.40;d=1.2;t=R(13);z=-h/2+.0135;cam((0,-d*math.cos(t),z+d*math.sin(t)),(0,0,z),50,h/b);S.camera.data.type='ORTHO';S.camera.data.ortho_scale=h
+  else:
+    goud=mat('goud3',(.93,.70,.36),.2,1)
+    lathe([(0,0),(.052,0),(.060,.002),(.072,.0075),(.0795,.0125),(.0815,.0145),(.0805,.0165),(.0775,.0155),(.070,.0105),(.058,.0055),(.0505,.0045),(.0505,.0125),(.0490,.0135),(.0475,.0125),(.0475,.004),(0,.004)],goud)
+    tube([(.0905+.0115*math.cos(2*math.pi*k/40),0,.017+.0115*math.sin(2*math.pi*k/40)) for k in range(40)],.0028,goud,True)
+    ho=lathe([(0,.004),(.0462,.004),(.0462,.020),(0,.020)],goud);ho.is_holdout=True
+    l=bpy.data.lights.new('p','POINT');l.energy=.5;l.color=(1,.58,.26);l.shadow_soft_size=.02;o=bpy.data.objects.new('p',l);o.location=(0,-.03,.24);S.collection.objects.link(o)
+    lichten(.75);b=.222;h=.075;d=1.2;t=R(13);z=.018;cam((0,-d*math.cos(t),z+d*math.sin(t)),(0,0,z),50,h/b);S.camera.data.type='ORTHO';S.camera.data.ortho_scale=b
+elif mode.startswith('tafel') or mode=='blad':
+  smal=mode=='tafel-smal'
   hout=mat('hout',(.12,.042,.02),.2,coat=.7,wood=(1.1,11,11))
   bpy.ops.mesh.primitive_cube_add(size=1,location=(0,.03,-.02));o=bpy.context.object;o.scale=(6,.46,.04);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);b=o.modifiers.new('b','BEVEL');b.width=.012;b.segments=5;o.data.materials.append(hout)
-  if smal:
+  if mode=='blad':
+    area((0,-.1,.5),(0,-.05,0),.3,.3,5,(1,.62,.3))
+  elif smal:
     kop(.085,-.03);kaars(-.10,.03,.10,.9,1.3)
   else:
     kop(.02,-.05);kaars(-.17,.04,.15,1,1.8);kaars(-.255,.10,.09,.85,1.0)
