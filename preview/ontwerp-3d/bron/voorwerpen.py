@@ -4,6 +4,7 @@ from math import radians as R
 from mathutils import Vector
 mode,out,wpx,smp=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]);hoek=float(sys.argv[5]) if len(sys.argv)>5 else -24
 P=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hart.json')))
+if mode=='hart-model':P['hart']=P['hart'][::2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene;S.render.engine='CYCLES';C=S.cycles;C.samples=smp;C.use_denoising=True;C.max_bounces=8;C.sample_clamp_indirect=5
 S.render.film_transparent=True;S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGBA';S.render.filepath=out
@@ -70,7 +71,7 @@ def kop(x,y):
   tube([(.0395+.026*math.sin(t)**.8 if 0<t<math.pi else .0395,0,.040+.017*math.cos(t)) for t in [math.pi*k/24 for k in range(25)]],.0036,gl,par=g)
 def lichten(k=1):
   area((-.7,-.8,.9),(0,0,.05),.7,.7,9*k,(1,.78,.55));area((.8,.5,.5),(0,0,.08),.25,.9,9*k,(1,.55,.28));area((-.7,.7,.35),(0,0,.08),.2,.8,6*k,(.85,.38,.5));area((.2,-1,.25),(0,0,.05),.5,.12,1.6*k,(1,.8,.6))
-def bol(H=.036,sch=.0046,n=(22 if mode=='hart-model' else 44)):
+def bol(H=.036,sch=.0046,n=(13 if mode=='hart-model' else 44)):
   o=P['hart'];cx,cy=0,3.5;N=len(o);v=[];f=[]
   for kant in(1,-1):
     b=len(v)
@@ -92,7 +93,7 @@ def hartje(par):
   sm=h.modifiers.new('sm','SMOOTH');sm.factor=.5;sm.iterations=5
   k=plaat([P['gat']],.1,0,oud,.0046);bpy.context.view_layer.objects.active=k;k.select_set(True);bpy.ops.object.convert(target='MESH');k=bpy.context.object;k.parent=par;k.hide_render=True;k.hide_viewport=False;k.display_type='WIRE'
   b=h.modifiers.new('b','BOOLEAN');b.object=k;b.operation='DIFFERENCE';b.solver='EXACT'
-  bv=h.modifiers.new('bv','BEVEL');bv.width=.0028;bv.segments=4;bv.limit_method='ANGLE';bv.angle_limit=R(50)
+  bv=h.modifiers.new('bv','BEVEL');bv.width=.0028;bv.segments=2 if mode=='hart-model' else 4;bv.limit_method='ANGLE';bv.angle_limit=R(50)
   for p in h.data.polygons:p.use_smooth=True
   h.modifiers.new('n','WEIGHTED_NORMAL')
   return h
@@ -106,7 +107,8 @@ if mode in('hart','hart-model'):
   g=leeg((R(0),0,0));g.rotation_euler=(R(84),R(5),R(hoek)) if mode=='hart' else (0,0,0)
   h=hartje(g)
   bodem=plaat([[[x*1.25,(y-1.5)*1.25+1.5] for x,y in P['gat']]],0,0,mat('bodem',(.02,.006,.006),.7),.0046,g);bodem.data.extrude=.006
-  r_=tube([(.013*math.cos(t),.013*math.sin(t)+.079,0) for t in [2*math.pi*k/40 for k in range(40)]],.0030,goud,True,g)
+  r_=tube([(.013*math.cos(t),.013*math.sin(t)+.079,0) for t in [2*math.pi*k/40 for k in range(28 if mode=='hart-model' else 40)]],.0030,goud,True,g)
+  if mode=='hart-model':r_.data.bevel_resolution=3
   if mode=='hart-model':
     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();V=[];Nn=[];I=[]
     for o in(h,r_):
@@ -133,6 +135,8 @@ elif mode=='oud-hart':
   lichten(1.1);cam((0,-1.0,.03),(0,0,.004),142,1.0)
 elif mode=='kaars':
   kaars(licht=.5);lichten(.8);cam((0,-1.0,.36),(0,0,.125),112,1.15)
+elif mode=='kaars-laag':
+  kaars(h=.028,licht=.6);lichten(.6);cam((0,-1.0,.30),(0,0,.072),125,.82)
 elif mode=='sleutel':
   g=leeg((62,-38,8))
   o=[[x*.62,y*.62] for x,y in P['hart']];i=[[x*.36,y*.36+.4] for x,y in P['hart']]

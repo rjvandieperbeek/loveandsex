@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="merk.css?v=20261225a">
 <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/icoon-180.png">
-<style>.diep,.gesprek2,.tafel-m{display:none}</style>
+<style>.diep,.g-plek,.tafel-m,.laag,.slaap{display:none}</style>
 <link rel="stylesheet" href="ontwerp-3d/na.css" id="na">
 <link rel="stylesheet" href="ontwerp-3d/schakel.css">
 </head>
@@ -39,7 +39,7 @@
     <div class="d-kamer"></div>
     <img class="d-lijf" src="images/avond/sophie-lijf.webp" width="1086" height="1448" alt="Sophie, een vrouw met lang blond haar, blauwe ogen en sproetjes, glimlacht bij warm kaarslicht">
     <div class="d-gloed"></div>
-    <div class="d-hart" aria-hidden="true"><div class="zweef"><img src="ontwerp-3d/beeld/hart.webp" width="560" height="560" alt=""></div><i class="vonk"></i><i class="vonk"></i><i class="vonk"></i></div>
+    <div class="d-hart" aria-hidden="true"><div class="zweef"><img src="ontwerp-3d/beeld/hart.webp" width="560" height="560" alt=""></div></div>
     <div class="d-tafel" aria-hidden="true"><img src="ontwerp-3d/beeld/tafel.webp" width="1900" height="627" alt="" loading="lazy"><i class="vlam een"></i><i class="vlam twee"></i><i class="damp"></i></div>
   </div>
   <div class="hero-in">
@@ -49,12 +49,13 @@
       <div class="acts"><a class="btn gold" href="#companions">Ontmoet alle acht</a><a class="btn line" href="#test">Met wie klikt het?</a></div>
       <p class="fine">Alleen voor volwassenen. Alle personages zijn fictief.</p>
     </div>
-    <section class="gesprek2" aria-label="Voorbeeldgesprek met Sophie">
-      <div class="g-kop" id="g-kop"><img src="images/companions/sophie-klein.webp" width="46" height="46" alt=""><p><strong>Sophie</strong><span class="rust">AI-companion, 27. Voorbeeldgesprek</span><span class="typt">Sophie typt</span></p></div>
+    <div class="g-plek"><section class="gesprek2" aria-label="Voorbeeldgesprek met Sophie">
+      <div class="g-decor" aria-hidden="true"><img src="images/avond/sophie-ruimte.webp" alt="" loading="lazy"><img src="images/avond/sophie-lijf.webp" alt="" loading="lazy"></div>
+      <div class="g-kop" id="g-kop"><img src="images/companions/sophie-klein.webp" width="46" height="46" alt=""><p><strong>Sophie</strong><span class="rust">AI-companion, 27. Voorbeeldgesprek</span><span class="typt">Sophie typt</span></p><button class="g-open" type="button" aria-label="Gesprek groot openen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="uit" d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/><path class="in" d="M6 9.500l6 6 6-6"/></svg></button></div>
       <div class="g-log" id="g-log" role="log" aria-live="polite" tabindex="0"></div>
       <div class="g-keus" id="g-keus"></div>
       <div class="g-balk" aria-hidden="true"><div class="g-veld" id="g-veld"></div><span class="g-stuur"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/></svg></span></div>
-    </section>
+    </section></div>
     <div class="tafel-m" aria-hidden="true"><img src="ontwerp-3d/beeld/tafel-smal.webp" width="900" height="504" alt="" loading="lazy"><i class="vlam"></i><i class="damp"></i></div>
     <div class="chat" id="chat">
       <div class="who"><img src="images/companions/sophie-avatar.webp" width="44" height="44" alt=""><p><strong>Sophie</strong><span>AI-companion, 27. Voorbeeldgesprek</span></p></div>
@@ -117,7 +118,7 @@
 </section>
 </main>
 
-<footer><div class="wrap"><p class="last">Slaap lekker straks. Of niet.</p><p><strong>18+</strong> Alle companions zijn fictieve AI-personages. Er zit geen echte persoon achter een profiel of gesprek.</p><nav class="foot" aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><button class="cookie-link" type="button" data-cookie-settings>Cookies</button><a href="mailto:info@loveandsex.nl">Contact</a><a href="inschrijvingen.html">Inschrijvingen</a><a href="kaarten.html">Kaarten</a></nav><p>© <span data-year>2026</span> LoveAndSex.nl</p></div></footer>
+<footer><div class="wrap"><div class="slaap" aria-hidden="true"><img src="ontwerp-3d/beeld/kaars-laag.webp" width="420" height="420" alt="" loading="lazy"><i class="vlam"></i></div><p class="last">Slaap lekker straks. Of niet.</p><p><strong>18+</strong> Alle companions zijn fictieve AI-personages. Er zit geen echte persoon achter een profiel of gesprek.</p><nav class="foot" aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><button class="cookie-link" type="button" data-cookie-settings>Cookies</button><a href="mailto:info@loveandsex.nl">Contact</a><a href="inschrijvingen.html">Inschrijvingen</a><a href="kaarten.html">Kaarten</a></nav><p>© <span data-year>2026</span> LoveAndSex.nl</p></div></footer>
 
 
 </div>
@@ -128,10 +129,13 @@
 <script src="prijzen.js?v=20261225b"></script>
 <script src="home.js?v=20261225z"></script>
 
+<dialog class="g-groot" id="g-groot" aria-label="Gesprek met Sophie"></dialog>
+<dialog class="g-foto" id="g-foto" aria-label="Foto van Sophie"><figure class="f-lijst"></figure><p></p><button type="button" aria-label="Foto sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
 <div class="wissel" role="group" aria-label="Vergelijk het ontwerp"><button type="button" data-na="0">Vóór</button><button type="button" data-na="1">Na</button></div>
 <p class="melding" role="status"></p>
 <script src="ontwerp-3d/schakel.js"></script>
 <script src="ontwerp-3d/lagen.js"></script>
+<script src="ontwerp-3d/fotos.js"></script>
 <script src="ontwerp-3d/gesprek.js"></script>
 </body>
 </html>
