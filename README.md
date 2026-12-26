@@ -79,6 +79,17 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 ## Private page
 `plan/` is a private page outside `/preview`, not linked anywhere and not for search engines. Its content is encrypted in `inhoud.bin` and opens only in the browser with a code. This repository is public: never commit the readable source, the code or a description of the content. Both are kept in the project's own files, with the script that builds `inhoud.bin`. To withdraw access, build it again with a new code.
 
+## Depth design (diepte)
+
+Live on `/preview` since 26 December 2026: homepage, account, dashboard with profile, rooms and the start of "Avond voor drie". Everything is in `preview/diepte/`: one stylesheet per page that loads last, small scripts and `beeld/` (our own 3D renders). The pages underneath did not change: forms, games, server calls and routes are untouched, and the old homepage banner and chat are still in `index.html`, only hidden.
+
+- Going back: revert the pull request, or remove the `diepte/` lines from the page. No settings or environment variables are involved.
+- After changing a file in `diepte/`, raise its `?v=` in the page.
+- The candle on the dashboard shows how many vonken are left (`--c`). Candles appear only where they mean something, that is a wish of the owner.
+- Games and cards get no rules here. In `kamer.css` never style `.spel`, `.kaarten`, `.krt`, `.mee` or `.gooi`.
+- The live 3D heart is `hart.min.js` (three.js 0.188, MIT). It loads only when the browser is idle, never with reduced motion or data saving; the image stays as fallback.
+- Blender scripts, the heart source and the before/after examples are kept in the project files (`ontwerp/3d-2027/`), not on the server.
+
 ## Important
 - AI companions are fictional adult characters.
 - Never commit API keys, passwords, database credentials, private user data, or chat logs.
