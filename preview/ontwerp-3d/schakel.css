@@ -1,0 +1,4 @@
+/* Alleen voor het voorbeeld: de knop Vóór / Na */
+.wissel{position:fixed;z-index:60;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:4px;padding:5px;border-radius:99px;background:#fbf2e6;box-shadow:0 10px 34px rgba(0,0,0,.6)}
+.wissel button{min-width:84px;min-height:44px;padding:6px 18px;border:0;border-radius:99px;background:none;color:#28150e;font:600 1rem/1 var(--sans);cursor:pointer}.wissel [aria-pressed=true]{background:#28150e;color:#fbf2e6}
+.melding{position:fixed;z-index:61;left:50%;bottom:86px;translate:-50% 0;width:max-content;max-width:calc(100% - 40px);padding:11px 18px;border-radius:14px;background:#fbf2e6;color:#28150e;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}.melding.aan{opacity:1}

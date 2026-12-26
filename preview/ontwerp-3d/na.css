@@ -1,0 +1,128 @@
+/* "Na": de laag die over de bestaande homepage ligt. Dit bestand uitzetten is genoeg om de oude homepage terug te zien.
+   Laadt na merk.css. De spelblokken (.kamers, .beeld, .samen) krijgen hier bewust geen enkele regel. */
+
+/* ---------- 1. Banner: vijf lagen ---------- */
+.hero>.sophie,.hero>.glow,.hero-in>#chat{display:none!important}
+.hero::before{z-index:0;background:linear-gradient(90deg,rgba(22,13,12,.92),rgba(22,13,12,.62) 34%,transparent 60%);pointer-events:none}
+.hero::after{display:none}
+.hero-in{position:relative;z-index:2}
+.diep{display:block;position:absolute;inset:0;z-index:-1;container-type:size;overflow:hidden;--b:86cqh;--r:calc(max(0px,(100vw - 1440px)/2) + 215px)}
+.diep>*{position:absolute;will-change:transform}
+.d-kamer{inset:-20px;background:url(../images/avond/sophie-ruimte.webp) repeat-x;background-size:calc(var(--b)*2) auto;background-position:calc(100cqw - var(--r) - var(--b) + 20px) 20px;filter:blur(3px) saturate(1.1);transform:translate3d(calc(var(--mx,0)*-5px),calc(var(--my,0)*-3px),0)}
+.d-kamer::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#1a0e0c 88%)}
+.d-lijf{top:0;right:var(--r);width:var(--b);height:auto;max-width:none;transform:translate3d(calc(var(--mx,0)*5px),calc(var(--my,0)*3px),0);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.d-gloed{inset:0;background:radial-gradient(46cqw 40cqh at 62% 92%,rgba(255,168,84,.34),transparent),linear-gradient(transparent 62%,rgba(22,13,12,.8) 96%,var(--night));animation:gloed 5s ease-in-out infinite}
+@keyframes gloed{0%,100%{opacity:.9}35%{opacity:1}60%{opacity:.84}}
+.d-tafel{left:calc(50cqw - 370px);bottom:-14px;width:1010px;transform:translate3d(calc(var(--mx,0)*12px),calc(var(--my,0)*5px),0)}
+.d-tafel img{-webkit-mask-image:linear-gradient(90deg,transparent 6%,#000 27%,#000 72%,transparent 97%);mask-image:linear-gradient(90deg,transparent 6%,#000 27%,#000 72%,transparent 97%);display:block;width:100%;height:auto;max-width:none}
+.vlam{position:absolute;width:150px;height:150px;margin:-75px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,130,.62),rgba(255,160,70,.2) 45%,transparent);animation:vlam 3.4s ease-in-out infinite}
+.vlam.een{left:35%;top:7%}.vlam.twee{left:28.8%;top:30%;scale:.75;animation-delay:-1.3s}
+@keyframes vlam{0%,100%{opacity:.85;transform:scale(1)}30%{opacity:1;transform:scale(1.07)}55%{opacity:.76;transform:scale(.96)}}
+.damp{position:absolute;left:50%;top:34%;width:46px;height:70px;background:radial-gradient(closest-side,rgba(255,238,220,.14),transparent);filter:blur(5px);animation:damp 6s ease-in infinite}
+@keyframes damp{0%{opacity:0;transform:translateY(24px) scale(.6)}40%{opacity:1}100%{opacity:0;transform:translate(8px,-46px) scale(1.5)}}
+.d-hart{left:calc(50cqw - 235px);top:11cqh;width:210px;aspect-ratio:1;transform:translate3d(calc(var(--mx,0)*9px),calc(var(--my,0)*7px),0)}
+.d-hart::before{content:"";position:absolute;inset:-32%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,186,98,.34),transparent)}
+.zweef{position:absolute;inset:0;animation:zweef 7s ease-in-out infinite}@keyframes zweef{50%{transform:translateY(-9px)}}
+.zweef>*{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 22px 22px rgba(8,2,2,.55))}
+.d-hart canvas{opacity:0;transition:opacity .5s;pointer-events:none}.d-hart.live canvas{opacity:1}.d-hart.live img{opacity:0}
+.vonk{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe2a8;box-shadow:0 0 12px 3px rgba(255,180,84,.75);animation:vonk 6s ease-in-out infinite}
+.vonk:nth-of-type(1){left:8%;top:22%}.vonk:nth-of-type(2){left:94%;top:40%;animation-delay:-2s;scale:.7}.vonk:nth-of-type(3){left:74%;top:96%;animation-delay:-4s;scale:.8}
+@keyframes vonk{0%,100%{opacity:.15;transform:translateY(8px)}50%{opacity:1;transform:translateY(-10px)}}
+h1{text-shadow:0 2px 24px rgba(12,5,5,.6)}
+.hero-in{grid-template-columns:minmax(0,1fr) 372px;padding-bottom:58px}.pitch{max-width:590px}.pitch>p{max-width:29em}
+
+/* ---------- 2. Chat als een echt gesprek ---------- */
+.gesprek2{display:flex;flex-direction:column;height:474px;border-radius:28px;background:linear-gradient(160deg,rgba(66,34,40,.72),rgba(28,14,16,.86));box-shadow:0 1px 0 rgba(255,232,200,.34) inset,0 0 0 1px rgba(255,226,190,.14) inset,0 40px 80px -12px rgba(6,2,2,.75),0 12px 24px rgba(6,2,2,.35);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);overflow:hidden;transform:perspective(1300px) rotateY(calc(-4deg + var(--mx,0)*1.2deg)) rotateX(calc(var(--my,0)*-.8deg))}
+.g-kop{display:flex;align-items:center;gap:12px;padding:14px 18px;background:rgba(20,9,11,.42);box-shadow:0 1px rgba(255,226,190,.1)}
+.g-kop img{width:46px;height:46px;border-radius:50%}.g-kop strong{display:block;font:500 1.22rem/1.2 var(--serif)}
+.g-kop p span{display:block;font-size:.87rem;line-height:1.35;color:var(--soft)}.g-kop .typt{display:none;color:#ffd894}.g-kop.bezig .typt{display:block}.g-kop.bezig .rust{display:none}
+.g-log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:12px 16px 10px;scrollbar-width:none;overscroll-behavior:contain}
+.g-log::before{content:"";margin-top:auto}
+.g-dag{align-self:center;margin:0 0 8px;color:var(--soft);font-size:.82rem}
+.b{position:relative;width:fit-content;max-width:84%;padding:9px 14px 10px;border-radius:19px;line-height:1.4;font-size:1rem;overflow-wrap:anywhere;text-wrap:pretty;animation:komt .34s cubic-bezier(.2,.8,.3,1.15) both;flex:none}
+@keyframes komt{from{opacity:0;transform:translateY(10px) scale(.94)}}
+.b.zij{background:#5c2d42;transform-origin:0 100%}.b.ik{align-self:flex-end;background:linear-gradient(#f2d199,#e2b978);color:#24140d;transform-origin:100% 100%}
+.b.zij.los{border-bottom-left-radius:5px}.b.ik{border-bottom-right-radius:5px}
+.g-tijd{margin:3px 6px 9px;color:var(--soft);font-size:.76rem;flex:none}.g-tijd.ik{align-self:flex-end}
+.b .hartje{position:absolute;left:-13px;bottom:-9px;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#3a1c22;box-shadow:0 0 0 2px #2c1518,0 4px 10px rgba(0,0,0,.4);animation:komt .4s cubic-bezier(.2,.8,.3,1.5) both}
+.b .hartje svg{width:14px;fill:#f0c37c}
+.b.foto{width:58%;padding:0;overflow:hidden;background:#3a1c22}.b.foto img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 8%}
+.b.punt{display:flex;gap:5px;padding:14px 15px}.b.punt i{width:7px;height:7px;border-radius:50%;background:#f3cf96;animation:dot 1.2s infinite}.b.punt i:nth-child(2){animation-delay:.16s}.b.punt i:nth-child(3){animation-delay:.32s}
+.g-keus{display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:4px 16px 10px;min-height:52px}
+.g-keus>*{min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:rgba(255,226,186,.12);box-shadow:0 0 0 1px rgba(243,207,150,.5) inset;color:#ffe9c8;font:inherit;line-height:1.3;text-align:right;cursor:pointer;display:flex;align-items:center;animation:komt .3s both;transition:background-color .2s}
+.g-keus>*:hover{background:rgba(255,226,186,.24)}.g-keus>:nth-child(2){animation-delay:.07s}.g-keus>:nth-child(3){animation-delay:.14s}
+.g-balk{display:flex;align-items:center;gap:8px;padding:9px 10px 11px 16px;background:rgba(20,9,11,.46)}
+.g-veld{flex:1;min-height:42px;padding:9px 16px;border-radius:21px;background:rgba(10,4,5,.5);color:var(--soft);line-height:24px;overflow:hidden;white-space:nowrap;display:flex;justify-content:flex-start}
+.g-veld.schrijft{color:var(--ivory);justify-content:flex-end}.g-veld.schrijft::after{content:"";flex:none;width:2px;height:20px;margin:2px 0 0 1px;background:#ffd894}
+.g-stuur{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,226,186,.14);transition:background .2s}.g-stuur svg{width:21px;fill:none;stroke:#d9c8b8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.schrijft+.g-stuur{background:var(--vlam)}.schrijft+.g-stuur svg{stroke:#24140d}
+
+/* ---------- 3. Knoppen met een randje dat meegeeft ---------- */
+.pitch .btn,.p .btn,.story .btn,.plans .btn{transform:none;transition:transform .12s,box-shadow .12s}
+:is(.pitch,.p,.story,.plans) .btn.gold{box-shadow:0 4px 0 #8a5a2b,0 12px 26px rgba(236,178,96,.3),inset 0 1px rgba(255,250,235,.75)}
+:is(.pitch,.p,.story,.plans) .btn.line{box-shadow:0 4px 0 #1c0c09,0 10px 20px rgba(6,2,2,.35),inset 0 1px rgba(255,235,205,.2)}
+:is(.pitch,.p,.story,.plans) .btn.gold:hover{box-shadow:0 4px 0 #8a5a2b,0 12px 40px rgba(244,190,108,.56),inset 0 1px rgba(255,250,235,.85);transform:none}
+:is(.pitch,.p,.story,.plans) .btn:active{transform:translateY(4px)!important;box-shadow:0 0 0 #0000,inset 0 1px rgba(255,235,205,.2)!important}
+
+/* ---------- 4. Acht personages ---------- */
+.cast{background:linear-gradient(var(--night) 60%,#0d0607)}
+.stage{gap:10px;padding:22px clamp(16px,3vw,44px) 30px;height:680px;perspective:1600px}
+.p{border-radius:20px;box-shadow:0 26px 40px -18px rgba(0,0,0,.9),0 0 0 1px rgba(255,226,190,.08);transition:flex-grow .55s cubic-bezier(.2,.75,.2,1),transform .45s cubic-bezier(.2,.75,.2,1),box-shadow .45s}
+.p::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 1px rgba(255,232,200,.4),inset 0 0 0 1px rgba(255,226,190,.08);pointer-events:none}
+.p:not(.on):hover{transform:translateY(-8px)}
+.p.on{transform:translateY(-14px) rotateX(var(--kx,0deg)) rotateY(var(--ky,0deg));box-shadow:0 50px 70px -22px #000,0 0 90px -18px color-mix(in oklab,var(--c) 75%,#e0a55b),0 0 0 1px rgba(255,226,190,.2)}
+.info .say{box-shadow:0 14px 26px -8px rgba(0,0,0,.65),inset 0 1px rgba(255,240,220,.22)}
+
+/* ---------- 5. Hoe werkt het: voorwerpen in plaats van cijfers ---------- */
+.how{padding-block:clamp(56px,6vw,88px)}
+.how ol{margin-top:26px;gap:28px 36px}
+.how li::before{content:"";height:190px;margin:0 0 8px -14px;width:190px;background:var(--o) center/contain no-repeat,radial-gradient(closest-side,rgba(255,176,92,.2),transparent);filter:drop-shadow(0 18px 16px rgba(0,0,0,.55))}
+.how li:nth-child(1){--o:url(beeld/hart.webp)}.how li:nth-child(2){--o:url(beeld/kaars.webp)}.how li:nth-child(3){--o:url(beeld/sleutel.webp)}.how li:nth-child(4){--o:url(beeld/kaart.webp)}
+.how strong::before{content:counter(s) ". ";color:var(--gold);font-variant-numeric:lining-nums}
+
+/* ---------- 6. Prijzen ---------- */
+.kaarten{perspective:1600px}
+.kaart{background:linear-gradient(165deg,#3b2019,#241210);box-shadow:inset 0 1px rgba(255,232,200,.3),inset 0 0 0 1px rgba(255,226,190,.08),0 5px 0 #170a08,0 34px 44px -20px #000;transform:rotateX(var(--kx,0deg)) rotateY(var(--ky,0deg));transition:transform .35s cubic-bezier(.2,.75,.2,1)}
+.kaart:has(.tip){background:linear-gradient(165deg,#4d2b1f,#2b1613);box-shadow:inset 0 1px rgba(255,240,215,.5),inset 0 0 0 1px rgba(240,195,124,.38),0 5px 0 #170a08,0 34px 60px -16px rgba(226,160,80,.36)}
+.tip{background:linear-gradient(170deg,#ffe9b9,#dba75f 55%,#b67f3f);box-shadow:0 3px 0 #7b4f24,0 8px 16px rgba(0,0,0,.45),inset 0 1px rgba(255,255,240,.8)}
+.schakel{box-shadow:inset 0 2px 8px rgba(0,0,0,.55),0 1px rgba(255,226,190,.12)}
+
+/* ---------- 7. Overgangen: het licht loopt door ---------- */
+.story{background-color:#26100a}
+.story::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#12281e,transparent 170px,transparent calc(100% - 200px),var(--night))}
+.tale-photo{border-radius:20px;box-shadow:0 40px 60px -20px #000,0 0 0 1px rgba(255,226,190,.16)}
+.who-tonight img{box-shadow:0 10px 16px -4px rgba(0,0,0,.6)}
+
+/* Eén keer met diepte in beeld, alleen waar de browser het zelf kan. Zonder ondersteuning staat alles er gewoon. */
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
+  .cast .head,.how>h2,.how li,.tale-photo,.kaarten{animation:naarvoren linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  @keyframes naarvoren{from{opacity:.25;transform:perspective(900px) translate3d(0,46px,-110px)}}
+}}
+
+/* ---------- Kleiner scherm ---------- */
+@media(max-width:1280px){.diep{--b:74cqh;--r:245px}.d-hart{width:160px;left:calc(50cqw - 195px);top:9cqh}.d-tafel{width:800px;left:calc(50cqw - 250px)}.hero-in{grid-template-columns:minmax(0,1fr) 348px}.pitch{max-width:440px}h1{font-size:4.300rem}}
+@media(max-width:1000px){
+  .stage{height:auto;padding:16px 20px 44px;gap:14px}.p,.p.on{height:560px;transform:none}
+  .diep{--r:150px}.hero::before{opacity:.75}.d-hart{left:30px}.d-tafel{left:calc(50cqw - 330px)}
+  @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+    .p{animation:rij linear both;animation-timeline:view(inline)}
+    @keyframes rij{0%{transform:perspective(900px) translateZ(-90px) rotateY(-9deg);filter:brightness(.62)}38%,62%{transform:none;filter:none}100%{transform:perspective(900px) translateZ(-90px) rotateY(9deg);filter:brightness(.62)}}
+  }}
+}
+@media(max-width:820px){
+  .hero::before{display:none}.pitch{max-width:none}h1{font-size:clamp(3.1rem,6.6vw,6.2rem)}.d-tafel{display:none}
+  .diep{position:relative;inset:auto;z-index:0;height:min(104vw,600px);overflow:visible;--b:100cqw;--r:0px;-webkit-mask-image:linear-gradient(#000 62%,transparent 99%);mask-image:linear-gradient(#000 62%,transparent 99%)}
+  .d-lijf{-webkit-mask-image:none;mask-image:none}
+  .d-hart{left:10px;top:22px;width:92px}.vonk{width:3px;height:3px}
+  .d-gloed{background:radial-gradient(80cqw 40cqh at 20% 90%,rgba(255,168,84,.24),transparent)}
+  .d-tafel{display:none}
+  .hero-in{margin-top:-128px;gap:18px;padding-bottom:26px}
+  .g-kop{padding:10px 16px}.b{max-width:92%}.gesprek2{order:2;height:456px;transform:none;background:linear-gradient(160deg,#48262d,#21100f);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .tafel-m{order:3;display:block!important;position:relative;margin:-6px -20px -34px;pointer-events:none}
+  .tafel-m img{-webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent);width:100%;height:auto}.tafel-m .vlam{left:27.3%;top:6%;width:110px;height:110px;margin:-55px}.tafel-m .damp{left:66%;top:24%;opacity:.6}
+  .pitch p{order:4}.pitch .acts{order:5}.pitch .fine{order:6}
+  .how ol{grid-template-columns:1fr 1fr;gap:22px 16px}.how li{font-size:.97rem;line-height:1.45}.how li::before{width:100%;height:132px;margin:0 0 6px;background-position:0 50%;background-size:auto 100%}.how strong{font-size:1.2rem}
+  .kaart{transform:none}
+  .cast{padding-block:34px 20px}.head{margin-bottom:10px}.stage{padding-bottom:34px}.p,.p.on{height:520px}.how{padding-block:34px}.plans{padding-block:40px}.hero-in+*{margin:0}
+}
+@media(prefers-reduced-motion:reduce){.damp,.vonk{opacity:.5}}

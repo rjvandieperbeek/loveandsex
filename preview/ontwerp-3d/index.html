@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld 3D-homepage</title>
+<meta name="claude:search" content="Besloten voorbeeld van de homepage van LoveAndSex.nl met 3D-diepte, een gouden hart, een tafel met kaarslicht en een chatvenster dat als een echt gesprek werkt. Met een schakelaar tussen de huidige en de nieuwe vormgeving.">
+<meta name="theme-color" content="#160d0c">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Ontmoet acht fictieve AI-companions, elk met een eigen karakter. Voor volwassenen, 18+.">
+<link rel="preload" as="image" type="image/webp" href="images/companions/sophie-1086.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
+<link rel="stylesheet" href="home.css?v=20261225z">
+<link rel="stylesheet" href="prijzen.css?v=20261225b">
+<link rel="stylesheet" href="merk.css?v=20261225a">
+<link rel="icon" href="images/icoon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/icoon-180.png">
+<style>.diep,.gesprek2,.tafel-m{display:none}</style>
+<link rel="stylesheet" href="ontwerp-3d/na.css" id="na">
+<link rel="stylesheet" href="ontwerp-3d/schakel.css">
+</head>
+<body data-no-age-gate data-d3="ontwerp-3d/">
+<div class="page">
+<header class="top">
+  <a class="brand" href="index.html"><img src="images/logo.svg" width="261" height="48" alt="LoveAndSex.nl"></a>
+  <button class="burger" type="button" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+  <nav id="menu" aria-label="Hoofdnavigatie">
+    <a href="#companions">AI-companions</a><a href="#test">Met wie klikt het?</a><a href="#samen">Voor stellen</a><a href="#hoe-werkt-het">Hoe werkt het?</a><a href="#lidmaatschappen">Prijzen</a>
+    <span class="acc"><a href="account.html">Inloggen</a><a class="btn gold small" href="account.html#registreren">Account maken</a></span>
+  </nav>
+</header>
+
+<main id="start">
+<section class="hero">
+  <div class="glow" aria-hidden="true"></div>
+  <img class="sophie" src="images/companions/sophie-1086.webp" width="1086" height="1448" alt="Sophie, een vrouw met lang blond haar, blauwe ogen en sproetjes, glimlacht bij warm kaarslicht">
+  <div class="diep">
+    <div class="d-kamer"></div>
+    <img class="d-lijf" src="images/avond/sophie-lijf.webp" width="1086" height="1448" alt="Sophie, een vrouw met lang blond haar, blauwe ogen en sproetjes, glimlacht bij warm kaarslicht">
+    <div class="d-gloed"></div>
+    <div class="d-hart" aria-hidden="true"><div class="zweef"><img src="ontwerp-3d/beeld/hart.webp" width="560" height="560" alt=""></div><i class="vonk"></i><i class="vonk"></i><i class="vonk"></i></div>
+    <div class="d-tafel" aria-hidden="true"><img src="ontwerp-3d/beeld/tafel.webp" width="1900" height="627" alt="" loading="lazy"><i class="vlam een"></i><i class="vlam twee"></i><i class="damp"></i></div>
+  </div>
+  <div class="hero-in">
+    <div class="pitch">
+      <h1>Sophie vroeg al naar je.</h1>
+      <p>LoveAndSex.nl is een wereld van AI-companions met een eigen karakter, een eigen humor en alle tijd. Sophie begint. Jij hoeft alleen te antwoorden.</p>
+      <div class="acts"><a class="btn gold" href="#companions">Ontmoet alle acht</a><a class="btn line" href="#test">Met wie klikt het?</a></div>
+      <p class="fine">Alleen voor volwassenen. Alle personages zijn fictief.</p>
+    </div>
+    <section class="gesprek2" aria-label="Voorbeeldgesprek met Sophie">
+      <div class="g-kop" id="g-kop"><img src="images/companions/sophie-klein.webp" width="46" height="46" alt=""><p><strong>Sophie</strong><span class="rust">AI-companion, 27. Voorbeeldgesprek</span><span class="typt">Sophie typt</span></p></div>
+      <div class="g-log" id="g-log" role="log" aria-live="polite" tabindex="0"></div>
+      <div class="g-keus" id="g-keus"></div>
+      <div class="g-balk" aria-hidden="true"><div class="g-veld" id="g-veld"></div><span class="g-stuur"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/></svg></span></div>
+    </section>
+    <div class="tafel-m" aria-hidden="true"><img src="ontwerp-3d/beeld/tafel-smal.webp" width="900" height="504" alt="" loading="lazy"><i class="vlam"></i><i class="damp"></i></div>
+    <div class="chat" id="chat">
+      <div class="who"><img src="images/companions/sophie-avatar.webp" width="44" height="44" alt=""><p><strong>Sophie</strong><span>AI-companion, 27. Voorbeeldgesprek</span></p></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="replies" id="replies"></div>
+    </div>
+  </div>
+</section>
+
+<p class="gratis">Rondkijken, foto's en de avonden zijn gratis. Die avonden zijn vooraf geschreven. Vonken zijn om live met AI te praten, in je eigen woorden.</p>
+
+<section class="cast" id="companions">
+  <div class="wrap head"><h2>Wie kijkt jou het langst aan?</h2><p>Kies een gezicht en lees de eerste zin.</p></div>
+  <div class="stage" id="stage"></div>
+</section>
+
+<section class="test" id="test">
+  <h2>Met wie klikt het?</h2>
+  <div class="kamers">
+    <div><div class="beeld deur" id="deur"><img class="wie" alt=""><canvas width="1080" height="930" role="img" aria-label="Een houten deur met een koperen hart staat op een kier. Er valt warm licht de gang in."></canvas></div>
+      <div class="uitleg"><h3>Er staat een deur op een kier</h3><p>Beantwoord vijf vragen. Wie bij je past, doet open.</p><a class="btn gold" id="klop" href="ontmoeting.html">Klop aan</a></div></div>
+    <div><div class="beeld tafel" id="tafel"><img class="date" src="images/galerij/samira-tafel-640.webp" alt="" loading="lazy"><img class="kaars" src="images/kamers/tafel.webp" width="1080" height="930" loading="lazy" alt="Een ronde tafel met twee glazen wijn en één kaars. Tegenover je zit iemand in het donker."></div>
+      <div class="uitleg"><h3>Of ga op blind date</h3><p>Luister goed en raad wie er zit. Dan gaat het licht aan.</p><a class="btn line" href="blind-date.html">Ga in het donker zitten</a></div></div>
+  </div>
+</section>
+
+<section class="samen" id="samen">
+  <div class="opening"><img class="romy" src="images/avond/romy-sleutel-ruimte.webp" alt="" loading="lazy"><img class="romy" src="images/avond/romy-sleutel-lijf.webp" alt="" loading="lazy"><img class="hout" src="images/avond/deur-5.webp" width="1080" height="930" loading="lazy" alt="Een houten deur staat open. Romy staat in de opening."></div>
+  <div class="uitleg"><h2>Voor jullie samen</h2><p>Avond voor drie: Romy ontvangt jullie allebei, ieder op je eigen telefoon. Wat jij kiest, vertelt ze nooit door.</p><a class="btn gold" id="samen-knop" href="samen.html">Klop samen aan</a><p class="mini">De eerste ronde is gratis en zonder account.</p></div>
+</section>
+
+<section class="story" id="verhaal">
+  <div class="wrap story-in">
+    <div class="who-tonight" id="avond-wie" role="group" aria-label="Kies met wie je de avond doorbrengt"></div>
+    <div class="tale">
+      <h2 id="avond-titel">Vanavond met Sophie</h2>
+      <p class="place" id="avond-plek"></p>
+      <div id="scene" aria-live="polite"></div>
+      <p class="written">Elk verhaal is vooraf geschreven. Jij kiest hoe het afloopt.</p>
+    </div>
+    <img class="tale-photo" id="avond-foto" width="1086" height="1448" alt="" loading="lazy">
+  </div>
+</section>
+
+<section class="wrap how" id="hoe-werkt-het">
+  <h2>Hoe werkt het?</h2>
+  <ol>
+    <li><strong>Kies jouw companion</strong> Of laat de eerste ontmoeting voor je kiezen.</li>
+    <li><strong>Speel het eerste hoofdstuk</strong> Dat kan zonder account.</li>
+    <li><strong>Maak een account</strong> Met alleen de gegevens die echt nodig zijn.</li>
+    <li><strong>Kom elke avond terug</strong> Op je dashboard ligt elke dag een nieuwe kaart, met een verhaal en foto's.</li>
+  </ol>
+</section>
+
+<section class="plans" id="lidmaatschappen">
+  <div class="wrap">
+    <div id="prijzen"></div>
+    <p class="sub">Vooraf geschreven avonden kosten geen vonken. Echt betalen kan nog niet.</p>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><p class="last">Slaap lekker straks. Of niet.</p><p><strong>18+</strong> Alle companions zijn fictieve AI-personages. Er zit geen echte persoon achter een profiel of gesprek.</p><nav class="foot" aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><button class="cookie-link" type="button" data-cookie-settings>Cookies</button><a href="mailto:info@loveandsex.nl">Contact</a><a href="inschrijvingen.html">Inschrijvingen</a><a href="kaarten.html">Kaarten</a></nav><p>© <span data-year>2026</span> LoveAndSex.nl</p></div></footer>
+
+
+</div>
+<script src="companions-data.js?v=20261225a"></script>
+<script src="gesprekken.js?v=20261225a"></script>
+<script src="verhalen.js?v=20261225a"></script>
+<script src="app.js?v=20261225a"></script>
+<script src="prijzen.js?v=20261225b"></script>
+<script src="home.js?v=20261225z"></script>
+
+<div class="wissel" role="group" aria-label="Vergelijk het ontwerp"><button type="button" data-na="0">Vóór</button><button type="button" data-na="1">Na</button></div>
+<p class="melding" role="status"></p>
+<script src="ontwerp-3d/schakel.js"></script>
+<script src="ontwerp-3d/lagen.js"></script>
+<script src="ontwerp-3d/gesprek.js"></script>
+</body>
+</html>
