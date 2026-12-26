@@ -28,6 +28,7 @@ window.fetch=(u,o)=>{
 const roep=x=>parent.postMessage({las:1,pagina,...x},'*');
 /* Links naar een van de vier onderdelen wisselen van tab, andere pagina's horen niet bij het voorbeeld. */
 addEventListener('click',e=>{
+  const deur=e.target.closest?.('#deuren button');if(deur&&pagina==='kamer'&&!deur.matches('[aria-current]')){e.preventDefault();e.stopPropagation();roep({zeg:'In dit voorbeeld kun je alleen bij Sophie naar binnen.'});return}
   const a=e.target.closest?.('a[href]');if(!a)return;const h=a.getAttribute('href');if(h.startsWith('#'))return;
   e.preventDefault();e.stopPropagation();
   const m=h.match(/^(account|dashboard|kamer|samen)\.html(#[a-z]+)?/);roep(m?{naar:m[1],hash:m[2]||''}:{zeg:'Die pagina hoort niet bij dit voorbeeld.'});

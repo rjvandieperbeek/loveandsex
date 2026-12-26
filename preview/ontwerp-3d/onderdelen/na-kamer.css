@@ -34,5 +34,5 @@
   .zinnen:not(.schuif){justify-content:flex-end}
   .schemer{background:linear-gradient(transparent 26%,color-mix(in oklab,var(--tint) 22%,rgba(16,8,8,.5)) 45%,#140b0a min(70%,128vw))}
 }
-@media(max-width:860px) and (max-height:700px){.wie{padding-top:clamp(4px,15dvh,110px)}}
+@media(max-width:860px) and (max-height:600px){.wie{padding-top:clamp(4px,15dvh,110px)}}
 @media(prefers-reduced-motion:reduce){.lh{animation:none!important}}

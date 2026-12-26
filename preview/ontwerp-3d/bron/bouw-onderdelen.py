@@ -15,7 +15,12 @@ for p,js in EXTRA.items():
   for f in re.findall(r'(?:src|href)="([\w-]+\.(?:js|css))',s):shutil.copy(f'{P}/{f}',U)
 O=H+'/onderdelen'
 for f in os.listdir(O):shutil.copy(f'{O}/{f}',U if f=='index.html' else U+'/onderdelen')
+# Alleen wat het voorbeeld kan tonen: alles van Sophie, en van de anderen de deur, het verhaal en de kleine foto's
+DEUR='sophie|romy-(lijf|ruimte)|yuna-(lijf|ruimte)|malik-zaal|amara-lift|ravi-backstage|mateo-boot|samira-tafel'
+def weg(d,x):
+  m=os.path.basename(d)
+  return x.endswith('.jpg') or x=='kaarslicht.webp' or m=='kamers' and bool(re.match('deur|tafel',x)) or m=='avond' and not re.match(DEUR,x) or m=='galerij' and '1086' in x and not re.match('sophie|malik-zaal|amara-atelier|ravi-backstage|yuna-studio|mateo-boot',x)
 os.makedirs(U+'/beeld')
 for f in ['slot','beugel','stam','schotel','vlam','blad','drie']:shutil.copy(f'{H}/beeld/{f}.webp',U+'/beeld')
-shutil.copytree(P+'/avond',U+'/avond');shutil.copytree(P+'/fonts',U+'/fonts')
-shutil.copytree(P+'/images',U+'/images',ignore=lambda d,n:[x for x in n if x.endswith('.jpg')])
+os.makedirs(U+'/avond');shutil.copy(P+'/avond/sophie.json',U+'/avond');shutil.copytree(P+'/fonts',U+'/fonts')
+shutil.copytree(P+'/images',U+'/images',ignore=lambda d,n:[x for x in n if weg(d,x)])
