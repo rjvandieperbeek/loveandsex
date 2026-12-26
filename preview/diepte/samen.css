@@ -1,8 +1,8 @@
-/* Na: alleen het begin van Avond voor drie (naam invullen of een code). Zodra het spel begint geldt niets hiervan. */
+/* Diepte: alleen het begin van Avond voor drie (naam invullen of een code). Zodra het spel begint geldt niets hiervan. */
 .tel:has(form[data-form]) .foto{height:max(72cqh,140cqw);-webkit-mask-image:linear-gradient(#000 60%,transparent 99%);mask-image:linear-gradient(#000 60%,transparent 99%)}
 .tel:has(form[data-form]) .foto .lijf{filter:drop-shadow(-10px 12px 26px rgba(3,10,6,.6))}
 /* Romy zit aan tafel: het blad loopt onder haar armen door */
-.vloer:has(form[data-form]){padding-top:88px;background:linear-gradient(90deg,rgba(12,5,4,.7),transparent 28% 72%,rgba(12,5,4,.7)) 0 14px/100% 54px no-repeat,url(../beeld/blad.webp) 40% 14px/900px 54px no-repeat,linear-gradient(transparent 14px,rgba(8,3,2,.96) 68px,var(--nacht) 100px)}
+.vloer:has(form[data-form]){padding-top:88px;background:linear-gradient(90deg,rgba(12,5,4,.7),transparent 28% 72%,rgba(12,5,4,.7)) 0 14px/100% 54px no-repeat,url(beeld/blad.webp) 40% 14px/900px 54px no-repeat,linear-gradient(transparent 14px,rgba(8,3,2,.96) 68px,var(--nacht) 100px)}
 .vloer:has(form[data-form]) h1{font-size:2.3rem;text-shadow:0 2px 22px #0c0605}
 .vloer form[data-form] input{min-height:54px;border-radius:16px;background:rgba(52,28,22,.9);color:var(--ivoor);box-shadow:inset 0 0 0 1px rgba(243,207,150,.5),inset 0 2px 8px rgba(6,2,2,.4)}
 .vloer form[data-form] input:focus{outline:2px solid var(--goud);outline-offset:0}.vloer form[data-form] input::placeholder{color:#d9c8b8}

@@ -1,4 +1,4 @@
-/* Na: de kamer. Alleen het gesprek en waar de naam staat. Kaarten, spelletjes en alles in .spel houden precies hun oude uiterlijk. */
+/* Diepte: de kamer. Alleen het gesprek en waar de naam staat. Kaarten, spelletjes en alles in .spel houden precies hun oude uiterlijk. */
 .zij,.jij,.denkt{font-size:1.04rem;line-height:1.42}
 .lijst{gap:4px}
 .zij,.jij{position:relative;padding:10px 16px 11px;border-radius:20px;max-width:min(82%,30em)}

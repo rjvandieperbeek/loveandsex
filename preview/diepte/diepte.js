@@ -20,7 +20,7 @@ addEventListener('pointermove',e=>{if(!muis.matches||stil.matches||e.pointerType
 const vakjes=[...document.querySelectorAll('.ring input')],oud=new Map(vakjes.map(i=>[i,i.value]));
 const kijk=()=>requestAnimationFrame(()=>{for(const i of vakjes)if(i.value!==oud.get(i)){
   const op=+i.value>+oud.get(i),typt=document.activeElement===i;oud.set(i,i.value);
-  if(!stil.matches&&!document.getElementById('na').disabled&&!typt&&i.value)i.animate([{transform:`translateY(${op?20:-20}px) rotateX(${op?-50:50}deg)`,opacity:.2},{transform:'none',opacity:1}],{duration:190,easing:'cubic-bezier(.2,.8,.3,1)'});
+  if(!stil.matches&&!typt&&i.value)i.animate([{transform:`translateY(${op?20:-20}px) rotateX(${op?-50:50}deg)`,opacity:.2},{transform:'none',opacity:1}],{duration:190,easing:'cubic-bezier(.2,.8,.3,1)'});
 }});
 if(vakjes.length)for(const t of ['click','input','pointermove','pointerup','wheel','keyup'])$('#dial').addEventListener(t,kijk,{passive:true});
 }
