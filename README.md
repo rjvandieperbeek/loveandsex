@@ -76,6 +76,12 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - Round 4 (the position cards) has its own switch for the owner on `preview/inschrijvingen.html`, stored in `las_schakelaars`. Like the list there, it only works behind the /preview password.
 - Test: with the setup from Payments, `php .github/tests/samen.php http://localhost:8099/preview/ /path/mail_file`.
 
+## Explainer pages (uitleg)
+- `preview/voor-stellen.html` explains "Avond voor drie" to couples: two 3D phones play the evening in nine steps while the visitor scrolls. `preview/spellen.html` is a short overview of all four games. Linked from the homepage (menu, `#samen`, `#hoe-werkt-het`). Both use `preview/uitleg/uitleg.css` and `uitleg.js`; raise their `?v=` after a change.
+- The game itself is not touched. The cards shown are examples written for this page, not cards from the game. The text describes the real rules and prices, so change it here too when the rounds, the price or the free part change. When round 4 is switched off on `inschrijvingen.html`, this page still mentions it.
+- In `uitleg.js`, `T` holds the moments per step (sets `data-b`), scrolling sets `data-s`, and the CSS does the rest. `.podium` must not catch taps: its flat plane lies in front of turned phones.
+- Nothing a visitor taps here is sent or stored, and there is no Analytics on these pages.
+
 ## Private page
 `plan/` is a private page outside `/preview`, not linked anywhere and not for search engines. Its content is encrypted in `inhoud.bin` and opens only in the browser with a code. This repository is public: never commit the readable source, the code or a description of the content. Both are kept in the project's own files, with the script that builds `inhoud.bin`. To withdraw access, build it again with a new code.
 
