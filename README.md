@@ -87,8 +87,17 @@ Live on `/preview` since 26 December 2026: homepage, account, dashboard with pro
 - After changing a file in `diepte/`, raise its `?v=` in the page.
 - The candle on the dashboard shows how many vonken are left (`--c`). Candles appear only where they mean something, that is a wish of the owner.
 - Games and cards get no rules here. In `kamer.css` never style `.spel`, `.kaarten`, `.krt`, `.mee` or `.gooi`.
-- The live 3D heart is `hart.min.js` (three.js 0.188, MIT). It loads only when the browser is idle, never with reduced motion or data saving; the image stays as fallback.
+- The gold 3D heart was removed on 27 December 2026 at the owner's request. Do not bring it back.
 - Blender scripts, the heart source and the before/after examples are kept in the project files (`ontwerp/3d-2027/`), not on the server.
+
+## Version 3 look (v3)
+
+Live on `/preview` since 27 December 2026, as one layer on top of ten pages (homepage, profiles, rooms, first meeting, blind date, Avond voor drie, account, dashboard, till, favourites). Everything is in `preview/v3/`: `v3.css` (all rules start with the class `v3` on `<html>`), `v3.js` (light, small phones, flying hearts) and `beeld/`. No settings, environment variables or database changes.
+
+- The scripts of the games, forms, till and server calls did not change.
+- `v3.js` reads the page name from `data-pagina` on `<html>`. It keeps still with reduced motion.
+- After changing a file in `v3/`, raise its `?v=` in the ten pages.
+- Going back: revert the pull request. Or remove `class="v3"`, the `v3.css` line and the `v3.js` line from a page.
 
 ## Important
 - AI companions are fictional adult characters.

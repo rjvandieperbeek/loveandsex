@@ -18,9 +18,7 @@ if(!stil){
       k.style.setProperty('--ky',(((e.clientX-r.left)/r.width-.5)*6).toFixed(2)+'deg');k.style.setProperty('--kx',(((e.clientY-r.top)/r.height-.5)*-4).toFixed(2)+'deg')});
     vak.addEventListener('pointerleave',los);
   }
-  /* Op een telefoon draait het hart rustig mee als je scrolt */
+  /* Op een telefoon schuiven de lagen rustig mee als je scrolt */
   if(!muis.matches)addEventListener('scroll',()=>{beweeg.x=Math.min(1,scrollY/500)*1.1-.1},{passive:true});
-  /* Het echte 3D-hart, pas als de pagina rustig is en niet op een trage verbinding */
-  if(!/2g|3g/.test(navigator.connection?.effectiveType||''))addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(()=>{const s=document.createElement('script');s.src=document.body.dataset.d3+'hart.min.js';document.body.append(s)},{timeout:2500}));
 }
 }
