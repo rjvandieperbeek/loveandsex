@@ -68,7 +68,7 @@ const kies=async([knop,zin,zelf])=>{
   if(!zelf){stap('uit');await wacht(kalm?0:1700);if(weg())return}
   $('.blad').style.minHeight='';slot.hidden=opnieuw.hidden=false;stap('slot');
   slot.focus({preventScroll:true});
-  (document.getElementById('lijst')||slot).scrollIntoView({block:'nearest',behavior:kalm?'auto':'smooth'});
+  slot.scrollIntoView({block:'nearest',behavior:kalm?'auto':'smooth'});
 };
 
 for(const k of KEUZES){const b=document.createElement('button');b.type='button';b.textContent=k[0];b.addEventListener('click',()=>kies(k));$('.keuzes').append(b)}
