@@ -1,10 +1,14 @@
-/* Gedeelde stukken van de uitlegpagina. De echte spelbestanden worden hier niet aangeraakt. */
+/* Gedeelde stukken van de uitlegpagina. Het spel zelf staat in samen.js. */
 {
 /* De tekeningen van de plekken komen uit plek.js, dezelfde als in het spel */
 const PLEK = window.LAS_PLEK;
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const stil=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const teken=(id,trek)=>`<svg viewBox="0 0 200 112" aria-hidden="true"${trek?' class="trek"':''}>${trek?PLEK[id].replace(/<(path|ellipse|circle) /g,'<$1 pathLength="1" '):PLEK[id]}</svg>`;
+
+/* Wie vanaf een uitnodiging komt kijken, gaat met diezelfde uitnodiging terug naar het spel */
+const uitnodiging=/^#kom=[0-9a-f]{32}$/.exec(location.hash)?.[0];
+if(uitnodiging)$$('a[href="samen.html"]').forEach(a=>{a.href='samen.html'+uitnodiging;a.textContent='Terug naar Romy'});
 
 /* 1. De deur gaat één keer open bij het laden */
 const op=$('#opening');
