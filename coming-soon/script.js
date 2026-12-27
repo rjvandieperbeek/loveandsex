@@ -1,8 +1,8 @@
 /* Sophie begint aan een bericht, wist het, en houdt het spannend. Speelt één keer af. */
 {
-const full=document.getElementById('full'),typed=document.getElementById('typed'),again=document.getElementById('again');
+const full=document.getElementById('full'),typed=document.getElementById('typed');
 const bubble=full.parentElement;
-const erased=['Hey... fijn dat je er bent.','Ik heb het plekje naast me voor je vrijgehouden.','Niet schrikken, maar ik dacht vannacht aan'];
+const erased=['Niet stiekem kijken, hoor.','Oké. Een klein beetje dan.'];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const write=async text=>{
   const ch=Array.from(text);
@@ -13,13 +13,12 @@ const erase=async()=>{
   while(ch.length){ch.pop();typed.textContent=ch.join('');await wait(17)}
 };
 const play=async()=>{
-  again.hidden=true;typed.textContent='';bubble.classList.add('typing');
+  typed.textContent='';bubble.classList.add('typing');
   await wait(900);
   for(const line of erased){await write(line);await wait(1300);await erase();await wait(450)}
   await write(full.textContent);await wait(500);
-  typed.textContent='';bubble.classList.remove('typing');again.hidden=false;
+  typed.textContent='';bubble.classList.remove('typing');
 };
-again.addEventListener('click',play);
 /* Wie minder beweging wil, ziet meteen de laatste zin. */
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
 }

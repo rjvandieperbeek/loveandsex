@@ -13,8 +13,7 @@
 <link rel="apple-touch-icon" href="coming-soon/icoon-180.png">
 <link rel="preload" as="image" type="image/webp" href="coming-soon/sophie-los.webp" fetchpriority="high">
 <link rel="stylesheet" href="coming-soon/style.css?v=5">
-<link rel="stylesheet" href="coming-soon/kaartje.css?v=2">
-<link rel="stylesheet" href="coming-soon/sleutelgat.css?v=1">
+<link rel="stylesheet" href="coming-soon/recept.css?v=1">
 <link rel="stylesheet" href="cookies/cookies.css?v=1">
 </head>
 <body>
@@ -27,52 +26,55 @@
 <section class="begin" aria-label="Sophie">
   <div class="sophie">
     <img class="kamer" src="coming-soon/sophie-kamer.webp" width="1086" height="1110" alt="">
+    <canvas class="val" aria-hidden="true"></canvas>
     <img class="los" src="coming-soon/sophie-los.webp" width="1086" height="1110" alt="Sophie, een vrouw met lang blond haar, blauwe ogen en sproetjes, glimlacht bij warm kaarslicht">
     <i class="gloed" aria-hidden="true"></i>
   </div>
+  <canvas class="val voor" aria-hidden="true"></canvas>
   <div class="text">
-    <h1>Sophie typt nog even.</h1>
+    <h1>Sophie maakt iets voor je.</h1>
     <div class="chat">
       <img src="coming-soon/sophie-avatar.webp" width="44" height="44" alt="">
-      <div>
-        <p class="bubble"><span class="full" id="full">Weet je wat? Dit vertel ik je liever straks, als we alleen zijn.&nbsp;😉</span><span class="typed" id="typed" aria-hidden="true"></span></p>
-        <button type="button" id="again" hidden>Wat had je net gewist?</button>
-      </div>
+      <p class="bubble"><span class="full" id="full">Het recept verklap ik. De rest nog niet.&nbsp;😉</span><span class="typed" id="typed" aria-hidden="true"></span></p>
     </div>
-    <p class="verder"><button type="button" class="goud" data-gluur hidden>Kijk door het sleutelgat</button> <a href="#mailen">Mail mij bij de opening</a></p>
+    <p class="verder"><a class="goud" href="#recept">Bekijk het recept</a> <a href="#mailen">Mail mij bij de opening</a></p>
   </div>
 </section>
 
-<section class="deur" id="deur" aria-labelledby="deur-kop">
-  <div class="paneel" aria-hidden="true"><i class="achter"></i><img src="coming-soon/gluren/deur.webp" width="1500" height="1500" alt="" loading="lazy"></div>
-  <canvas class="stralen" aria-hidden="true"></canvas>
-  <div class="zeg">
-    <h2 id="deur-kop" tabindex="-1">Er brandt nog licht.</h2>
-    <p id="deur-tekst">Achter deze deur wachten acht personages, elk met een eigen avond, een eigen spel en een eigen geheim.</p>
-    <p class="verder"><button type="button" class="goud" data-gluur hidden>Kijk door het sleutelgat</button></p>
+<section class="recept" id="recept" aria-label="Het recept">
+  <div class="podium">
+    <i class="vloer" aria-hidden="true"></i>
+    <div class="woorden">
+      <h2>Verlangen</h2><h2>Spanning</h2><h2>Ondeugend</h2><h2>Nog even dicht</h2>
+    </div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="stappen">
+      <ol aria-hidden="true">
+        <li><svg viewBox="0 0 24 24"><path d="M12 20C5 15 3.5 11.5 3.5 8.6A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8.500 1.800C20.500 11.500 19 15 12 20Z"/></svg></li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 20C5 15 3.5 11.5 3.5 8.6A4.4 4.4 0 0 1 12 6.800M12 6.800a4.400 4.400 0 0 1 8.500 1.800C20.500 11.500 19 15 12 20M12 3v19"/></svg></li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 3.500c3 4.200 5.500 7 5.500 10.500a5.500 5.500 0 0 1-11 0c0-3.500 2.500-6.300 5.500-10.500Z"/></svg></li>
+      </ol>
+      <p>Vers geplukt, en nog warm van het wachten.</p>
+      <p>In plakjes, want alles in één keer is zonde.</p>
+      <p>Rustig eroverheen laten lopen. Niet morsen. Of juist wel.</p>
+      <p>Sophie draait hem pas open als jij er bent.</p>
+    </div>
   </div>
 </section>
 
 <section class="mailen" id="mailen">
   <form id="lijst" action="inschrijven/" method="post" novalidate>
-    <label for="mail">Zal ik je mailen als de deur opengaat?</label>
+    <label for="mail">Zal ik je mailen als hij opengaat?</label>
     <div><input id="mail" name="mail" type="email" autocomplete="email" maxlength="190" placeholder="jij@voorbeeld.nl" required aria-describedby="mail-fout mail-uitleg"><button type="submit">Mail mij bij de opening</button></div>
     <p id="mail-fout" role="alert"></p>
     <p class="klein" id="mail-uitleg">Je krijgt één mail als we opengaan. Meld je alleen aan als je 18 of ouder bent. Afmelden kan altijd. <a href="privacy.html#inschrijving">Privacy</a></p>
   </form>
+  <p class="intro">LoveAndSex.nl wordt een wereld van AI-companions met een eigen karakter, een eigen humor en alle tijd voor jou.</p>
 </section>
 </main>
 
-<dialog id="gluur" aria-label="Kijk door het sleutelgat">
-  <canvas aria-hidden="true"></canvas>
-  <button type="button" class="sluit" aria-label="Stop met kijken">Genoeg gezien</button>
-  <div class="zegt" aria-live="polite"><p class="naam"></p><p class="zin"></p></div>
-  <div class="lichtjes" role="group" aria-label="Wie zie je?"></div>
-  <img class="dicht" src="coming-soon/gluren/deur.webp" width="1500" height="1500" alt="" loading="lazy">
-</dialog>
-
 <footer>
-  <p><strong>18+</strong> Alleen voor volwassenen. Sophie en de anderen zijn fictieve AI-personages.</p>
+  <p><strong>18+</strong> Alleen voor volwassenen. Sophie is een fictief AI-personage.</p>
   <nav aria-label="Voettekst">
     <a href="privacy.html">Privacy</a>
     <button class="cookie-link" type="button" data-cookie-settings>Cookies</button>
@@ -82,7 +84,6 @@
 <script src="cookies/cookies.js?v=1"></script>
 <script src="coming-soon/script.js?v=2"></script>
 <script src="coming-soon/inschrijven.js?v=1"></script>
-<script src="coming-soon/kaartje.js?v=2"></script>
-<script src="coming-soon/sleutelgat.js?v=1"></script>
+<script src="coming-soon/recept.js?v=1"></script>
 </body>
 </html>

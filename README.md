@@ -29,7 +29,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - API tests: start an empty MySQL/MariaDB database (host with port), export `LAS_CONFIG`, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
 
 ## Sign-up for the opening
-- The public page (`index.html`): `coming-soon/sleutelgat.js` and `.css` hold the depth on Sophie, the door and "Kijk door het sleutelgat"; the eight lines are at the top of the js. The choice or progress is never stored.
+- The public page (`index.html`): `coming-soon/recept.js` and `.css` hold the falling hearts around Sophie and the scroll story "Het recept"; the frames in `coming-soon/recept/` are our own 3D renders. The texts are in `index.html`.
 - The form on the public page (`coming-soon/inschrijven.js`) talks to `inschrijven/api.php`. It stands outside `/preview` because that folder has a password, but it uses `preview/api/lib.php` and the same database (table `las_opening`).
 - Only an e-mail address is asked, never a favourite companion. Someone is on the list only after confirming by mail and a click on `inschrijven/`. Every mail holds a link to leave; leaving deletes the row. Unconfirmed addresses go after seven days (`clean_up()`).
 - `consent` holds the version of the text people agreed to (`TOESTEMMING` in `api.php`). Change it together with that text. The privacy statement is `privacy.html#inschrijving`.
@@ -78,7 +78,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - Test: with the setup from Payments, `php .github/tests/samen.php http://localhost:8099/preview/ /path/mail_file`.
 
 ## Explainer pages (uitleg)
-- `preview/voor-stellen.html` explains "Avond voor drie" to couples: two 3D phones play the evening in nine steps while the visitor scrolls. `preview/spellen.html` is a short overview of all four games. Linked from the homepage (menu, `#samen`, `#hoe-werkt-het`). Both use `preview/uitleg/uitleg.css` and `uitleg.js`; raise their `?v=` after a change.
+- `preview/voor-stellen.html` explains "Avond voor drie" to couples: two 3D phones play the evening in nine steps while the visitor scrolls. `preview/spellen.html` is a short overview of all four games. Linked from the homepage (menu, `#samen`, `#hoe-werkt-het`) and from the start screen of the game. An invited partner takes the invitation along (`#kom=`), so the buttons there lead back to the same evening. Both use `preview/uitleg/uitleg.css` and `uitleg.js`; raise their `?v=` after a change.
 - The game itself is not touched. The cards shown are examples written for this page, not cards from the game. The text describes the real rules and prices, so change it here too when the rounds, the price or the free part change. When round 4 is switched off on `inschrijvingen.html`, this page still mentions it.
 - In `uitleg.js`, `T` holds the moments per step (sets `data-b`), scrolling sets `data-s`, and the CSS does the rest. `.podium` must not catch taps: its flat plane lies in front of turned phones.
 - Nothing a visitor taps here is sent or stored, and there is no Analytics on these pages.
