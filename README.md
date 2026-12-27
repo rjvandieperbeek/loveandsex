@@ -77,7 +77,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - Test: with the setup from Payments, `php .github/tests/samen.php http://localhost:8099/preview/ /path/mail_file`.
 
 ## Explainer pages (uitleg)
-- `preview/voor-stellen.html` explains "Avond voor drie" to couples: two 3D phones play the evening in nine steps while the visitor scrolls. `preview/spellen.html` is a short overview of all four games. Linked from the homepage (menu, `#samen`, `#hoe-werkt-het`). Both use `preview/uitleg/uitleg.css` and `uitleg.js`; raise their `?v=` after a change.
+- `preview/voor-stellen.html` explains "Avond voor drie" to couples: two 3D phones play the evening in nine steps while the visitor scrolls. `preview/spellen.html` is a short overview of all four games. Linked from the homepage (menu, `#samen`, `#hoe-werkt-het`) and from the start screen of the game. An invited partner takes the invitation along (`#kom=`), so the buttons there lead back to the same evening. Both use `preview/uitleg/uitleg.css` and `uitleg.js`; raise their `?v=` after a change.
 - The game itself is not touched. The cards shown are examples written for this page, not cards from the game. The text describes the real rules and prices, so change it here too when the rounds, the price or the free part change. When round 4 is switched off on `inschrijvingen.html`, this page still mentions it.
 - In `uitleg.js`, `T` holds the moments per step (sets `data-b`), scrolling sets `data-s`, and the CSS does the rest. `.podium` must not catch taps: its flat plane lies in front of turned phones.
 - Nothing a visitor taps here is sent or stored, and there is no Analytics on these pages.

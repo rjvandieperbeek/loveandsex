@@ -86,3 +86,5 @@ a.goud,a.hout{display:grid;place-items:center;text-decoration:none}
 /* Veel plekken: dan schuift de lijst. */
 .plekken{max-height:44cqh;overflow-y:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:thin;scrollbar-color:#8f6230 transparent}
 .voorbeeld *{animation:none!important;transition:none!important}
+/* Beginscherm: de twee links passen naast elkaar, zodat Romy op een kleine telefoon in beeld blijft */
+.vloer form~.links{gap:0 14px}.vloer form~.links :is(a,button){font-size:.875rem}
