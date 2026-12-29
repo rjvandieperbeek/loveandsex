@@ -65,7 +65,7 @@ h1{font-size:clamp(2.3rem,3.7vw,3.4rem)}
 .pw{position:relative;display:block}.pw input{padding-right:78px!important}
 .pw button{position:absolute;right:4px;top:3px;height:44px;padding:0 14px;border:0;background:none;color:var(--gold);font-size:.95rem}
 .err{display:block;color:#ffb3a4;font-size:.93rem}.err:not(:empty){padding-top:5px}
-.check{display:flex;gap:12px;font-size:.95rem;line-height:1.4;cursor:pointer}.check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.check{display:flex;align-items:center;min-height:44px;gap:12px;font-size:.95rem;line-height:1.4;cursor:pointer}.check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--gold)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:11px 26px;border:1px solid var(--gold);border-radius:99px;background:none;font-weight:600;transition:background-color .2s}
 .gold{background:var(--gold);color:#24140d}.gold:hover{background:#f0d29d}
 .line{border-color:rgba(248,238,226,.55)}.line:hover{background:rgba(248,238,226,.12)}

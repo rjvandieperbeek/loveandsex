@@ -21,6 +21,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - `preview/kamer.html#<slug>` (`kamer.js`, `kamer.css`) is the companion's room: one evening that moves through three places. Without an account a visitor plays the first chapter (the first place, up to the fork) after the 18+ notice; no request goes to the AI. Whoever then makes a key or signs in continues at that point (`las-hoofdstuk` in sessionStorage, and in `las-wacht` until the account is confirmed; wiped when read).
 - `preview/kaart.js` and `kaart.css` show "De kaart van vanavond" on the dashboard: a different companion every evening, 32 prewritten cards, the same card for everyone on a day. The line in `mee` is taken along to the room.
   - `preview/avond/<slug>.json` holds everything of an evening: places, lines, sent photos, cards, game and the secret in three pieces. The format is explained at the top of `kamer.js`. Everything in it is prewritten and always free; the secret can never be missed.
+  - Typing: the text field only shows while the real AI chat is on and there are vonken. In a prewritten evening the visitor picks an answer; "Liever rustiger" (in the bar, always in the plus menu) lowers the tone.
   - Tone: the first evening is always *Spannend* (the normal lines). After it the visitor picks *Plagend*, *Spannend* or *Ondeugend* at the end or in the plus menu, and can switch at any time. Only the steps that differ are written again, under `standen` in the JSON; bold and suggestive is fine, nudity or explicit text is not. A typed "nee", "stop" or similar lowers the tone at once. The choice lives in the browser (`las-toon`); the rules per tone for the AI are in `api/avond.php`.
   - `spellen.js` holds the games, `leven.js` the depth, weather and sound (generated, no files). `images/avond/<photo>-ruimte.webp` and `-lijf.webp` are the background and the cut-out of a photo; the person is never distorted.
   - Romy's key photo and Samira's jazz photo only appear after the bet or the right guess.
@@ -37,7 +38,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - Optional setting: `public_url`. Test: `php .github/tests/inschrijven.php http://localhost:8099/ /path/mail_file`, with the setup from Accounts.
 
 ## First meeting and blind date
-- `preview/ontmoeting.html` (five questions, then one door opens; opened from the homepage section `#test`) and `preview/blind-date.html` share `spel.js`, `spel.css` and the texts in `spel-teksten.js`. Prewritten, free, no account needed.
+- `preview/ontmoeting.html` (five questions, then one door opens; opened from `spellen.html`) and `preview/blind-date.html` share `spel.js`, `spel.css` and the texts in `spel-teksten.js`. Prewritten, free, no account needed.
 - The choice for a man or a woman is used on the page only: never stored, never sent. These pages load no Analytics. One sentence is handed to `kamer.html` through sessionStorage (`las-meegenomen`) and removed when read.
 - When changing answers or words, keep every companion reachable as an outcome in all three filters.
 
@@ -77,7 +78,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - Test: with the setup from Payments, `php .github/tests/samen.php http://localhost:8099/preview/ /path/mail_file`.
 
 ## Explainer pages (uitleg)
-- `preview/voor-stellen.html` explains "Avond voor drie" to couples: two 3D phones play the evening in nine steps while the visitor scrolls. `preview/spellen.html` is a short overview of all four games. Linked from the homepage (menu, `#samen`, `#hoe-werkt-het`) and from the start screen of the game. An invited partner takes the invitation along (`#kom=`), so the buttons there lead back to the same evening. Both use `preview/uitleg/uitleg.css` and `uitleg.js`; raise their `?v=` after a change.
+- `preview/voor-stellen.html` explains "Avond voor drie" to couples: two 3D phones play the evening in nine steps while the visitor scrolls. `preview/spellen.html` is a short overview of all four games. Linked from the homepage (menu, `#samen`, below the prices) and from the start screen of the game. An invited partner takes the invitation along (`#kom=`), so the buttons there lead back to the same evening. Both use `preview/uitleg/uitleg.css` and `uitleg.js`; raise their `?v=` after a change.
 - The game itself is not touched. The cards shown are examples written for this page, not cards from the game. The text describes the real rules and prices, so change it here too when the rounds, the price or the free part change. When round 4 is switched off on `inschrijvingen.html`, this page still mentions it.
 - In `uitleg.js`, `T` holds the moments per step (sets `data-b`), scrolling sets `data-s`, and the CSS does the rest. `.podium` must not catch taps: its flat plane lies in front of turned phones.
 - Nothing a visitor taps here is sent or stored, and there is no Analytics on these pages.
@@ -117,13 +118,13 @@ Live on `/preview` since 27 December 2026, as one layer on top of ten pages (hom
 Profiles: `preview/companions.html?profile=<slug>` with `sophie`, `malik`, `amara`, `ravi`, `yuna`, `mateo`, `samira` and `romy`.
 
 - `companions-data.js`: all companion texts, used by the homepage and the profiles. `color`, `focus` (horizontal crop) and `hello` (first line) are used by the homepage panels.
-- `home.css` and `home.js`: the homepage only (hero chat with Sophie, portrait panels, the door and the candle table under `#test`, choice story). All replies are prewritten.
-- `app.js`: shared menu, age notice, favourites and cards.
+- `home.css` and `home.js`: the homepage only (hero chat with Sophie, portrait panels, Avond voor drie, prices). All replies are prewritten. The other games, the evening stories and "Hoe werkt het?" are on `spellen.html`. Text uses six sizes per screen, `--t1` to `--t6` in section 9 of `v3/v3.css`; keep one gold button per block.
+- `app.js`: shared menu, age notice, favourites and cards. Signed in, every page with a header shows the same four links (Vanavond, Personages, Samen, Profiel): on top on a computer, as a bar at the bottom on a phone (`menu.css`). Without an account the explainer pages get a bottom bar too.
 - `favorieten.html` and `favorieten.js`: the visitor's saved favourites, read from localStorage. The heart with the counter in every header comes from `app.js`.
 - `companions.js`: the profile page.
 - `images/kamers/`: rendered door (five angles), door leaf, candle table and key. Used by the homepage, the games, the account pages and the dashboard.
 - `gesprekken.js`: the longer scripted conversations, continuing from `opening` and `replies` in `companions-data.js`, and the follow-up of the homepage chat with Sophie.
-- `verhalen.js`: one choose-your-path evening per companion, used on the homepage and the profiles.
+- `verhalen.js`: one choose-your-path evening per companion, used on the profiles and linked from `spellen.html`.
 - `galerijen.js`: photo galleries with a short message per photo, shown on the profile. Companions without an entry show no gallery. Files go in `preview/images/galerij/`.
 - `styles.css`: styling of the profile, account and terms pages.
 

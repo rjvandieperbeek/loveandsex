@@ -61,7 +61,7 @@ const kies=(paren,verder)=>{keus.replaceChildren(...paren.map(([q,a],i)=>{const 
 /* Het kaarslicht in het venster wordt bij elk antwoord een beetje warmer */
 let graad=0;const warm=()=>doosje.style.setProperty('--warm',Math.min(1,graad+=.34).toFixed(2));
 const link=(x,h)=>{const a=el('a','',x);a.href=h;return a};
-const einde=()=>{keus.replaceChildren(link('Ga vanavond met haar mee','#verhaal'),link('Naar Sophie',window.LAS.talkLink('sophie')));omlaag()};
+const einde=()=>{keus.replaceChildren(link('Begin de avond met Sophie',window.LAS.talkLink('sophie')),link('Bekijk haar profiel','companions.html?profile=sophie'));omlaag()};
 const u=new Date().getHours(),slot=u>=5&&u<12?'ochtend':u>=12&&u<22?'avond':'nacht',more=window.LAS_SOPHIE_HOME[slot];
 (async()=>{
   log.append(el('p','g-dag','Vandaag'));veld.textContent=leeg;

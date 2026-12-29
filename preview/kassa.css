@@ -31,7 +31,7 @@
 .kassa .akkoord{display:flex;gap:14px;margin-top:20px;line-height:1.45;cursor:pointer}
 .kassa .akkoord input{flex:none;width:28px;height:28px;margin:0;-webkit-appearance:none;appearance:none;border-radius:8px;background:#2a1712;box-shadow:inset 0 0 0 1.5px rgba(248,226,190,.55)}.kassa .akkoord input:checked{background:#efc983 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='m7 14.5 5 5L21.5 9' fill='none' stroke='%2324140d' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");box-shadow:none}
 .kassa .betaal{width:100%;min-height:60px;margin-top:20px;font-size:1.15rem}
-.kassa .betaal.koud{background:rgba(74,42,32,.9);color:#d9c8b8;box-shadow:inset 0 1px rgba(255,235,205,.13)}
+.kassa .bon .betaal.koud{text-shadow:none;background:rgba(74,42,32,.9);color:#d9c8b8;box-shadow:inset 0 1px rgba(255,235,205,.13)}
 .kassa .melding{margin-top:18px;color:#ffc9a8}.kassa .melding:empty{display:none}.kassa .melding:not(:empty)+.betaal{margin-top:10px}
 .kassa .klein{margin-top:14px;font-size:.95rem;color:#d9c8b8}
 .kassa .proef{margin-bottom:16px;padding:10px 14px;border-radius:12px;background:#3a2016;color:#ffe2ad;font-size:.95rem}
@@ -61,7 +61,7 @@
   .kassa .bon{justify-content:flex-start;width:calc(100% - 40px);padding:4px 0 40px}
   .kassa .terug{position:absolute;z-index:5;top:10px;left:14px;margin:0;padding:0 14px;border-radius:12px;background:rgba(22,13,12,.72);text-decoration:none}
   .kassa h1{font-size:2.3rem}.kassa .som{margin:16px 0 18px;padding:13px 0}.kassa .som strong{font-size:2.2rem}
-  .kassa .voet{position:sticky;bottom:0;z-index:6;margin:8px -20px 0;padding:0 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#160d0c 14px)}.kassa .voet .betaal{margin-top:12px}.kassa .melding:not(:empty){padding-top:14px;margin:0}
+  .kassa .voet{margin:8px 0 0}.kassa .voet .betaal{margin-top:12px}.kassa .melding:not(:empty){padding-top:14px;margin:0}
   .kassa .teller{font-size:4.6rem}.kassa .dank .wat{min-height:0}.kassa .dank .na{margin-top:18px}
   .pf-weg label span{display:none}.pf-in{padding-left:51px}
   .kassa[data-stap=aan] .beeld,.kassa[data-stap=klaar] .beeld{height:46svh}

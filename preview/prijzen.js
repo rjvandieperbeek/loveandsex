@@ -35,8 +35,8 @@
   };
 
   const card = (p, i) => `<article class="kaart"><div class="vak${p.key ? " slot" : ""}" style="--y:${p.y || 0};--x:${p.x || "50%"}">${p.key ? "<div>" : ""}<img src="${photo(p.photo, 640)}" srcset="${photo(p.photo, 640)} 640w, ${photo(p.photo, 1086)} 1086w" sizes="(max-width:820px) 34vw, ${p.monthly ? 610 : 400}px" alt="" loading="lazy">${p.key ? `${PLATE}</div>` : ""}${p.tip ? '<span class="tip">Onze tip</span>' : ""}</div>
-      <div class="tekst"><h3>${p.name}</h3><p>${p.text}</p><div class="bedrag"><div><strong>${euro(p.price)}</strong><span>${p.monthly ? "per maand" : "één keer"}</span></div><b>${p.n} vonken</b></div>
-      <button type="button" class="btn ${p.tip || p.key ? "gold" : "line"}" data-i="${i}" aria-label="Kies ${p.name}">Kies</button></div></article>`;
+      <div class="tekst"><h3>${p.name}</h3><p class="krijg"><b>${p.n} berichten${p.monthly ? " per maand" : ""}</b> met wie je wilt</p><p>${p.text}</p><div class="bedrag"><div><strong>${euro(p.price)}</strong><span>${p.monthly ? "per maand" : "één keer"}</span></div></div>
+      <button type="button" class="btn ${p.tip || p.key ? "gold" : "line"}" data-i="${i}" aria-label="Koop ${p.n} vonken${p.monthly ? " per maand" : ""}, ${p.name}">Koop ${p.n} vonken</button></div></article>`;
 
   /* Zet de kaarten in root. onBuy krijgt { who, pack }. who is met wie iemand praat; onbekend mag, dan neemt de kassa de deur uit het account. */
   window.LAS_PRICES = { PACKS, euro, sparksFor, toTill, scene: (id, i) => photo(SCENES[id][i][0], 1086).replace("-1086.webp", ""), mount(root, { onBuy }) {

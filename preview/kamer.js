@@ -440,7 +440,8 @@ const teken = () => {
   $("kamer").style.setProperty("--c", c);
   $("credits").textContent = credits; $("credits-w").textContent = credits === 1 ? "vonk" : "vonken";
   $("pc-n").textContent = `Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}`;
-  $("bericht").hidden = $("vorm").querySelector(".stuur").hidden = op(); $("zelf").hidden = !op(); $("tegoed").hidden = gast; $("inlog").hidden = !gast;
+  $("bericht").hidden = $("vorm").querySelector(".stuur").hidden = !live() || op(); $("zelf").hidden = !op();
+  $("kies-regel").hidden = live(); $("rustig").hidden = live() && !op(); $("naar-huis").href = gast ? "index.html" : "dashboard.html"; $("naar-huis").setAttribute("aria-label", gast ? "Terug naar de homepage" : "Terug naar je avond"); $("tegoed").hidden = gast; $("inlog").hidden = !gast;
   $("onder-tekst").textContent = gast ? "Het eerste hoofdstuk is vrij, zonder account. Alles is vooraf geschreven." : op() ? "Kiezen, spelen en het geheim zijn gratis." : bijna() ? `De kaars brandt laag. Nog ${credits} ${credits === 1 ? "vonk" : "vonken"}. Kiezen blijft vrij.` : live() ? `${ik.ai.aanbieders.length > 1 ? `${ik.ai.aanbieders[ai].naam} antwoordt. ` : ""}Kiezen is vrij. Zelf typen is 1 vonk per bericht.` : "Vooraf geschreven avond. Er gaan nu geen vonken af.";
 };
 
@@ -541,15 +542,17 @@ for (const id of ["p-credits", "p-ai", "p-extra", "p-geheim"]) $(id).addEventLis
   p.style.top = `${r.bottom + h + 12 > innerHeight ? r.top - h - 10 : r.bottom + 10}px`;
 });
 
+/* Typen kan alleen als de AI echt meeleest. In een vooraf geschreven avond kies je een antwoord. */
 $("vorm").onsubmit = (e) => {
-  e.preventDefault(); const t = $("bericht").value.trim(); if (!t || bezig || S.bezig) return;
-  if (live()) { $("bericht").value = ""; praat(t); return; }
-  /* Vooraf geschreven: het personage gaat verder met de avond en leest eigen tekst niet, behalve een nee of een grens. */
-  if (!S.klaar && GRENS.test(t)) { $("bericht").value = ""; grens(t); return; }
-  if (S.klaar || (plek().afslag?.raad && !S.geraden && !plek().stappen[S.stap])) { if (!S.klaar) { $("bericht").value = ""; const a = plek().afslag.raad.opties.find(([o]) => o.toLowerCase() === t.toLowerCase().replace(/[.!?]/g, "")) || [t, "Bijna. Of helemaal niet, dat zeg ik niet. Kies er één die hier echt kan hangen."]; raad(t, a[1]); } return; }
-  $("bericht").value = "";
-  if (plek().stappen[S.stap]) kies(t, w.typ[beurt % w.typ.length]); else blijf(t, w.typ[beurt % w.typ.length]);
+  e.preventDefault(); const t = $("bericht").value.trim(); if (!t || bezig || S.bezig || !live() || op()) return;
+  $("bericht").value = ""; praat(t);
 };
+/* Een grens gaat altijd voor. Praat het personage nog, dan geldt de rustiger toon vanaf de volgende zin. */
+$("rustig").onclick = () => {
+  if (S.klaar || bezig || S.bezig) { zetToon("plagend"); $("onder-tekst").textContent = "Goed, rustiger. Dat geldt vanaf de volgende zin."; return; }
+  grens("Liever rustiger.");
+};
+$("x-rustig").onclick = () => { $("p-extra").hidePopover(); $("rustig").onclick(); };
 $("x-foto").onclick = () => { $("p-extra").hidePopover(); vraagFoto(); };
 $("x-opnieuw").onclick = () => { $("p-extra").hidePopover(); if (!S.bezig) opnieuw(); };
 $("x-toon").onclick = () => { $("p-extra").hidePopover(); vraagToon(); };

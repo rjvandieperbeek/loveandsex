@@ -2,7 +2,7 @@
 :root{--vlam:radial-gradient(120% 130% at 50% 115%,#fff0cd,#efc983 42%,#cf9a55);--gloed:0 6px 30px rgba(236,178,96,.36),inset 0 1px rgba(255,250,235,.65);--balk:#1c100e}
 
 .burger{border:0;background:none}
-.brand{flex:none}.brand img{display:block;width:auto;height:38px}
+.brand{flex:none;display:flex;align-items:center;min-height:44px}.brand img{display:block;width:auto;height:38px}
 
 /* Hoofdknop: licht van onderen op, feller als je erop wijst */
 .btn,.goud,.lijn{border:0;border-radius:14px;transition:box-shadow .25s,transform .25s,background-color .2s}
