@@ -9,14 +9,15 @@
 <meta name="description" content="Ontmoet acht fictieve AI-companions, elk met een eigen karakter. Voor volwassenen, 18+.">
 <link rel="preload" as="image" type="image/webp" href="images/avond/sophie-lijf.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-<link rel="stylesheet" href="home.css?v=20261227b">
-<link rel="stylesheet" href="../cookies/cookies.css?v=1">
-<link rel="stylesheet" href="prijzen.css?v=20261225b">
-<link rel="stylesheet" href="merk.css?v=20261225a">
+<link rel="stylesheet" href="home.css?v=20261229a">
+<link rel="stylesheet" href="../cookies/cookies.css?v=2">
+<link rel="stylesheet" href="prijzen.css?v=20261229a">
+<link rel="stylesheet" href="merk.css?v=20261229a">
 <link rel="stylesheet" href="diepte/home.css?v=20261227a">
 <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/icoon-180.png">
-<link rel="stylesheet" href="v3/v3.css?v=20261227a">
+<link rel="stylesheet" href="v3/v3.css?v=20261229a">
+<link rel="stylesheet" href="menu.css?v=1">
 </head>
 <body data-d3="diepte/">
 <div class="page">
@@ -24,8 +25,8 @@
   <a class="brand" href="index.html"><img src="images/logo.svg" width="261" height="48" alt="LoveAndSex.nl"></a>
   <button class="burger" type="button" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
   <nav id="menu" aria-label="Hoofdnavigatie">
-    <a href="#companions">AI-companions</a><a href="#test">Met wie klikt het?</a><a href="voor-stellen.html">Voor stellen</a><a href="#hoe-werkt-het">Hoe werkt het?</a><a href="#lidmaatschappen">Prijzen</a>
-    <span class="acc"><a href="account.html">Inloggen</a><a class="btn gold small" href="account.html#registreren">Account maken</a></span>
+    <a href="#companions">AI-companions</a><a href="spellen.html">Alle spellen</a><a href="#samen">Voor stellen</a><a href="spellen.html#hoe-werkt-het">Hoe werkt het?</a><a href="#lidmaatschappen">Prijzen</a>
+    <span class="acc"><a href="account.html">Inloggen</a><a class="btn line small" href="account.html#registreren">Account maken</a></span>
   </nav>
 </header>
 
@@ -42,20 +43,20 @@
   <div class="hero-in">
     <div class="pitch">
       <h1>Sophie vroeg al naar je.</h1>
-      <p>LoveAndSex.nl is een wereld van AI-companions met een eigen karakter, een eigen humor en alle tijd. Sophie begint. Jij hoeft alleen te antwoorden.</p>
-      <div class="acts"><a class="btn gold" href="#companions">Ontmoet alle acht</a><a class="btn line" href="#test">Met wie klikt het?</a></div>
+      <p>Chat met acht verzonnen AI-personages. Begin gratis, zonder account.</p>
+      <div class="acts"><a class="btn gold" href="kamer.html#sophie">Begin de avond met Sophie</a><a class="btn line" href="#companions">Bekijk alle acht</a></div>
       <p class="fine">Alleen voor volwassenen. Alle personages zijn fictief.</p>
     </div>
     <div class="g-plek"><section class="gesprek2" aria-label="Voorbeeldgesprek met Sophie">
       <div class="g-decor" aria-hidden="true"><img src="images/avond/sophie-ruimte.webp" alt="" loading="lazy"><img src="images/avond/sophie-lijf.webp" alt="" loading="lazy"></div>
-      <div class="g-kop" id="g-kop"><img src="images/companions/sophie-klein.webp" width="46" height="46" alt=""><p><strong>Sophie</strong><span class="rust">AI-companion, 27. Voorbeeldgesprek</span><span class="typt">Sophie typt</span></p><button class="g-open" type="button" aria-label="Gesprek groot openen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="uit" d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/><path class="in" d="M6 9.500l6 6 6-6"/></svg></button></div>
+      <div class="g-kop" id="g-kop"><img src="images/companions/sophie-klein.webp" width="46" height="46" alt=""><p><strong>Sophie</strong><span class="rust">AI, voorbeeldgesprek</span><span class="typt">Sophie typt</span></p><button class="g-open" type="button" aria-label="Gesprek groot openen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="uit" d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/><path class="in" d="M6 9.500l6 6 6-6"/></svg></button></div>
       <div class="g-log" id="g-log" role="log" aria-live="polite" tabindex="0"></div>
       <div class="g-keus" id="g-keus"></div>
       <div class="g-balk" aria-hidden="true"><div class="g-veld" id="g-veld"></div><span class="g-stuur"><svg viewBox="0 0 24 24"><path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/></svg></span></div>
     </section></div>
     <div class="tafel-m" aria-hidden="true"><img src="diepte/beeld/tafel-smal.webp" width="900" height="504" alt="" loading="lazy"><i class="vlam"></i><i class="damp"></i></div>
     <div class="chat" id="chat">
-      <div class="who"><img src="images/companions/sophie-avatar.webp" width="44" height="44" alt=""><p><strong>Sophie</strong><span>AI-companion, 27. Voorbeeldgesprek</span></p></div>
+      <div class="who"><img src="images/companions/sophie-avatar.webp" width="44" height="44" alt=""><p><strong>Sophie</strong><span>AI, voorbeeldgesprek</span></p></div>
       <div class="log" id="log" aria-live="polite"></div>
       <div class="replies" id="replies"></div>
     </div>
@@ -69,49 +70,15 @@
   <div class="stage" id="stage"></div>
 </section>
 
-<section class="test" id="test">
-  <h2>Met wie klikt het?</h2>
-  <div class="kamers">
-    <div><div class="beeld deur" id="deur"><img class="wie" alt=""><canvas width="1080" height="930" role="img" aria-label="Een houten deur met een koperen hart staat op een kier. Er valt warm licht de gang in."></canvas></div>
-      <div class="uitleg"><h3>Er staat een deur op een kier</h3><p>Beantwoord vijf vragen. Wie bij je past, doet open.</p><a class="btn gold" id="klop" href="ontmoeting.html">Klop aan</a></div></div>
-    <div><div class="beeld tafel" id="tafel"><img class="date" src="images/galerij/samira-tafel-640.webp" alt="" loading="lazy"><img class="kaars" src="images/kamers/tafel.webp" width="1080" height="930" loading="lazy" alt="Een ronde tafel met twee glazen wijn en één kaars. Tegenover je zit iemand in het donker."></div>
-      <div class="uitleg"><h3>Of ga op blind date</h3><p>Luister goed en raad wie er zit. Dan gaat het licht aan.</p><a class="btn line" href="blind-date.html">Ga in het donker zitten</a></div></div>
-  </div>
-</section>
-
 <section class="samen" id="samen">
   <div class="opening"><img class="romy" src="images/avond/romy-sleutel-ruimte.webp" alt="" loading="lazy"><img class="romy" src="images/avond/romy-sleutel-lijf.webp" alt="" loading="lazy"><img class="hout" src="images/avond/deur-5.webp" width="1080" height="930" loading="lazy" alt="Een houten deur staat open. Romy staat in de opening."></div>
-  <div class="uitleg"><h2>Voor jullie samen</h2><p>Avond voor drie: Romy ontvangt jullie allebei, ieder op je eigen telefoon. Wat jij kiest, vertelt ze nooit door.</p><div class="knoppen"><a class="btn gold" id="samen-knop" href="samen.html">Klop samen aan</a><a class="btn line lees" href="voor-stellen.html">Bekijk hoe het werkt</a></div><p class="mini">De eerste ronde is gratis en zonder account.</p></div>
-</section>
-
-<section class="story" id="verhaal">
-  <div class="wrap story-in">
-    <div class="who-tonight" id="avond-wie" role="group" aria-label="Kies met wie je de avond doorbrengt"></div>
-    <div class="tale">
-      <h2 id="avond-titel">Vanavond met Sophie</h2>
-      <p class="place" id="avond-plek"></p>
-      <div id="scene" aria-live="polite"></div>
-      <p class="written">Elk verhaal is vooraf geschreven. Jij kiest hoe het afloopt.</p>
-    </div>
-    <img class="tale-photo" id="avond-foto" width="1086" height="1448" alt="" loading="lazy">
-  </div>
-</section>
-
-<section class="wrap how" id="hoe-werkt-het">
-  <h2>Hoe werkt het?</h2>
-  <ol>
-    <li><strong>Kies jouw companion</strong> Of laat de eerste ontmoeting voor je kiezen.</li>
-    <li><strong>Speel het eerste hoofdstuk</strong> Dat kan zonder account.</li>
-    <li><strong>Maak een account</strong> Met alleen de gegevens die echt nodig zijn.</li>
-    <li><strong>Kom elke avond terug</strong> Op je dashboard ligt elke dag een nieuwe kaart, met een verhaal en foto's.</li>
-  </ol>
-  <p class="alle-spellen"><a href="spellen.html">Bekijk alle spellen en wat ze kosten</a></p>
+  <div class="uitleg"><h2>Voor jullie samen</h2><p>Avond voor drie: Romy ontvangt jullie allebei, ieder op je eigen telefoon. Wat jij kiest, vertelt ze nooit door.</p><div class="knoppen"><a class="btn gold" id="samen-knop" href="samen.html">Speel samen</a><a class="btn line lees" href="voor-stellen.html">Bekijk hoe het werkt</a></div><p class="mini">De eerste ronde is gratis en zonder account.</p></div>
 </section>
 
 <section class="plans" id="lidmaatschappen">
   <div class="wrap">
     <div id="prijzen"></div>
-    <p class="sub">Vooraf geschreven avonden kosten geen vonken. Echt betalen kan nog niet.</p>
+    <p class="sub">Vooraf geschreven avonden kosten geen vonken. Echt betalen kan nog niet. <a href="spellen.html">Bekijk alle spellen en wat ze kosten</a></p>
   </div>
 </section>
 </main>
@@ -120,18 +87,17 @@
 
 
 </div>
-<script src="../cookies/cookies.js?v=1"></script>
+<script src="../cookies/cookies.js?v=2"></script>
 <script src="companions-data.js?v=20261225a"></script>
 <script src="gesprekken.js?v=20261225a"></script>
-<script src="verhalen.js?v=20261225a"></script>
-<script src="app.js?v=20261225a"></script>
-<script src="prijzen.js?v=20261225b"></script>
-<script src="home.js?v=20261225z"></script>
+<script src="app.js?v=20261229a"></script>
+<script src="prijzen.js?v=20261229a"></script>
+<script src="home.js?v=20261229a"></script>
 <dialog class="g-groot" id="g-groot" aria-label="Gesprek met Sophie"></dialog>
 <dialog class="g-foto" id="g-foto" aria-label="Foto van Sophie"><figure class="f-lijst"></figure><p></p><button type="button" aria-label="Foto sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
 <script src="diepte/lagen.js?v=20261227a"></script>
-<script src="diepte/fotos.js?v=20261226a"></script>
-<script src="diepte/gesprek.js?v=20261226a"></script>
-<script src="v3/v3.js?v=20261227a"></script>
+<script src="diepte/fotos.js?v=20261229a"></script>
+<script src="diepte/gesprek.js?v=20261229a"></script>
+<script src="v3/v3.js?v=20261229a"></script>
 </body>
 </html>

@@ -26,14 +26,14 @@
     $("leftnote").textContent = n > 0 ? `${n === 1 ? "vonk" : "vonken"} over${ik.gratis > 0 ? `, waarvan ${ik.gratis} om te testen. Daarmee praat je niet live` : ""}` : "vonken. De avonden zijn gratis. Met vonken praat je in je eigen woorden.";
     $("candle").classList.toggle("out", n < 1);
     $("last").textContent = n > 0 || !ik.overzicht.length ? room.last : room.empty;
-    $("talk").textContent = `Naar ${room.name}`;
+    $("talk").textContent = `Begin de avond met ${room.name}`;
     $("talk").href = talkLink(room.id);
   };
 
   const drawDoors = () => {
     $("doors-note").textContent = ik.onthoud
       ? "Ze staan allemaal op een kier. Hoe meer je met iemand praat, hoe verder de deur opengaat."
-      : "Ze staan allemaal op een kier. Wil je dat ze verder opengaan als je met iemand praat? Zet dat aan bij Mijn profiel.";
+      : "Ze staan allemaal op een kier. Wil je dat ze verder opengaan als je met iemand praat? Zet dat aan bij Profiel.";
     $("doors").innerHTML = DOORS.map((d) => {
       const m = messages(d.id);
       const mine = d.id === ik.deur;
@@ -52,7 +52,7 @@
     $("s-who").textContent = `Het avondverhaal van ${d.name}`;
     $("s-title").textContent = window.LAS_STORIES[d.id].place;
     playStory($("s-scene"), d.id, { gold: "btn line", line: "btn line", ends: () => {
-      const a = el("a", "btn gold", `Naar ${d.name}`);
+      const a = el("a", "btn gold", `Begin de avond met ${d.name}`);
       a.href = talkLink(d.id);
       return [a];
     } });
@@ -130,17 +130,19 @@
     try { loopt = !!localStorage.getItem("las-samen-tafel"); } catch { /* opslag uit */ }
     $("av-tekst").textContent = !a ? "Een spel voor jullie samen, ieder op je eigen telefoon. Romy deelt de kaarten uit. De eerste ronde is gratis."
       : `De avond met Romy is van jullie${a.hoe === "test" ? " (testbetaling)" : a.hoe === "cadeau" ? ", als cadeau bij De gouden sleutel" : ""}, sinds ${day(a.sinds)}. Speel hem zo vaak je wilt. Kaarten die al langskwamen, komen achteraan.`;
-    $("av-knop").textContent = loopt ? "Terug naar jullie avond" : a ? "Begin een avond" : "Klop samen aan";
+    $("av-knop").textContent = loopt ? "Terug naar jullie avond" : a ? "Begin een avond" : "Speel samen";
   };
   const draw = () => { drawEvenings(); drawHero(); drawDoors(); drawPhotos(); drawProfile(); paintBuy(); drawPay(); };
 
   const page = (prof, focus = true) => {
     $("dash").hidden = prof; $("prof").hidden = !prof;
     $("n-dash").setAttribute("aria-current", prof ? "false" : "page"); $("n-prof").setAttribute("aria-current", prof ? "page" : "false");
+    document.querySelectorAll(".onderbalk a").forEach((a, i) => { if (i === (prof ? 3 : 0)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (focus) { scrollTo(0, 0); $(prof ? "p-name" : "greet").focus({ preventScroll: true }); }
   };
   $("n-dash").addEventListener("click", () => page(false));
   $("n-prof").addEventListener("click", () => page(true));
+  addEventListener("hashchange", () => page(location.hash === "#profiel"));
   for (const id of ["to-credits", "more-sparks"]) $(id).addEventListener("click", () => { if ($("prof").hidden) page(true); $("credits").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); });
 
   const leave = () => { signedIn(false); location.replace("account.html"); };

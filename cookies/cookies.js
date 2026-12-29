@@ -74,9 +74,8 @@
       banner = document.createElement("section");
       banner.className = "cookies";
       banner.tabIndex = -1;
-      banner.setAttribute("aria-labelledby", "cookies-title");
-      banner.innerHTML = `<h2 id="cookies-title">Mogen we meetellen?</h2>
-        <p>Met Google Analytics zien we hoeveel mensen langskomen en welke pagina's ze bekijken. Daarvoor zijn cookies nodig. We gebruiken ze niet voor advertenties. <a href="${PRIVACY}#cookies">Lees meer</a></p>
+      banner.setAttribute("aria-label", "Cookies");
+      banner.innerHTML = `<p>Mogen we met cookies van Google Analytics meten hoe de site wordt gebruikt? <a href="${PRIVACY}#cookies">Lees meer</a></p>
         ${current ? `<p class="cookies-now">Je keuze nu: ${current === "yes" ? "toegestaan" : "geweigerd"}.</p>` : ""}
         <div><button type="button" data-choice="no">Weigeren</button><button type="button" data-choice="yes">Toestaan</button></div>`;
       banner.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => choose(b.dataset.choice)));

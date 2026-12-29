@@ -64,7 +64,7 @@
       say.textContent = p.say;
       count.textContent = `${now + 1} van ${photos.length}`;
     };
-    const talk = el("a", "btn btn-gold", `Naar ${c.name}`);
+    const talk = el("a", "btn btn-gold", `Begin de avond met ${c.name}`);
     talk.href = talkLink(c.id);
     talk.addEventListener("click", () => viewer.close());
     const nav = el("div", "viewer-nav");
@@ -151,7 +151,7 @@
     $("to-gallery").hidden = false;
   }
 
-  $("profile-cta").href = talkLink(c.id); $("profile-cta").textContent = `Naar ${c.name}`;
+  $("profile-cta").href = talkLink(c.id); $("profile-cta").textContent = `Begin de avond met ${c.name}`;
 
   /* Avondverhaal */
   $("evening-title").textContent = `Vanavond met ${c.name}`;
@@ -159,7 +159,7 @@
   playStory($("scene"), c.id, {
     gold: "btn btn-gold", line: "btn btn-line",
     ends: () => {
-      const a = el("a", "btn btn-gold", `Naar ${c.name}`);
+      const a = el("a", "btn btn-gold", `Begin de avond met ${c.name}`);
       a.href = talkLink(c.id);
       return [a];
     }
