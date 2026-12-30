@@ -1,22 +1,26 @@
 /* Bestuurt echte Safari in de iPhone-simulator. Tikken en vegen gaan via iOS zelf, niet via JavaScript. */
-const { execFileSync, spawnSync } = require('child_process'), fs = require('fs');
+const { execFileSync, spawnSync } = require('child_process'), fs = require('fs'), http = require('http');
 const T = '/tmp/t', BASIS = 'http://127.0.0.1:8099/preview/';
+const t0 = Date.now(), log = console.log; console.log = (...a) => log(`[${Math.round((Date.now() - t0) / 1000)}s]`, ...a);
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 const sim = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8' }).trim();
 const fouten = [];
 const fout = (...a) => { const t = a.join(' '); fouten.push(t); console.log('FOUT ' + t); };
 async function vraag(m, pad, body) {
-  const r = await fetch('http://127.0.0.1:4723' + pad, { method: m, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(900000) });
-  const j = await r.json(); if (j.value?.error) throw Error(pad.slice(-20) + ' ' + String(j.value.message).slice(0, 400)); return j.value;
+  const r = await new Promise((ok, nee) => { const q = http.request('http://127.0.0.1:4723' + pad, { method: m, headers: { 'content-type': 'application/json' }, timeout: 600000 }, a => { let t = ''; a.on('data', d => t += d); a.on('end', () => ok(t)); }); q.on('timeout', () => q.destroy(Error('geen antwoord ' + pad.slice(-20)))); q.on('error', nee); q.end(body && JSON.stringify(body)); });
+  const j = JSON.parse(r); if (j.value?.error) throw Error(pad.slice(-20) + ' ' + String(j.value.message).slice(0, 400)); return j.value;
 }
 async function iphone(naam, soort, poort) {
   const run = JSON.parse(sim('list', 'runtimes', '-j')).runtimes.filter(r => r.isAvailable && r.platform === 'iOS').pop();
   const udid = sim('create', 'test-' + naam, 'com.apple.CoreSimulator.SimDeviceType.' + soort, run.identifier);
   sim('boot', udid); sim('bootstatus', udid, '-b');
+  console.log(naam, 'gestart'); await slaap(15000);
   const wda = `${T}/wda/` + fs.readdirSync(`${T}/wda`).find(x => x.endsWith('.app'));
   const s = await vraag('POST', '/session', { capabilities: { alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'appium:automationName': 'XCUITest', 'appium:udid': udid, 'appium:wdaLocalPort': poort,
     'appium:usePreinstalledWDA': true, 'appium:prebuiltWDAPath': wda, 'appium:wdaLaunchTimeout': 300000, 'appium:wdaConnectionTimeout': 600000, 'appium:simulatorStartupTimeout': 300000, 'appium:newCommandTimeout': 900, 'appium:webviewConnectTimeout': 60000, 'appium:safariInitialUrl': BASIS + 'privacy.html' } } });
   const P = '/session/' + s.sessionId; let dy = null, dx = 0, merk = '';
+  /* De pagina's bewegen altijd; zonder dit wacht iOS na elke tik tot alles stilstaat */
+  await vraag('POST', P + '/appium/settings', { settings: { waitForIdleTimeout: 0, animationCoolOffTimeout: 0 } });
   console.log(naam, soort, run.name);
   const p = {
     naam, udid, slaap,

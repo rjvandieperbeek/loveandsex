@@ -19,6 +19,6 @@ P
   NEP_STRIPE=$T/stand nohup php -S 127.0.0.1:8097 .github/tests/nep-stripe.php >$T/st.log 2>&1 &
 fi
 LAS_CONFIG=$T/cfg.php PHP_CLI_SERVER_WORKERS=12 nohup php -S 127.0.0.1:8099 >$T/web.log 2>&1 &
-nohup appium --port 4723 --log-level error >$T/appium.log 2>&1 &
+nohup appium --port 4723 --log-level info --log-timestamp >$T/appium.log 2>&1 &
 for _ in $(seq 60); do curl -sf http://127.0.0.1:4723/status >/dev/null && curl -sf -o /dev/null http://127.0.0.1:8099/preview/voor-stellen.html && exit 0; sleep 1; done
 echo "server of appium start niet"; tail -20 $T/*.log; exit 1
