@@ -63,14 +63,14 @@ const inhoud = () => {
       if (V.soort === "waarheid") return ik ? zeg(`${o} heeft jouw vraag. Kijk op, en eerlijk zijn.`) + knop("anders", "Liever een andere vraag") : zeg(`Lees voor, en kijk ${o} daarbij aan.`) + `<div class="papier vraag">${esc(V.tekst)}</div>` + rij(knop("anders", "Andere vraag"), knop("beurt", "Beantwoord", "goud"));
       return zeg(ik ? "Niet praten. Doen." : `${o} heeft een opdracht. Dit is jouw rol.`) + `<div class="papier vraag">${esc(V.tekst)}</div>` + rij(knop("anders", "Iets anders"), knop("beurt", "Gedaan", "goud"));
     }
-    case "rand": return V.klaar ? wacht("Lucifer ligt klaar.") : zeg(esc(V.regel)) + kaart(V.tekst) + rij(knop("anders", "Andere kaart"), gelezen("Steek aan"));
-    case "kaars": return Date.now() >= kaarsTot ? kaars("uit") + zeg("De kaars is op. Dat betekent niet dat jullie moeten ophouden.") + knop("door", "Verder", "goud") : kaars("brandt") + zeg("Tot de kaars op is.") + rij(knop("terug", "Lees opnieuw"), knop("door", "Verder"));
+    case "rand": return V.klaar ? wacht("Ik houd de tijd bij.") : zeg(esc(V.regel)) + kaart(V.tekst) + rij(knop("anders", "Andere kaart"), gelezen("Start de tijd"));
+    case "kaars": return Date.now() >= kaarsTot ? kaars("uit") + zeg("De tijd is om. Dat betekent niet dat jullie moeten ophouden.") + knop("door", "Verder", "goud") : kaars("brandt") + zeg("Tot de cirkel rond is.") + rij(knop("terug", "Lees opnieuw"), knop("door", "Verder"));
     case "plekken": return V.klaar ? wacht("Ik zoek de goede kaart erbij. Spreek intussen een stopwoord af.") : zeg("Waar mag het vanavond? Tik aan wat jij wilt.") + `<div class="plekken">${V.plekken.map(([id, n, t]) => `<button type="button" data-plek="${id}" aria-pressed="${mag.has(id)}">${teken(t)}<span>${esc(n)}</span></button>`).join("")}</div>${stil("Wat je overslaat, blijft tussen jou en mij.")}${knop("mag", "Klaar")}`;
     case "half":
       if (hoe) return `<div class="hoe"><h2>${esc(V.naam)}</h2><p>${esc(V.hoe)}</p><p>Doet iets pijn of voelt het niet goed? Dan stop je, zonder uitleg.</p></div>` + knop("hoe", "Terug naar de kaart", "goud") + links(link("genoeg", "Klaar met deze ronde"));
       return V.klaar ? wacht("Ik kijk naar het plafond. Mooi plafond.") : kaart(V.tekst, V.teken) + zeg(esc(V.regel)) + rij(knop("hoe", "Hoe dan?"), gelezen()) + links(link("ruil", "Ruil de helften"), link("anders", "Andere kaart"));
     case "op": return zeg("De rest van mijn kaarten hou ik vanavond zelf. Dat doe ik soms, ook als er nog iets bij zat.") + knop("door", "Verder", "goud");
-    case "afscheid": return V.klaar ? kaars("uit") + zeg(`Nu ${o} nog.`) : kaars() + zeg("Ik pak mijn jas. Vanaf hier hebben jullie mij niet meer nodig.") + knop("klaar", "Blaas de kaars uit", "goud");
+    case "afscheid": return V.klaar ? kaars("uit") + zeg(`Nu ${o} nog.`) : kaars() + zeg("Ik pak mijn jas. Vanaf hier hebben jullie mij niet meer nodig.") + knop("klaar", "Doe het licht uit", "goud");
     case "donker":
       if (V.uitslag !== undefined) return zeg(V.uitslag ? `Allebei dezelfde. ${esc(V.opties.find(([id]) => id === V.uitslag)?.[1] || "Die kaart")} ligt de volgende keer bovenop.` : "Twee kaarten, twee geheimen. Ik schud ze er allebei weer in.") + links(link("nieuw", "Een nieuwe avond"), '<a href="index.html">Naar de homepage</a>');
       if (V.ochtend && V.opties.length > 1) return V.gekozen ? wacht("Goede keuze. Ik zeg nog niets.") : zeg("Goed geslapen? Welke kaart mag terugkomen?") + `<div class="lijst">${V.opties.map(([id, n]) => knop("ochtend:" + id, `<b>${esc(n)}</b>`)).join("")}</div>`;
@@ -83,7 +83,7 @@ const inhoud = () => {
 const teken_alles = () => {
   const st = scherm === "spel" ? V?.st : scherm, donker = !!V && !V.pauze && scherm === "spel" && (st === "gestopt" || st === "donker" && !(V.ochtend && V.opties.length > 1)), foto = st === "donker" && V.ochtend ? "romy" : FOTO[st] || "romy-kaart";
   if (tel.dataset.foto !== foto) { tel.dataset.foto = foto; $(".ruimte").src = `images/avond/${foto}-ruimte.webp`; $(".lijf").src = `images/avond/${foto}-lijf.webp`; }
-  tel.classList.toggle("donker", donker);
+  tel.classList.toggle("donker", donker); tel.dataset.st = V?.pauze ? "pauze" : st || ""; tel.dataset.ik = V?.ik || ""; tel.dataset.hoe = hoe ? 1 : "";
   const speelt = scherm === "spel" && V && !["wacht", "klopt", "kassa", "donker", "gestopt"].includes(V.st);
   $("#pauze").hidden = !speelt || V.pauze; $(".merk").hidden = speelt;
   const nieuw = inhoud();

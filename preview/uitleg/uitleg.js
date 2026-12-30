@@ -10,25 +10,12 @@ const teken=(id,trek)=>`<svg viewBox="0 0 200 112" aria-hidden="true"${trek?' cl
 const uitnodiging=/^#kom=[0-9a-f]{32}$/.exec(location.hash)?.[0];
 if(uitnodiging)$$('a[href="samen.html"]').forEach(a=>{a.href='samen.html'+uitnodiging;a.textContent='Terug naar Romy'});
 
-/* 1. De deur gaat één keer open bij het laden */
-const op=$('#opening');
-if(op){const d=$$('.hout',op),zet=n=>d.forEach((x,i)=>x.classList.toggle('nu',i===n));
-  if(stil)op.classList.remove('dicht');
-  else Promise.all($$('img',op).map(i=>i.decode().catch(()=>{}))).then(()=>{zet(0);d.forEach((_,i)=>setTimeout(()=>zet(i),500+i*130));setTimeout(()=>op.classList.remove('dicht'),700)})}
+/* De opening met de rits staat in rits.js */
 
-/* 2. Licht: onze eigen shaders van versie 3 (stralen en zijde), op halve scherpte en alleen als het in beeld is */
+/* 1. Licht: onze eigen shader van versie 3 (zijde), op halve scherpte en alleen als het in beeld is */
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const KOP='precision highp float;uniform vec2 r;uniform float t;uniform vec2 b;uniform vec3 k;uniform float a;';
 const FS={
-stralen:KOP+`
-float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){vec2 u=gl_FragCoord.xy/r;float v=r.x/r.y;vec2 d=(u-b)*vec2(v,1.);float l=length(d),g=atan(d.x,-d.y);
-float s=.5+.5*sin(g*17.+t*.21)*sin(g*9.-t*.13+1.7);s*=.55+.45*sin(g*31.-t*.17);s=pow(max(s,0.),1.6);
-float f=smoothstep(1.55,.05,l)*smoothstep(0.,.22,l);
-float o=s*f*.62+.34*exp(-l*5.);
-float z=0.;for(int i=0;i<3;i++){float n=float(i);vec2 c=vec2(u.x*v,u.y)*(5.+n*3.5)+vec2(sin(t*.09+n)*.5,-t*(.07+.03*n));vec2 q=floor(c);vec2 w=fract(c)-.5;float e=h(q+n*17.);
-if(e>.72){vec2 m=(vec2(h(q+3.),h(q+7.))-.5)*.6;float R=.035+.07*h(q+11.);z+=smoothstep(R,R*.25,length(w-m))*(.35+.65*sin(t*.7+e*40.)*sin(t*.31+e*9.))*(1.-n*.22);}}
-o+=max(z,0.)*.5*smoothstep(1.7,.2,l);o*=a;gl_FragColor=vec4(k*o,o);}`,
 zijde:KOP+`
 float H(vec2 p){float w=sin(p.y*1.7+t*.16)*.9+sin(p.x*.9-t*.11)*.7;return sin(p.x*1.9+p.y*2.3+w*1.5)*.5+sin(p.x*3.1-p.y*1.2+w*2.1+t*.09)*.27+sin(p.y*5.2+p.x*1.1+w*2.7)*.12;}
 void main(){vec2 u=gl_FragCoord.xy/r;vec2 p=(u-.5)*vec2(r.x/r.y,1.)*2.1;float e=.02,c=H(p);vec3 n=normalize(vec3(c-H(p+vec2(e,0.)),c-H(p+vec2(0.,e)),e*1.15));
@@ -43,13 +30,12 @@ const licht=(c,soort,kleur,bron,sterk)=>{const g=c?.getContext('webgl',{alpha:tr
   new ResizeObserver(()=>{const w=Math.min(800,Math.max(2,c.clientWidth*.5|0));c.width=w;c.height=Math.max(2,Math.round(w*c.clientHeight/(c.clientWidth||1)));g.viewport(0,0,c.width,c.height);teken(4000)}).observe(c);
   if(!stil)new IntersectionObserver(e=>{cancelAnimationFrame(lus);if(e[0].isIntersecting)lus=requestAnimationFrame(stap)}).observe(c);
   nu.verf=k=>{nu.doel=k;if(stil)teken(4000)};return nu};
-licht($('.stralen'),'stralen',[1,.7,.38],[.52,.95],.75);
 
-/* 3. De film: scrollen kiest de stap, elke stap speelt daarna zijn eigen momenten af */
+/* 2. De film: scrollen kiest de stap, elke stap speelt daarna zijn eigen momenten af */
 const film=$('.film');
 if(film){
   const T=[[900,1900],[1200,1900],[],[250,1300],[],[],[350,1500],[700,1500,2500,3400],[]];
-  const KLEUR=[[.07,.3,.2],[.12,.34,.2],[.43,.1,.16],[.34,.09,.14],[.36,.16,.09],[.2,.09,.3],[.52,.1,.13],[.05,.27,.2],[.02,.05,.04]];
+  const KLEUR=[[.1,.42,.28],[.4,.22,.07],[.58,.1,.17],[.44,.18,.08],[.5,.3,.1],[.3,.12,.46],[.68,.08,.12],[.06,.44,.31],[.03,.08,.06]];
   const SETS=[
     ['Leg je hand op de knie van je partner. Praat gewoon door.','Wat er zo ook gebeurt: blijf over het weer praten.','Jij de hand, je partner het weerbericht. Wie houdt het langst vol?'],
     ['Fluister iets liefs. Het mag over de vaatwasser gaan.','Je krijgt zo iets in je oor. Word rood, of doe alsof.','Over een uitgeruimde vaatwasser is nog nooit zo gebloosd.'],
@@ -90,7 +76,7 @@ if(film){
   if(matchMedia('(hover:hover)').matches&&!stil)film.addEventListener('pointermove',e=>{const r=podium.getBoundingClientRect();podium.style.setProperty('--mx',((e.clientX-r.left)/r.width*2-1).toFixed(3));podium.style.setProperty('--my',((e.clientY-r.top)/r.height*2-1).toFixed(3))},{passive:true});
 }
 
-/* 4. Zelf kiezen. De partner is hier een voorbeeld met een vaste keuze */
+/* 3. Zelf kiezen. De partner is hier een voorbeeld met een vaste keuze */
 const speel=$('#speel');
 if(speel){
   const NAAM={stoel:'De stoel',bed:'Het bed',spiegel:'De spiegel',trap:'De trap',haard:'Het kleed',kussen:'Het lage lampje'},PARTNER=['trap','stoel','kussen'];
