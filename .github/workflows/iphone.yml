@@ -32,5 +32,4 @@ jobs:
         env: { MINUTEN: 10 }
         timeout-minutes: 14
       - if: always()
-        uses: actions/upload-artifact@v5
-        with: { name: 'uitleg-${{ matrix.naam }}', path: "/tmp/t/foto\n/tmp/t/appium.log", retention-days: 3 }
+        run: .github/tests/iphone/beelden.sh
