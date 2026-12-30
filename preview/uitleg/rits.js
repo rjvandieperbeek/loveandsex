@@ -28,7 +28,7 @@ void main(){vec2 u=vec2(gl_FragCoord.x,r.y-gl_FragCoord.y)/r.y;float A=r.x/r.y,x
 let g=null;const maak=()=>{g=stof.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true});if(!g)return 0;const mk=(a,b)=>{const o=g.createShader(a);g.shaderSource(o,b);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.warn('rits',g.getShaderInfoLog(o));return o},p=g.createProgram();g.attachShader(p,mk(g.VERTEX_SHADER,VS));g.attachShader(p,mk(g.FRAGMENT_SHADER,FS));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){g=null;return 0}g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(p,0,'p');g.vertexAttribPointer(g.getAttribLocation(p,'p'),2,g.FLOAT,false,0,0);g.U=n=>g.getUniformLocation(p,n);return 1};
 if(stil||!maak()){trek.hidden=true}else{
   deur.classList.add('rits');let sl=.02,hand=0,sleep=null,mx=.5,my=.3,dx=.5,dy=.3,raf=0,was=0,begin=0,U={},smal,C,K,breed,hoog;for(const n of['r','m','t','s','c','K'])U[n]=g.U(n);
-  const maat=()=>{breed=stof.clientWidth;hoog=stof.clientHeight;smal=breed<821;C=smal?.5:.7;K=smal?2:.62;const d=Math.min(devicePixelRatio||1,smal?1.6:1.25);stof.width=breed*d;stof.height=hoog*d;g.viewport(0,0,stof.width,stof.height);deur.style.setProperty('--c',C);if(!begin)dx=C};
+  const maat=()=>{breed=stof.clientWidth;hoog=stof.clientHeight;const plat=innerHeight<501&&breed>hoog;smal=!plat&&breed<821;C=smal?.5:plat?.76:.7;K=smal?2:plat?1.1:.62;const d=Math.min(devicePixelRatio||1,smal?1.6:1.25);stof.width=breed*d;stof.height=hoog*d;g.viewport(0,0,stof.width,stof.height);deur.style.setProperty('--c',C);if(!begin)dx=C};
   const rust=()=>smal?klem((hoog-zeg.offsetHeight-134)/hoog,.24,.6):.62,vorder=()=>klem((scrollY-deur.offsetTop)/(deur.offsetHeight-innerHeight+66),0,1);
   const teken=n=>{raf=requestAnimationFrame(teken);if(n-was<24)return;was=n;begin||=n;const v=vorder(),in_=klem((n-begin-500)/1700,0,1),e=1-Math.pow(1-in_,3);
     const doel=sleep?hand:Math.max(hand,.05+(rust()-.05)*e,rust()+(1.42-rust())*klem(v*1.35,0,1));sl+=(doel-sl)*(sleep?.6:.13);
@@ -48,7 +48,7 @@ if(stil||!maak()){trek.hidden=true}else{
 /* 2. De film: één woord per stap, zo groot als het scherm, achter de telefoons */
 const film=$('.film'),W=['Psst…','Binnen','Plagen','Wie wint','Blijf nog','Waarheid','Randje','Standjes','Samen'];
 $('.podium').insertAdjacentHTML('beforebegin','<div class="reus" aria-hidden="true"></div>');const reus=$('.reus');let laatst=-1;
-const pas=()=>{reus.style.fontSize='100px';const b=reus.firstElementChild?.offsetWidth||400,v=$('.vast').clientWidth,smal=v<821;reus.style.fontSize=Math.min(100*v*(smal?.93:.95)/b,v*(smal?.31:.235))+'px'};
+const pas=()=>{reus.style.fontSize='100px';const b=reus.firstElementChild?.offsetWidth||400,v=reus.clientWidth,smal=v<821;reus.style.fontSize=Math.min(100*v*(smal?.93:.95)/b,v*(smal?.31:.235))+'px'};
 const woord=()=>{const n=+film.dataset.s;if(n===laatst)return;laatst=n;reus.innerHTML=`<span>${[...W[n]].map((c,i)=>`<i style="--i:${i}">${c===' '?'&nbsp;':c}</i>`).join('')}</span>`;pas()};woord();document.fonts?.ready.then(pas);addEventListener('resize',pas);
 new MutationObserver(woord).observe(film,{attributes:true,attributeFilter:['data-s']});
 new IntersectionObserver(e=>document.body.classList.toggle('infilm',e[0].isIntersecting),{rootMargin:'-45% 0px -45%'}).observe(film);

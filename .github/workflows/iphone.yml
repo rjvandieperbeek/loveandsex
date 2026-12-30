@@ -1,0 +1,40 @@
+# Test de uitleg en het koppelspel met echte aanrakingen in Safari op nagebootste iPhones. Zet niets online en gebruikt geen geheimen.
+# Starten: tabblad Actions, "Test op iPhone", Run workflow. Duurt ongeveer een kwartier.
+name: Test op iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/tests/iphone/**', '.github/workflows/iphone.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.deel }}
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { deel: rits, toestel: iPhone-17-Pro-Max, mac: macos-26 }
+          - { deel: vegen, toestel: iPhone-17, mac: macos-26 }
+          - { deel: ring, toestel: iPhone-SE-3rd-generation, mac: macos-26 }
+          - { deel: toetsenbord, toestel: iPhone-SE-3rd-generation, mac: macos-15 }
+          - { deel: liggend, toestel: iPhone-17, mac: macos-15 }
+    env:
+      DEVELOPER_DIR: ${{ matrix.mac == 'macos-15' && '/Applications/Xcode_26.3.app/Contents/Developer' || '/Applications/Xcode_26.6.app/Contents/Developer' }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: .github/tests/iphone/start.sh ${{ matrix.deel }}
+      - run: node .github/tests/iphone/test.js ${{ matrix.deel }} ${{ matrix.toestel }}
+        timeout-minutes: 30
+      - if: always()
+        run: .github/tests/iphone/beelden.sh
