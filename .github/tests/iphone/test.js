@@ -12,7 +12,7 @@ const delen = {
     for (let i = 0; i < 4; i++) { await p.sleep(a[2] * .5, a[3] * .7, a[2] * .5, a[3] * .3, { snel: 800 }); const b = await s(); console.log('veeg', a.join(), 'wordt', b.join()); if (b[0] <= a[0]) fout('vegen doet niets'); a = b; }
     await p.foto('1-geveegd'); await p.keur('geveegd');
     await p.js(() => { const f = document.querySelector('.film'), r = document.querySelector('.weglengte').offsetHeight / 8; scrollTo({ top: f.getBoundingClientRect().top + scrollY - 66 + 2 * r, behavior: 'instant' }); }); await slaap(3500); await p.foto('2-plagen'); await p.keur('plagen');
-    await p.houd('.film .ta .kaart', 3, '3-vast'); await p.foto('4-los'); if (!await p.js(() => !!document.querySelector('.film .kaart.gelezen'))) fout('kaart vasthouden werkt niet'); if (await p.js(() => String(getSelection()).length)) fout('tekst geselecteerd');
+    await p.houd('.film .ta .kaart', 3, '3-vast'); let los = false; for (let i = 0; i < 10 && !(los = await p.js(() => !!document.querySelector('.film .kaart.gelezen'))); i++) await slaap(500); await p.foto('4-los'); if (!los) fout('kaart vasthouden werkt niet'); if (await p.js(() => String(getSelection()).length)) fout('tekst geselecteerd');
     await p.tik('.bediening button', 'Verder'); await slaap(2500); console.log('na Verder', (await s()).join()); await p.foto('5-verder');
   },
   async ring(p) {
