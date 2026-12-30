@@ -30,6 +30,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - API tests: start an empty MySQL/MariaDB database (host with port), export `LAS_CONFIG`, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
 
 ## Sign-up for the opening
+- The public page (`index.html`): `coming-soon/rits.js` and `.css` hold the wine red cloth with the golden zip and the scripted chat with Sophie about the opening. Each reply opens the zip further, Sophie then asks for the e-mail address, and the zip opens fully after signing up. The texts are at the top of `rits.js`; `PLEK` sets how far the zip is open per step. The cloth is the shader of `preview/uitleg/rits.js` in another colour.
 - The form on the public page (`coming-soon/inschrijven.js`) talks to `inschrijven/api.php`. It stands outside `/preview` because that folder has a password, but it uses `preview/api/lib.php` and the same database (table `las_opening`).
 - Only an e-mail address is asked, never a favourite companion. Someone is on the list only after confirming by mail and a click on `inschrijven/`. Every mail holds a link to leave; leaving deletes the row. Unconfirmed addresses go after seven days (`clean_up()`).
 - `consent` holds the version of the text people agreed to (`TOESTEMMING` in `api.php`). Change it together with that text. The privacy statement is `privacy.html#inschrijving`.
