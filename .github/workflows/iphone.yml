@@ -1,0 +1,44 @@
+# Speelt de uitleg en het koppelspel na in Safari op nagebootste iPhones. Zet niets online en gebruikt geen geheimen.
+name: Test op iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/tests/iphone/**', '.github/workflows/iphone.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  uitleg:
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { naam: klein, toestel: iPhone-SE-3rd-generation }
+          - { naam: gewoon, toestel: iPhone-17 }
+          - { naam: groot, toestel: iPhone-17-Pro-Max }
+    steps:
+      - uses: actions/checkout@v5
+      - run: .github/tests/iphone/start.sh uitleg
+      - run: node .github/tests/iphone/uitleg.js ${{ matrix.naam }} ${{ matrix.toestel }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'uitleg-${{ matrix.naam }}', path: /tmp/t/foto, retention-days: 3 }
+  spel:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: .github/tests/iphone/start.sh spel
+      - run: node .github/tests/iphone/spel.js iPhone-SE-3rd-generation iPhone-17-Pro-Max
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: spel, path: /tmp/t/foto, retention-days: 3 }
