@@ -4,14 +4,18 @@
    Optioneel: sub = eigen regel onder de titel. secret = tekst op een knop; de foto blijft verborgen tot de bezoeker
    daarop klikt. Haal secret weg en de foto staat er gewoon meteen.
    guess = raadspelletje in plaats van secret: ask staat onder de verborgen foto, options zijn [antwoord, hint].
+   film: true = de foto beweegt; zet dan ook <id>-<file>-640.mp4 en <id>-<file>-1086.mp4 (zonder geluid, naadloze lus) in images/galerij/.
    Het antwoord zonder hint is goed; dan verschijnt de foto met het berichtje uit say. */
 window.LAS_GALLERIES = {
   sophie: {
     title: "Van de eerste koffie tot de laatste kaars",
     photos: [
-      { file: "cafe", place: "In het café, half negen",
+      { file: "cafe", film: true, place: "In het café, half negen",
         say: "Ik heb jouw koffie vast besteld. Kom je snel? Anders drink ik hem zelf op, en dan ben ik de hele dag onhandelbaar.",
         alt: "Sophie in een crèmekleurige gebreide trui, met een grote kop cappuccino bij een beregend caféraam" },
+      { file: "strand", film: true, place: "Aan zee, de zon bijna onder",
+        say: "Schoenen uit, jas half aan, en jij loopt nog steeds achter me. Is dat voor het uitzicht, of voor mij?",
+        alt: "Sophie loopt bij zonsondergang op blote voeten langs de zee en kijkt over haar schouder, in een crèmekleurige jurk met een spijkerjas van haar schouders gegleden" },
       { file: "gracht", place: "Langs de gracht, de lampen net aan",
         say: "Eén keer omkijken is toeval. Dit was de derde keer. Loop je nou nog mee, of moet ik langzamer gaan?",
         alt: "Sophie in een lange camelkleurige jas kijkt over haar schouder, 's avonds langs een Amsterdamse gracht" },
