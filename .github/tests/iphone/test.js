@@ -25,7 +25,7 @@ const delen = {
   async toetsenbord(p) {
     for (const l of [false, true]) { const k = l ? 'lig' : 'sta'; if (l) await p.draai(true); await p.naar('samen.html'); await slaap(1500); await p.foto(k + '-1-start'); await p.keur(k + ' start');
       await p.tik('#naam'); await slaap(2500); await p.foto(k + '-2-toetsenbord'); await p.keur(k + ' toetsenbord'); const v = await p.vak('#naam'), g = await p.vak('form .goud'); console.log(k, 'veld', JSON.stringify(v), 'knop', JSON.stringify(g)); if (await p.js(() => document.activeElement?.id) !== 'naam') fout(k, 'veld krijgt geen invoer');
-      const o = await p.js(() => visualViewport.offsetTop); if (v.o > v.vh || v.y < o) fout(k, 'naamveld achter het toetsenbord'); }
+      /* Safari schuift de pagina zelf omhoog: de plek van het veld telt dan al vanaf de bovenrand */ const h = await p.js(() => visualViewport.height); if (v.o > h || v.y < 0) fout(k, 'naamveld achter het toetsenbord'); }
   },
   async liggend(p) {
     await p.draai(true); await p.naar('voor-stellen.html'); await slaap(1500); await p.foto('1-begin'); await p.keur('begin');
