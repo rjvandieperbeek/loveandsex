@@ -1,0 +1,31 @@
+# Speelt een hele avond Avond voor drie in Safari op twee nagebootste iPhones. Zet niets online en gebruikt geen geheimen.
+name: Test spel op iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/iphone-spel.yml', '.github/tests/iphone/spel.js']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-spel-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
+jobs:
+  spel:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: .github/tests/iphone/start.sh spel
+      - run: node .github/tests/iphone/spel.js iPhone-SE-3rd-generation iPhone-17-Pro-Max
+        timeout-minutes: 45
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: spel, path: "/tmp/t/foto\n/tmp/t/appium.log", retention-days: 3 }
