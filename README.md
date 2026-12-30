@@ -91,7 +91,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 
 ## Depth design (diepte)
 
-Live on `/preview` since 26 December 2026: homepage, account, dashboard with profile, rooms and the start of "Avond voor drie". Everything is in `preview/diepte/`: one stylesheet per page that loads last, small scripts and `beeld/` (our own 3D renders). The pages underneath did not change: forms, games, server calls and routes are untouched, and the old homepage banner and chat are still in `index.html`, only hidden.
+Live on `/preview` since 26 December 2026: homepage, account, dashboard with profile, rooms and the start of "Avond voor drie". Everything is in `preview/diepte/`: one stylesheet per page that loads last, small scripts and `beeld/` (our own 3D renders). The pages underneath did not change: forms, games, server calls and routes are untouched. The homepage left this layer on 30 December 2026.
 
 - Going back: revert the pull request, or remove the `diepte/` lines from the page. No settings or environment variables are involved.
 - After changing a file in `diepte/`, raise its `?v=` in the page.
@@ -121,7 +121,7 @@ Live on `/preview` since 27 December 2026, as one layer on top of ten pages (hom
 Profiles: `preview/companions.html?profile=<slug>` with `sophie`, `malik`, `amara`, `ravi`, `yuna`, `mateo`, `samira` and `romy`.
 
 - `companions-data.js`: all companion texts, used by the homepage and the profiles. `color`, `focus` (horizontal crop) and `hello` (first line) are used by the homepage panels.
-- `home.css` and `home.js`: the homepage only (hero chat with Sophie, portrait panels, Avond voor drie, prices). All replies are prewritten. The other games, the evening stories and "Hoe werkt het?" are on `spellen.html`. Text uses six sizes per screen, `--t1` to `--t6` in section 9 of `v3/v3.css`; keep one gold button per block.
+- `index.html`, `home.css`, `home.js` and `thuis/`: the homepage only (since 30 December 2026; it no longer uses `v3/`, `diepte/` or `merk.css`). Five full screens: a satin cloth you pull away from Sophie (`thuis/doek.js`), the eight characters one at a time, the blind date in the dark, the couples zip (`thuis/rits.js`, same shader as `uitleg/rits.js`) and the prices from `prijzen.js`. Cutout photos are in `thuis/beeld/`. Sophie's photo is not animated: no wink or smile. All replies are prewritten. The owner pages `inschrijvingen.html` and `kaarten.html` are not linked from the footer. The other games, the evening stories and "Hoe werkt het?" are on `spellen.html`. Keep one gold button per block.
 - `app.js`: shared menu, age notice, favourites and cards. Signed in, every page with a header shows the same four links (Vanavond, Personages, Samen, Profiel): on top on a computer, as a bar at the bottom on a phone (`menu.css`). Without an account the explainer pages get a bottom bar too.
 - `favorieten.html` and `favorieten.js`: the visitor's saved favourites, read from localStorage. The heart with the counter in every header comes from `app.js`.
 - `companions.js`: the profile page.
