@@ -27,5 +27,4 @@ jobs:
       - run: node .github/tests/iphone/spel.js iPhone-SE-3rd-generation iPhone-17-Pro-Max
         timeout-minutes: 45
       - if: always()
-        uses: actions/upload-artifact@v5
-        with: { name: spel, path: "/tmp/t/foto\n/tmp/t/appium.log", retention-days: 3 }
+        run: .github/tests/iphone/beelden.sh

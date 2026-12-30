@@ -18,6 +18,11 @@ P
   echo '{}' > $T/stand
   NEP_STRIPE=$T/stand nohup php -S 127.0.0.1:8097 .github/tests/nep-stripe.php >$T/st.log 2>&1 &
 fi
+# De simulator tekent zonder grafische chip. Daarom hier (alleen in deze testkopie) het bewegende doek en licht op lage scherpte.
+sed -i '' 's/const d=Math.min(devicePixelRatio||1,smal?1.6:1.25)/const d=.3/' preview/uitleg/rits.js
+sed -i '' 's/c.clientWidth\*\.5|0/c.clientWidth*.12|0/g' preview/uitleg/uitleg.js preview/v3/v3.js
+sed -i '' 's/s-was>32/s-was>150/' preview/uitleg/uitleg.js; sed -i '' 's/s-vorig<32/s-vorig<150/' preview/v3/v3.js
+git diff --stat
 LAS_CONFIG=$T/cfg.php PHP_CLI_SERVER_WORKERS=12 nohup php -S 127.0.0.1:8099 >$T/web.log 2>&1 &
 nohup appium --port 4723 --log-level info --log-timestamp >$T/appium.log 2>&1 &
 for _ in $(seq 60); do curl -sf http://127.0.0.1:4723/status >/dev/null && curl -sf -o /dev/null http://127.0.0.1:8099/preview/voor-stellen.html && exit 0; sleep 1; done

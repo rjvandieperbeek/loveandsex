@@ -18,7 +18,7 @@ async function iphone(naam, soort, poort) {
   console.log(naam, 'gestart'); await slaap(15000);
   const wda = `${T}/wda/` + fs.readdirSync(`${T}/wda`).find(x => x.endsWith('.app'));
   const s = await vraag('POST', '/session', { capabilities: { alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'appium:automationName': 'XCUITest', 'appium:udid': udid, 'appium:wdaLocalPort': poort,
-    'appium:usePreinstalledWDA': true, 'appium:prebuiltWDAPath': wda, 'appium:wdaLaunchTimeout': 300000, 'appium:wdaConnectionTimeout': 600000, 'appium:simulatorStartupTimeout': 300000, 'appium:newCommandTimeout': 900, 'appium:webviewConnectTimeout': 60000, 'appium:safariInitialUrl': BASIS + 'privacy.html' } } });
+    'appium:usePreinstalledWDA': true, 'appium:connectHardwareKeyboard': false, 'appium:forceSimulatorSoftwareKeyboardPresence': true, 'appium:prebuiltWDAPath': wda, 'appium:wdaLaunchTimeout': 300000, 'appium:wdaConnectionTimeout': 600000, 'appium:simulatorStartupTimeout': 300000, 'appium:newCommandTimeout': 900, 'appium:webviewConnectTimeout': 60000, 'appium:safariInitialUrl': BASIS + 'privacy.html' } } });
   const P = '/session/' + s.sessionId; let dy = null, dx = 0, merk = '';
   /* De pagina's bewegen altijd; zonder dit wacht iOS na elke tik tot alles stilstaat */
   await vraag('POST', P + '/appium/settings', { settings: { waitForIdleTimeout: 0, animationCoolOffTimeout: 0 } });
@@ -46,6 +46,7 @@ async function iphone(naam, soort, poort) {
     keur: async w => { const r = await p.js(() => { const b = document.documentElement, vh = visualViewport.height, uit = [...document.querySelectorAll('button,a,input')].filter(x => x.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map(x => [x, x.getBoundingClientRect()]).filter(([, r]) => r.width && (r.left < -2 || r.right > innerWidth + 2)).map(([x]) => (x.innerText || x.id || x.className).slice(0, 25)); return { breed: b.scrollWidth - innerWidth, zoom: +visualViewport.scale.toFixed(2), maat: [innerWidth, innerHeight, Math.round(vh)].join('x'), y: Math.round(scrollY), uit, fouten: (window.__f || []).splice(0) }; });
       console.log(naam, w, JSON.stringify(r)); if (r.breed > 0) fout(naam, w, 'te breed', r.breed); if (r.zoom !== 1) fout(naam, w, 'ingezoomd', r.zoom); if (r.fouten.length) fout(naam, w, r.fouten.join(' | ')); return r; },
     elem: async sel => Object.values(await vraag('POST', P + '/element', { using: 'css selector', value: sel }))[0],
+    actief: async () => Object.values(await vraag('GET', P + '/element/active'))[0],
     typ: async (e, t) => { await vraag('POST', `${P}/element/${e}/value`, { text: t }); await slaap(600); },
     stop: () => vraag('DELETE', P).catch(() => {})
   };
