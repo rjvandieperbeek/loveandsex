@@ -1,4 +1,4 @@
-/* Homepage: Sophie achter het doek, de acht, de blind date, Avond voor drie en de prijzen. Alle gesprekken zijn vooraf geschreven. */
+/* Homepage: Sophie achter beslagen glas, de acht, de blind date, Avond voor drie en de prijzen. Alle gesprekken zijn vooraf geschreven. */
 {
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],zacht=matchMedia('(prefers-reduced-motion:reduce)').matches,klem=(x,a,b)=>Math.max(a,Math.min(b,x)),wacht=ms=>new Promise(r=>setTimeout(r,zacht?0:ms));
 const LAS=window.LAS;
@@ -27,9 +27,8 @@ const TALK={
 const uur=new Date().getHours(),[hoi,vraag,antw]=TALK[uur>=5&&uur<12?'ochtend':uur>=12&&uur<22?'avond':'nacht'];
 const klaar=async()=>{if(banner.dataset.stand!=='dicht')return;banner.dataset.stand='open';gesprek.inert=false;await wacht(1500);await zeg(hoi,1000);await wacht(350);await zeg(vraag,1300);await wacht(300);
   antw.forEach(([v,a],i)=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.style.animationDelay=i*90+'ms';b.onclick=async()=>{keus.innerHTML='';if(log.children.length>1)log.firstChild.remove();const p=document.createElement('p');p.className='jij';p.textContent=v;log.append(p);await wacht(500);await zeg(a,1500);await wacht(400);keus.innerHTML=`<a class="goud" href="${LAS.talkLink('sophie')}">Begin de avond met Sophie</a>`;keus.firstChild.focus({preventScroll:true})};keus.append(b)})};
-const D=Doek({canvas:$('#doek'),klaar,zacht});if(!D)banner.classList.add('plat');
-$('#weg').onclick=()=>{if(D&&!zacht)D.weg();else{klaar();const c=$('#doek');c.style.transition='opacity .5s';c.style.opacity=0;c.style.pointerEvents='none'}};
-if(D&&!zacht){setTimeout(()=>D.tik(),2600);setInterval(()=>{if(banner.dataset.stand==='dicht'&&scrollY<80)D.tik()},7000)}
+const Rt=Ruit({canvas:$('#ruit'),foto:$('.zij'),klaar,zacht});if(!Rt)banner.classList.add('plat');
+$('#weg').onclick=()=>{if(Rt&&!zacht)Rt.weg();else{klaar();const c=$('#ruit');c.style.transition='opacity .5s';c.style.opacity=0;c.style.pointerEvents='none'}};
 
 /* 2. De acht */
 const C=window.COMPANIONS,acht=$('.acht'),toneel=$('.toneel'),rij=$('.rij'),reus=$('.reus'),over=$('.over'),koppen=$('.koppen'),N=C.length;

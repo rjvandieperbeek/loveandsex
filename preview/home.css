@@ -28,8 +28,10 @@ a{color:inherit}button{font:inherit;color:inherit;border:0;background:none;paddi
 .zij{position:absolute;bottom:0;height:100%;aspect-ratio:3/4;left:50%;transform:translateX(-50%) scale(1.05);transform-origin:50% 100%;transition:transform 2.4s cubic-bezier(.2,.7,.1,1)}.zij>*{position:absolute;inset:0;width:100%;height:100%}
 .banner:not([data-stand=dicht]) .zij{transform:translateX(-50%) scale(1.0)}
 .waas{position:absolute;inset:0;background:linear-gradient(transparent 46%,rgba(20,4,7,.62) 74%,rgba(20,4,7,.92));opacity:0;transition:opacity 1.2s .5s}.banner:not([data-stand=dicht]) .waas{opacity:1}
-#doek{position:absolute;inset:0;width:100%;height:100%;z-index:3;cursor:grab;touch-action:pan-y pinch-zoom}#doek.vast{cursor:grabbing}
-.plat #doek{background:linear-gradient(100deg,#4a0815,#8d1229 28%,#5b0a1a 46%,#a01731 66%,#560918);clip-path:ellipse(120% 66% at 50% 100%);transition:transform .9s,opacity .9s}.plat:not([data-stand=dicht]) #doek{opacity:0;pointer-events:none}
+#ruit{position:absolute;inset:0;width:100%;height:100%;z-index:3;cursor:grab;touch-action:pan-y pinch-zoom}#ruit.vast{cursor:grabbing}
+.plat #ruit{background:rgba(120,60,58,.42);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);transition:opacity .9s}.plat:not([data-stand=dicht]) #ruit{opacity:0;pointer-events:none}
+/* Donkere voet onder de tekst op het glas */
+.banner:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(transparent 40%,rgba(38,5,13,.55) 66%,rgba(30,4,10,.86));transition:opacity .9s}.banner:not([data-stand=dicht]):after{opacity:0}
 .opdoek{position:absolute;z-index:4;pointer-events:none;left:0;right:0;bottom:0;padding:0 var(--rand) max(26px,env(safe-area-inset-bottom));display:grid;gap:16px;justify-items:center;text-align:center;text-shadow:0 1px 18px rgba(40,0,10,.75);transition:opacity .45s,transform .7s cubic-bezier(.6,0,.8,.4)}
 .opdoek h1{font-size:clamp(3rem,14.4vw,4.6rem);max-width:7em}.opdoek>p{max-width:21em;font-size:1.1rem}.opdoek .goud{pointer-events:auto;text-shadow:none;width:min(100%,340px)}.opdoek .hint{font-size:.98rem;color:#ffd9cf;margin-top:-4px}
 .banner:not([data-stand=dicht]) .opdoek{opacity:0;transform:translateY(120px);visibility:hidden;transition:opacity .35s,transform .7s cubic-bezier(.6,0,.8,.4),visibility 0s .5s}.banner:not([data-stand=dicht]) .opdoek *{pointer-events:none}
