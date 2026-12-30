@@ -74,7 +74,7 @@ window.LAS_KASSA = (() => {
       <div class="bon">
         <form class="koop" novalidate>
           <button type="button" class="terug">${o.avond ? "Terug naar jullie avond" : "Terug naar de prijzen"}</button>
-          ${o.proef ? '<p class="proef">Voorbeeld: er wordt niets betaald en je krijgt ${o.avond ? "nog geen echte avond" : "geen echte vonken"}.</p>' : o.test ? '<p class="proef">Testkassa: er gaat geen echt geld om. Betaal met kaart 4242 4242 4242 4242, een datum in de toekomst en drie cijfers naar keuze.</p>' : ""}
+          ${o.proef ? `<p class="proef">Voorbeeld: er wordt niets betaald en je krijgt ${o.avond ? "nog geen echte avond" : "geen echte vonken"}.</p>` : o.test ? '<p class="proef">Testkassa: er gaat geen echt geld om. Betaal met kaart 4242 4242 4242 4242, een datum in de toekomst en drie cijfers naar keuze.</p>' : ""}
           <h1 tabindex="-1">Steek het licht aan</h1>
           <p class="wat"><b>${o.name}</b>${o.avond ? ". Ze schenkt nog iets in." : `, en ${o.who.name} zit al klaar.`}</p>
           <p class="som"><span>${o.avond ? "Alle rondes<small>Voor jullie samen, zo vaak je wilt</small>" : `${nf.format(o.n)} vonken${o.monthly ? ", elke maand" : ""}<small>1 vonk = 1 bericht, bij alle acht</small>`}</span><span><strong>${euro(o.price)}</strong> <small>${o.monthly ? "per maand" : "één keer"}</small></span></p>
@@ -87,7 +87,7 @@ window.LAS_KASSA = (() => {
           ${o.avond ? "" : '<p class="teller" aria-hidden="true">0</p>'}
           <h1 tabindex="-1">${o.avond ? "De avond is van jullie" : "vonken voor jou"}</h1>
           <p class="wat" role="status"></p>
-          <div class="na"><button type="button" class="btn gold praat">${o.avond ? "Speel verder" : `Ga naar ${o.who.name}`}</button><button type="button" class="btn line verder">${o.avond ? "Naar mijn profiel" : "Bekijk mijn vonken"}</button></div>
+          <div class="na"><button type="button" class="btn gold praat">${o.avond ? "Speel verder" : `Praat met ${o.who.name}`}</button><button type="button" class="btn line verder">${o.avond ? "Naar mijn profiel" : "Bekijk mijn vonken"}</button></div>
         </div>
       </div><canvas class="vonken" aria-hidden="true"></canvas>`;
     const $ = (s) => root.querySelector(s);

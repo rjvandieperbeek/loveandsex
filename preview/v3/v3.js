@@ -121,11 +121,6 @@ index(){
   /* De acht staan in een halve kring om je heen */
   const stage=$('#stage'),ps=()=>[...stage.children];
   kijk(stage,()=>{const a=ps(),o=a.findIndex(p=>p.classList.contains('on'));a.forEach((p,i)=>{const d=i-o;p.style.setProperty('--d',d);p.style.setProperty('--ad',Math.abs(d));p.style.setProperty('--s',Math.sign(d))})},{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-  /* Het verhaal: de foto vult het hele deel, in twee lagen */
-  const verhaal=$('.story'),foto=$('#avond-foto'),zet=decor(verhaal);
-  const beeld=()=>zet(naam(foto));
-  /* pas laden als je in de buurt bent */
-  new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();kijk(foto,beeld,{attributes:true,attributeFilter:['src']})},{rootMargin:'900px'}).observe(verhaal);
   prijzen($('.plans'));
 },
 dashboard(){

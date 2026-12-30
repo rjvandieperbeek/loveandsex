@@ -1,14 +1,15 @@
-/* Stuur Sophie een berichtje: gesprek op het eerste scherm, met het hart en de siroop. Hoort bij berichten.js. Alleen op index.html. */
+/* De rits: gesprek met Sophie op het eerste scherm, achter wijnrode stof met een gouden rits. Hoort bij rits.js. Alleen op index.html. */
 .chatpagina{--night:#1a0508;display:block;background:var(--night)}
 .chatpagina::before,.chatpagina::after{display:none}
 .chatpagina header{position:relative;z-index:3;background:none}
-/* Sophie: kamer en Sophie los van elkaar, zodat er diepte is */
-.sophie{top:0;height:100vh;height:100svh;max-width:none;aspect-ratio:1086/1110;overflow:hidden}
-.sophie>*{position:absolute;inset:0;width:100%;height:100%}
-.sophie img{object-fit:cover;object-position:50% 0;will-change:transform}
-.sophie::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(26,5,8,.5),transparent 16%),radial-gradient(120% 90% at 50% 30%,transparent 45%,rgba(40,4,12,.6) 90%),linear-gradient(transparent 62%,var(--night) 98%)}
-.sophie .donker{opacity:0;background:radial-gradient(75% 62% at 50% 50%,#6a0c1f,#3d0711 52%,var(--night))}
-.hartdoek{position:absolute;z-index:-1;top:0;left:0;width:100%;height:100vh;height:100svh;pointer-events:none}
+/* Sophie in warm licht, met de stof ervoor */
+.achter{position:absolute;z-index:-2;inset:0 0 auto;height:100vh;height:100svh;min-height:572px;overflow:hidden;background:radial-gradient(46% 62% at 72% 34%,#8a4a30 0,#4a1c18 42%,#1a0508 82%)}
+.wie{position:absolute;top:0;left:70%;height:100%;width:auto;max-width:none;margin-left:-49svh;transform-origin:50% 34%}
+.achter canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s}.achter.aan canvas{opacity:1}
+.achter::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(26,5,8,.86),rgba(26,5,8,.55) 40%,transparent 58%),linear-gradient(rgba(26,5,8,.55),transparent 16%),linear-gradient(transparent 82%,var(--night) 99%)}
+.trekker{position:absolute;z-index:1;left:0;top:0;width:78px;height:186px;padding:0;transform-origin:50% 12%;cursor:grab;touch-action:none;filter:drop-shadow(0 14px 14px rgba(10,1,3,.6))}
+.trekker.vast{cursor:grabbing}.trekker svg{display:block;width:100%;height:100%}
+.chatpagina main{position:relative;z-index:2;pointer-events:none}.draad>*,.antwoord>*{pointer-events:auto}
 
 .chatpagina main{display:flex;align-items:stretch;height:calc(100vh - 86px);height:calc(100svh - 86px);min-height:540px;padding-block:0 36px}
 .chatpagina .text{display:flex;flex-direction:column;justify-content:flex-end;width:min(520px,42vw)}
@@ -31,9 +32,10 @@
 .keuze button+button{animation-delay:.09s}
 .keuze button:active{background:#f3dfc4;color:#2a0f16}
 @media(hover:hover){.keuze button:hover{background:#f3dfc4;color:#2a0f16}}
-.direct{display:block;margin:auto 0 0 auto;color:var(--soft);font-size:1rem}
+.onder{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:auto}.onder span{color:#dcc3bb;font-size:.9rem;line-height:1.3}
+.direct{flex:none;color:var(--soft);font-size:1rem}
 .chatpagina form{max-width:none;margin:0}
-[data-stap]:not([data-stap=mail]) #lijst,[data-stap=mail] .direct,body:not([data-stap]) .direct{display:none}
+[data-stap]:not([data-stap=mail]) #lijst,[data-stap=mail] .onder,body:not([data-stap]) .direct{display:none}
 .chatpagina label{margin-bottom:7px;font:500 1rem/1.3 "DM Sans",system-ui,sans-serif}
 .chatpagina form div{flex-direction:row;gap:8px}
 .chatpagina input{flex:1;width:100%;border-radius:27px}
@@ -43,12 +45,13 @@
 .chatpagina .intro{display:block;max-width:none;margin:0;padding:26px var(--gutter) 10px;color:var(--soft)}
 .chatpagina .intro{text-wrap:pretty}
 .draad .uitleg{max-width:24em;margin:4px 0 12px;padding:0;color:#f0ddcf}
-.vlieg{position:fixed;z-index:4;margin:0;padding:9px 15px;border-radius:20px 20px 5px;background:#f3dfc4;color:#2a0f16;line-height:1.42;pointer-events:none}
 
 @media(max-width:820px){
   .chatpagina header{padding-block:14px}
-  .sophie{right:0;width:100%;height:max(108vw,64svh);aspect-ratio:auto;-webkit-mask-image:none;mask-image:none}
-  .sophie::after{background:linear-gradient(rgba(26,5,8,.5),transparent 17%),linear-gradient(transparent 50%,rgba(26,5,8,.82) 78%,var(--night) 97%)}
+  .achter{background:radial-gradient(80% 46% at 50% 24%,#8a4a30 0,#4a1c18 46%,#1a0508 86%)}
+  .wie{left:50%;height:66svh;margin-left:-32.6svh;transform-origin:50% 30%;-webkit-mask-image:linear-gradient(#000 62%,transparent 97%);mask-image:linear-gradient(#000 62%,transparent 97%)}
+  .achter::after{background:linear-gradient(rgba(26,5,8,.55),transparent 15%),linear-gradient(transparent 34%,rgba(26,5,8,.74) 47%,rgba(26,5,8,.86) 62%,var(--night) 74%)}
+  .trekker{width:38px;height:90px}.trekker::before{content:"";position:absolute;inset:-14px -26px}
   .chatpagina main{height:calc(100vh - 62px);height:calc(100svh - 62px);min-height:510px;padding:0 var(--gutter) 10px}
   .chatpagina .text{width:100%;height:max(368px,51svh);margin-top:auto}
   .chatpagina h1{font-size:clamp(2rem,9.4vw,3.4rem)}
@@ -56,4 +59,12 @@
   .draad p{font-size:1.06rem;padding:9px 15px}.draad .uitleg{margin:2px 0 6px;font-size:1rem}
   .antwoord{min-height:166px;padding-top:11px}
   .chatpagina .klein{font-size:.9rem}
+}
+/* Kleine iPhones: alles op het eerste scherm houden */
+@media(max-width:820px) and (max-height:600px){
+  .chatpagina main{min-height:470px}.achter{min-height:532px}
+  .chatpagina .text{height:334px}
+  .chatpagina h1{font-size:1.86rem}.draad{padding-top:18px;gap:7px}.draad p{padding-block:7px}.draad .uitleg{padding:0;margin-bottom:2px}
+  .antwoord{min-height:146px;padding-top:8px}.keuze{gap:6px}.keuze button{min-height:44px;padding-block:8px}
+  .onder span{font-size:.82rem}.chatpagina input,.chatpagina form button{min-height:46px;padding-block:10px}.chatpagina label{margin-bottom:4px}.chatpagina .klein{margin-top:7px;line-height:1.35;font-size:.85rem}
 }

@@ -24,21 +24,17 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .top{position:sticky;top:0;z-index:20;background:rgba(11,26,19,.93)}
 .top::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(240,200,130,.5) 30%,rgba(255,232,190,.8) 50%,rgba(240,200,130,.5) 70%,transparent)}
 .top .vak{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px}.top img{height:29px;width:auto}
-.top nav{display:flex;align-items:center;gap:26px}.top nav a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:.98rem}.top nav a:hover,.top [aria-current]{color:var(--goud)}
+.top nav{display:flex;align-items:center;gap:26px}.top nav a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:.98rem}.top .vak>a{display:flex;align-items:center;min-height:44px}.top nav a:hover,.top [aria-current]{color:var(--goud)}
 .top .goud{display:grid!important;min-height:44px;padding:6px 18px;border-radius:12px;color:#24140d!important}
 @media(max-width:820px){.top nav a:not(.goud){display:none}}
 @media(max-width:380px){.top img{height:23px}.top .goud{padding-inline:12px;font-size:.92rem}}
 .voet{padding:44px 0 56px;background:#08130e;font-size:.95rem;color:var(--zacht)}.voet nav{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px}.voet nav a{display:inline-flex;align-items:center;min-height:44px}
 
-/* 1. De deur gaat open */
+/* 1. Opening, de rits staat in rits.css */
 .deur{position:relative;isolation:isolate;overflow:clip;background:radial-gradient(60% 90% at 24% 40%,var(--fluweel),transparent),var(--groen)}
 .deur .vak{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center}
 .deur .zeg{padding:40px 0 48px;display:grid;gap:22px;justify-items:start}
 h1{font-size:clamp(2.7rem,4.4vw,4.3rem);line-height:1;letter-spacing:-.03em;padding-bottom:.06em}
-.opening{position:relative;align-self:end;aspect-ratio:1080/930;width:calc(100% + var(--rand) + max(0px,(100vw - 1240px)/2 - var(--rand)));isolation:isolate;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 32%);mask-image:linear-gradient(90deg,transparent 2%,#000 32%)}
-.opening img{position:absolute}.opening .hout{inset:0;width:100%;height:100%;opacity:0}.opening .hout.nu{opacity:1}
-.opening .romy{z-index:-1;left:33%;top:3%;width:38%;height:83%;object-fit:cover;object-position:62% 0}
-.stralen{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;z-index:2;pointer-events:none}.opening .lijf{transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}.opening.dicht .lijf{transform:translateX(9%)}
 .knoppen{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
 @media(max-width:820px){.deur .vak{grid-template-columns:minmax(0,1fr);width:100%;min-height:0}.opening{order:-1;width:100%;-webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent)}.deur .zeg{padding:0 var(--rand) 44px;margin-top:-20px;gap:16px;justify-items:center;text-align:center}.deur .knoppen{justify-content:center}}
 
@@ -166,7 +162,7 @@ details p{padding:0 30px 20px 0;color:#e2dccd}
 .beeld{position:relative;isolation:isolate;overflow:hidden;height:clamp(300px,40vw,460px);border-radius:20px;background:#130b0a}.beeld img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}.beeld img.heel{inset:6%;width:88%;height:88%;object-fit:contain;object-position:50%}
 .spel .tekst{display:grid;gap:16px;justify-items:start}.spel h2{font-size:clamp(2rem,3.6vw,3rem)}
 .spel ol{counter-reset:s;display:grid;gap:10px}.spel li{counter-increment:s;display:grid;grid-template-columns:34px 1fr}.spel li::before{content:counter(s);font:500 1.3rem/1.3 var(--serif);color:var(--goud);font-variant-numeric:lining-nums}
-.kosten{font-weight:600;color:var(--goud)}
+.kosten{font-weight:600}
 @media(max-width:820px){.spel .vak,.spel:nth-of-type(odd) .vak{grid-template-columns:minmax(0,1fr)}.spel .beeld{order:0!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .speel .goud:disabled{filter:saturate(.3) brightness(.65);box-shadow:none;cursor:default}
@@ -187,3 +183,9 @@ details p{padding:0 30px 20px 0;color:#e2dccd}
 .age-gate::backdrop{background:rgba(8,18,13,.95)}.age-gate h2{font-size:2.1rem}.age-gate p{margin:16px 0 28px;color:#d9c8b8}
 .age-gate .btn{width:100%;min-height:50px;padding:11px 26px;border-radius:99px;background:#e0bb7e;color:#24140d;font-weight:600}.age-gate .btn-plain{min-height:44px;margin-top:10px;text-decoration:underline;text-underline-offset:4px}
 .age-gate .age-links{display:flex;justify-content:center;gap:24px;margin:18px 0 0;font-size:.95rem}.age-links a{padding:8px 0}
+
+/* Avondverhalen en Hoe werkt het, op het overzicht van alle spellen */
+.gezichten{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px 6px;width:100%}.gezichten a{display:grid;justify-items:center;gap:6px;font-size:.94rem;text-decoration:none}.gezichten img{width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 1px rgba(239,201,131,.55)}.gezichten a:hover{color:var(--goud)}
+.hoe{padding:clamp(48px,7vw,96px) 0;background:#120b0a}.hoe ol{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 32px;margin-top:26px}.hoe li{counter-increment:s;color:var(--zacht)}.hoe strong{display:block;color:var(--ivoor);font:500 1.3rem/1.3 var(--serif)}.hoe strong::before{content:counter(s) ". ";color:var(--goud);font-variant-numeric:lining-nums}
+@media(max-width:820px){.gezichten{grid-template-columns:repeat(4,1fr)}.hoe ol{grid-template-columns:1fr}
+  .vast{height:calc(100svh - 126px - env(safe-area-inset-bottom));--w:min(39vw,250px,calc((100svh - 432px)/2.02))}}

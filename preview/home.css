@@ -134,7 +134,7 @@ footer{padding-block:64px 100px}footer p+p{margin-top:12px;color:var(--soft)}foo
 }
 @media(max-width:520px){.how ol{grid-template-columns:1fr;gap:26px}.acts .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-.foot{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:22px}.foot a{padding:9px 0}.foot a:hover{color:var(--gold)}
+.foot{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:22px}.foot a{display:inline-flex;align-items:center;min-height:44px}.foot a:hover{color:var(--gold)}
 /* 18+-melding, zelfde opbouw als op de andere pagina's */
 .age-gate{width:min(480px,100% - 40px);padding:44px 40px;border:1px solid var(--line);border-radius:22px;background:var(--wood);color:var(--ivory);text-align:center}
 .age-gate::backdrop{background:rgba(18,9,8,.94)}.age-gate h2{font-size:2.1rem}.age-gate p{margin:16px 0 28px;color:var(--soft)}

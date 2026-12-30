@@ -28,7 +28,52 @@
     /* Geheime foto's komen er pas bij als de bezoeker op de knop klikt of goed raadt. */
     const opened = new Set(gallery.photos.filter((p) => !p.secret && !p.guess));
     let photos = [...opened];
-    const picture = (p, sizes, lazy) => {
+    /* Een foto met `film` beweegt: het filmpje ligt over de foto en verschijnt pas als het echt speelt.
+       Wie weinig beweging of databesparing aan heeft staan, ziet gewoon de foto. */
+    const films = new Set();
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData;
+    let still = false;
+    const inView = new IntersectionObserver((entries) => entries.forEach((e) => {
+      e.target.seen = e.isIntersecting;
+      playFilms();
+    }), { threshold: 0.35 });
+    const playFilms = () => films.forEach((v) => {
+      if (!v.isConnected) { if (v.seen !== undefined) { inView.unobserve(v); v.pause(); films.delete(v); } return; }
+      const run = !still && v.seen && (!viewer.open || viewer.contains(v));
+      if (run) v.play().catch(() => {}); else v.pause();
+    });
+    const buttons = new Set();
+    const markButtons = () => buttons.forEach((b) => {
+      b.setAttribute("aria-label", still ? "Laat het filmpje bewegen" : "Zet het filmpje stil");
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${still ? "M8 5.5v13l10.5-6.5z" : "M9 6v12M15 6v12"}"/></svg>`;
+    });
+    const stopButton = () => {
+      const b = el("button", "film-stop");
+      b.type = "button";
+      b.addEventListener("click", () => { still = !still; markButtons(); playFilms(); });
+      buttons.add(b);
+      markButtons();
+      return b;
+    };
+    const picture = (p, sizes, big) => {
+      const img = photo(p, sizes, !big);
+      if (!p.film || calm) return img;
+      const box = el("span", "film");
+      const v = el("video");
+      v.muted = v.loop = v.playsInline = true;
+      v.setAttribute("muted", "");
+      v.setAttribute("playsinline", "");
+      v.setAttribute("aria-hidden", "true");
+      v.disablePictureInPicture = true;
+      v.preload = "none";
+      v.src = `images/galerij/${c.id}-${p.file}-${big ? 1086 : 640}.mp4`;
+      v.addEventListener("playing", () => v.classList.add("on"), { once: true });
+      box.append(img, v);
+      films.add(v);
+      inView.observe(v);
+      return box;
+    };
+    const photo = (p, sizes, lazy) => {
       const img = el("img");
       const base = `images/galerij/${c.id}-${p.file}`;
       img.alt = p.alt;
@@ -55,16 +100,19 @@
       b.addEventListener("click", action);
       return b;
     };
+    const viewerStop = calm ? null : stopButton();
     let now = 0;
     const show = (i) => {
       now = (i + photos.length) % photos.length;
       const p = photos[now];
-      frame.replaceChildren(picture(p, "(max-width: 860px) 100vw, 720px"));
+      frame.replaceChildren(picture(p, "(max-width: 860px) 100vw, 720px", true));
+      if (p.film && !calm) frame.append(viewerStop);
+      playFilms();
       place.textContent = p.place;
       say.textContent = p.say;
       count.textContent = `${now + 1} van ${photos.length}`;
     };
-    const talk = el("a", "btn btn-gold", `Naar ${c.name}`);
+    const talk = el("a", "btn btn-gold", `Begin de avond met ${c.name}`);
     talk.href = talkLink(c.id);
     talk.addEventListener("click", () => viewer.close());
     const nav = el("div", "viewer-nav");
@@ -96,6 +144,7 @@
       from = null;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(now + (dx < 0 ? 1 : -1));
     });
+    viewer.addEventListener("close", () => { frame.replaceChildren(); playFilms(); });
     document.body.append(viewer);
 
     $("gallery-title").textContent = gallery.title;
@@ -104,7 +153,7 @@
     const shot = (p) => {
       const open = el("button", "shot");
       open.type = "button";
-      open.append(picture(p, "(max-width: 700px) 78vw, (max-width: 1180px) 44vw, 320px", true));
+      open.append(picture(p, "(max-width: 700px) 78vw, (max-width: 1180px) 44vw, 320px"));
       open.setAttribute("aria-label", `Bekijk groot: ${p.alt}`);
       open.addEventListener("click", () => { show(photos.indexOf(p)); viewer.showModal(); });
       return open;
@@ -143,7 +192,7 @@
       const li = el("li");
       const line = el("p", "shot-say", p.guess ? p.guess.ask : p.say);
       if (p.guess) line.setAttribute("aria-live", "polite");
-      li.append(p.secret || p.guess ? secretShot(p, line) : shot(p), el("p", "shot-place", p.place), line);
+      li.append(p.secret || p.guess ? secretShot(p, line) : shot(p), ...(p.film && !calm ? [stopButton()] : []), el("p", "shot-place", p.place), line);
       return li;
     }));
     $("fotos").hidden = false;
@@ -151,7 +200,7 @@
     $("to-gallery").hidden = false;
   }
 
-  $("profile-cta").href = talkLink(c.id); $("profile-cta").textContent = `Naar ${c.name}`;
+  $("profile-cta").href = talkLink(c.id); $("profile-cta").textContent = `Begin de avond met ${c.name}`;
 
   /* Avondverhaal */
   $("evening-title").textContent = `Vanavond met ${c.name}`;
@@ -159,7 +208,7 @@
   playStory($("scene"), c.id, {
     gold: "btn btn-gold", line: "btn btn-line",
     ends: () => {
-      const a = el("a", "btn btn-gold", `Naar ${c.name}`);
+      const a = el("a", "btn btn-gold", `Begin de avond met ${c.name}`);
       a.href = talkLink(c.id);
       return [a];
     }

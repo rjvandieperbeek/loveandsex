@@ -20,7 +20,7 @@
     img.alt = "Sophie";
     const text = el("div");
     const acts = el("div", "actions");
-    acts.append(link("btn btn-gold", "Bekijk alle companions", "index.html#companions"), link("btn btn-line", "Met wie klikt het?", "index.html#test"));
+    acts.append(link("btn btn-gold", "Bekijk alle companions", "index.html#companions"), link("btn btn-line", "Doe de test", "ontmoeting.html"));
     text.append(
       el("p", "msg msg-them", "Nog niemand? Dan doe ik alsof ik dat niet gezien heb. Kijk rustig rond, ik wacht wel even."),
       el("p", "fav-hint", "Tik op het hartje bij iemand die je leuk vindt. Dan staat diegene hier de volgende keer op je te wachten."),
