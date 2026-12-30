@@ -7,7 +7,8 @@ const sim = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8'
 const fouten = [];
 const fout = (...a) => { const t = a.join(' '); fouten.push(t); console.log('FOUT ' + t); };
 async function vraag(m, pad, body) {
-  const r = await new Promise((ok, nee) => { const q = http.request('http://127.0.0.1:4723' + pad, { method: m, headers: { 'content-type': 'application/json' }, timeout: 600000 }, a => { let t = ''; a.on('data', d => t += d); a.on('end', () => ok(t)); }); q.on('timeout', () => q.destroy(Error('geen antwoord ' + pad.slice(-20)))); q.on('error', nee); q.end(body && JSON.stringify(body)); });
+  const van = Date.now(), r = await new Promise((ok, nee) => { const q = http.request('http://127.0.0.1:4723' + pad, { method: m, headers: { 'content-type': 'application/json' }, timeout: pad === '/session' ? 600000 : 90000 }, a => { let t = ''; a.on('data', d => t += d); a.on('end', () => ok(t)); }); q.on('timeout', () => q.destroy(Error('geen antwoord ' + pad.slice(-20)))); q.on('error', nee); q.end(body && JSON.stringify(body)); });
+  if (Date.now() - van > 8000) console.log('traag', Math.round((Date.now() - van) / 1000) + 's', pad.slice(38, 60), JSON.stringify(body || '').slice(0, 90));
   const j = JSON.parse(r); if (j.value?.error) throw Error(pad.slice(-20) + ' ' + String(j.value.message).slice(0, 400)); return j.value;
 }
 async function iphone(naam, soort, poort) {

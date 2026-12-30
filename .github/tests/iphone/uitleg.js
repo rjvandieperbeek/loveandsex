@@ -2,7 +2,8 @@
 const { iphone, slaap, fout, klaar } = require('./lib');
 (async () => {
   const [naam, soort] = process.argv.slice(2), p = await iphone(naam, soort, 8101); await p.draai(false);
-  const probeer = async (w, f) => { try { await f(); } catch (e) { fout(naam, w, e.message.slice(0, 300)); await p.foto('stop-' + w); } };
+  const grens = +(process.env.MINUTEN || 25) * 60000, t0 = Date.now(); setTimeout(() => { fout(naam, 'tijd op'); klaar(); }, grens + 60000).unref();
+  const probeer = async (w, f) => { if (Date.now() - t0 > grens) return fout(naam, w, 'overgeslagen, tijd op'); console.log(naam, '==', w); try { await f(); } catch (e) { fout(naam, w, e.message.slice(0, 300)); await p.foto('stop-' + w); } };
   for (const l of [false, true]) {
     const k = l ? 'lig' : 'sta';
     await probeer(k + '-open', async () => { await p.draai(l); await p.naar('voor-stellen.html'); if (!l) { await p.foto('sta-18'); await p.tik('[data-age=yes]'); await slaap(1200); await p.foto('sta-cookie'); if (await p.vak('.cookies button')) await p.tik('.cookies button', 'alleen|weiger|nee|noodzakelijk'); }

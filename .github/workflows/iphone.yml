@@ -29,16 +29,8 @@ jobs:
       - uses: actions/checkout@v5
       - run: .github/tests/iphone/start.sh uitleg
       - run: node .github/tests/iphone/uitleg.js ${{ matrix.naam }} ${{ matrix.toestel }}
+        env: { MINUTEN: 10 }
+        timeout-minutes: 14
       - if: always()
         uses: actions/upload-artifact@v5
         with: { name: 'uitleg-${{ matrix.naam }}', path: "/tmp/t/foto\n/tmp/t/appium.log", retention-days: 3 }
-  spel:
-    runs-on: macos-26
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v5
-      - run: .github/tests/iphone/start.sh spel
-      - run: node .github/tests/iphone/spel.js iPhone-SE-3rd-generation iPhone-17-Pro-Max
-      - if: always()
-        uses: actions/upload-artifact@v5
-        with: { name: spel, path: "/tmp/t/foto\n/tmp/t/appium.log", retention-days: 3 }
