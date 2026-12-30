@@ -18,7 +18,7 @@ async function iphone(naam, soort, poort) {
   console.log(naam, 'gestart'); await slaap(15000);
   const wda = `${T}/wda/` + fs.readdirSync(`${T}/wda`).find(x => x.endsWith('.app'));
   const s = await vraag('POST', '/session', { capabilities: { alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'appium:automationName': 'XCUITest', 'appium:udid': udid, 'appium:wdaLocalPort': poort,
-    'appium:usePreinstalledWDA': true, 'appium:connectHardwareKeyboard': false, 'appium:forceSimulatorSoftwareKeyboardPresence': true, 'appium:prebuiltWDAPath': wda, 'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:simulatorStartupTimeout': 300000, 'appium:newCommandTimeout': 900, 'appium:webviewConnectTimeout': 180000, 'appium:safariInitialUrl': BASIS + 'privacy.html' } } });
+    'appium:usePreinstalledWDA': true, 'appium:connectHardwareKeyboard': false, 'appium:forceSimulatorSoftwareKeyboardPresence': true, 'appium:prebuiltWDAPath': wda, 'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:simulatorStartupTimeout': 800000, 'appium:newCommandTimeout': 900, 'appium:webviewConnectTimeout': 180000, 'appium:safariInitialUrl': BASIS + 'privacy.html' } } });
   const P = '/session/' + s.sessionId; let dy = null, dx = 0, merk = '';
   /* De pagina's bewegen altijd; zonder dit wacht iOS na elke tik tot alles stilstaat */
   await vraag('POST', P + '/appium/settings', { settings: { waitForIdleTimeout: 0, animationCoolOffTimeout: 0 } });
