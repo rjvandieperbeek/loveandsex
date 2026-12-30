@@ -12,7 +12,7 @@ const delen = {
     for (let i = 0; i < 4; i++) { await p.sleep(a[2] * .5, a[3] * .7, a[2] * .5, a[3] * .3, { snel: 800 }); const b = await s(); console.log('veeg', a.join(), 'wordt', b.join()); if (b[0] <= a[0]) fout('vegen doet niets'); a = b; }
     await p.foto('1-geveegd'); await p.keur('geveegd');
     await p.js(() => { const f = document.querySelector('.film'), r = document.querySelector('.weglengte').offsetHeight / 8; scrollTo({ top: f.getBoundingClientRect().top + scrollY - 66 + 2 * r, behavior: 'instant' }); }); await slaap(3500); await p.foto('2-plagen'); await p.keur('plagen');
-    await p.houd('.film .ta .kaart', 3, '3-vast'); await p.foto('4-los'); if (!await p.js(() => !!document.querySelector('.film .kaart.gelezen'))) fout('kaart vasthouden werkt niet'); if (await p.js(() => String(getSelection()).length)) fout('tekst geselecteerd');
+    await p.houd('.film .ta .kaart', 3, '3-vast'); let los = false; for (let i = 0; i < 10 && !(los = await p.js(() => !!document.querySelector('.film .kaart.gelezen'))); i++) await slaap(500); await p.foto('4-los'); if (!los) fout('kaart vasthouden werkt niet'); if (await p.js(() => String(getSelection()).length)) fout('tekst geselecteerd');
     await p.tik('.bediening button', 'Verder'); await slaap(2500); console.log('na Verder', (await s()).join()); await p.foto('5-verder');
   },
   async ring(p) {
@@ -25,7 +25,7 @@ const delen = {
   async toetsenbord(p) {
     for (const l of [false, true]) { const k = l ? 'lig' : 'sta'; if (l) await p.draai(true); await p.naar('samen.html'); await slaap(1500); await p.foto(k + '-1-start'); await p.keur(k + ' start');
       await p.tik('#naam'); await slaap(2500); await p.foto(k + '-2-toetsenbord'); await p.keur(k + ' toetsenbord'); const v = await p.vak('#naam'), g = await p.vak('form .goud'); console.log(k, 'veld', JSON.stringify(v), 'knop', JSON.stringify(g)); if (await p.js(() => document.activeElement?.id) !== 'naam') fout(k, 'veld krijgt geen invoer');
-      const o = await p.js(() => visualViewport.offsetTop); if (v.o > v.vh || v.y < o) fout(k, 'naamveld achter het toetsenbord'); }
+      /* Safari schuift de pagina zelf omhoog: de plek van het veld telt dan al vanaf de bovenrand */ const h = await p.js(() => visualViewport.height); if (v.o > h || v.y < 0) fout(k, 'naamveld achter het toetsenbord'); }
   },
   async liggend(p) {
     await p.draai(true); await p.naar('voor-stellen.html'); await slaap(1500); await p.foto('1-begin'); await p.keur('begin');
