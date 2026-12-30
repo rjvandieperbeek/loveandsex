@@ -7,7 +7,7 @@ const sim = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8'
 const fouten = [];
 const fout = (...a) => { const t = a.join(' '); fouten.push(t); console.log('FOUT ' + t); };
 async function vraag(m, pad, body) {
-  const van = Date.now(), r = await new Promise((ok, nee) => { const q = http.request('http://127.0.0.1:4723' + pad, { method: m, headers: { 'content-type': 'application/json' }, timeout: pad === '/session' ? 600000 : 90000 }, a => { let t = ''; a.on('data', d => t += d); a.on('end', () => ok(t)); }); q.on('timeout', () => q.destroy(Error('geen antwoord ' + pad.slice(-20)))); q.on('error', nee); q.end(body && JSON.stringify(body)); });
+  const van = Date.now(), r = await new Promise((ok, nee) => { const q = http.request('http://127.0.0.1:4723' + pad, { method: m, headers: { 'content-type': 'application/json' }, timeout: pad === '/session' ? 900000 : 240000 }, a => { let t = ''; a.on('data', d => t += d); a.on('end', () => ok(t)); }); q.on('timeout', () => q.destroy(Error('geen antwoord ' + pad.slice(-20)))); q.on('error', nee); q.end(body && JSON.stringify(body)); });
   if (Date.now() - van > 8000) console.log('traag', Math.round((Date.now() - van) / 1000) + 's', pad.slice(38, 60), JSON.stringify(body || '').slice(0, 90));
   const j = JSON.parse(r); if (j.value?.error) throw Error(pad.slice(-20) + ' ' + String(j.value.message).slice(0, 400)); return j.value;
 }
@@ -18,7 +18,7 @@ async function iphone(naam, soort, poort) {
   console.log(naam, 'gestart'); await slaap(15000);
   const wda = `${T}/wda/` + fs.readdirSync(`${T}/wda`).find(x => x.endsWith('.app'));
   const s = await vraag('POST', '/session', { capabilities: { alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'appium:automationName': 'XCUITest', 'appium:udid': udid, 'appium:wdaLocalPort': poort,
-    'appium:usePreinstalledWDA': true, 'appium:connectHardwareKeyboard': false, 'appium:forceSimulatorSoftwareKeyboardPresence': true, 'appium:prebuiltWDAPath': wda, 'appium:wdaLaunchTimeout': 300000, 'appium:wdaConnectionTimeout': 600000, 'appium:simulatorStartupTimeout': 300000, 'appium:newCommandTimeout': 900, 'appium:webviewConnectTimeout': 60000, 'appium:safariInitialUrl': BASIS + 'privacy.html' } } });
+    'appium:usePreinstalledWDA': true, 'appium:connectHardwareKeyboard': false, 'appium:forceSimulatorSoftwareKeyboardPresence': true, 'appium:prebuiltWDAPath': wda, 'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:simulatorStartupTimeout': 300000, 'appium:newCommandTimeout': 900, 'appium:webviewConnectTimeout': 60000, 'appium:safariInitialUrl': BASIS + 'privacy.html' } } });
   const P = '/session/' + s.sessionId; let dy = null, dx = 0, merk = '';
   /* De pagina's bewegen altijd; zonder dit wacht iOS na elke tik tot alles stilstaat */
   await vraag('POST', P + '/appium/settings', { settings: { waitForIdleTimeout: 0, animationCoolOffTimeout: 0 } });
@@ -45,6 +45,8 @@ async function iphone(naam, soort, poort) {
     sleep: async (x, y, x2, y2, o = {}) => { const a = await p.punt(x, y), b = await p.punt(x2, y2); const q = p.mob('dragFromToWithVelocity', { pressDuration: o.druk ?? .02, holdDuration: o.houd ?? 0, velocity: o.snel ?? 900, fromX: a.x, fromY: a.y, toX: b.x, toY: b.y }); if (o.foto) { await slaap((o.houd * 1000) * .75 + 900); await p.foto(o.foto); } await q; await slaap(o.na ?? 700); },
     keur: async w => { const r = await p.js(() => { const b = document.documentElement, vh = visualViewport.height, uit = [...document.querySelectorAll('button,a,input')].filter(x => x.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map(x => [x, x.getBoundingClientRect()]).filter(([, r]) => r.width && (r.left < -2 || r.right > innerWidth + 2)).map(([x]) => (x.innerText || x.id || x.className).slice(0, 25)); return { breed: b.scrollWidth - innerWidth, zoom: +visualViewport.scale.toFixed(2), maat: [innerWidth, innerHeight, Math.round(vh)].join('x'), y: Math.round(scrollY), uit, fouten: (window.__f || []).splice(0) }; });
       console.log(naam, w, JSON.stringify(r)); if (r.breed > 0) fout(naam, w, 'te breed', r.breed); if (r.zoom !== 1) fout(naam, w, 'ingezoomd', r.zoom); if (r.fouten.length) fout(naam, w, r.fouten.join(' | ')); return r; },
+    /* Safari toont eerst een tip die de eerste tik opslokt; daarna de vraag naar 18+ met een echte tik beantwoorden */
+    klaarzetten: async () => { await p.mob('tap', { x: 100, y: 120 }); await slaap(1500); await p.naar('voor-stellen.html'); await p.foto('0-18'); await p.tik('[data-age=yes]'); await slaap(1000); if (await p.js(() => !!document.querySelector('[data-age=yes]'))) fout('18+ knop werkt niet met een tik'); },
     elem: async sel => Object.values(await vraag('POST', P + '/element', { using: 'css selector', value: sel }))[0],
     actief: async () => Object.values(await vraag('GET', P + '/element/active'))[0],
     typ: async (e, t) => { await vraag('POST', `${P}/element/${e}/value`, { text: t }); await slaap(600); },

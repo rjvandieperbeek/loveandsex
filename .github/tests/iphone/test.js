@@ -1,0 +1,40 @@
+/* node test.js <deel> <toestel>: één kort onderdeel met echte aanrakingen in Safari op een nagebootste iPhone */
+const { iphone, slaap, fout, klaar } = require('./lib');
+const zoek = q => { const e = document.querySelector(q); e.scrollIntoView({ block: 'center', behavior: 'instant' }); };
+const delen = {
+  async rits(p) {
+    await p.naar('voor-stellen.html'); await slaap(4000); await p.foto('1-dicht'); const v = await p.vak('.trekker'), y = await p.js(() => scrollY);
+    await p.sleep(v.x, v.y, v.x, v.y + 170, { snel: 300, na: 3500 }); await p.foto('2-open');
+    const e = await p.js(() => [scrollY, +getComputedStyle(document.querySelector('.kom')).opacity]); if (e[0] !== y) fout('pagina schuift mee', e[0]); if (e[1] < .9) fout('rits niet open', e[1]); await p.keur('rits');
+  },
+  async vegen(p) {
+    await p.naar('voor-stellen.html'); const s = () => p.js(() => [scrollY, +document.querySelector('.film').dataset.s, innerWidth, innerHeight]); let a = await s();
+    for (let i = 0; i < 4; i++) { await p.sleep(a[2] * .5, a[3] * .7, a[2] * .5, a[3] * .3, { snel: 800 }); const b = await s(); console.log('veeg', a.join(), 'wordt', b.join()); if (b[0] <= a[0]) fout('vegen doet niets'); a = b; }
+    await p.foto('1-geveegd'); await p.keur('geveegd');
+    await p.js(() => { const f = document.querySelector('.film'), r = document.querySelector('.weglengte').offsetHeight / 8; scrollTo({ top: f.getBoundingClientRect().top + scrollY - 66 + 2 * r, behavior: 'instant' }); }); await slaap(3500); await p.foto('2-plagen'); await p.keur('plagen');
+    await p.houd('.film .ta .kaart', 3, '3-vast'); await p.foto('4-los'); if (!await p.js(() => !!document.querySelector('.film .kaart.gelezen'))) fout('kaart vasthouden werkt niet'); if (await p.js(() => String(getSelection()).length)) fout('tekst geselecteerd');
+    await p.tik('.bediening button', 'Verder'); await slaap(2500); console.log('na Verder', (await s()).join()); await p.foto('5-verder');
+  },
+  async ring(p) {
+    await p.naar('voor-stellen.html'); await p.js(zoek, '.plekken'); await slaap(3500); await p.foto('1-ring'); const voor = () => p.js(() => document.querySelector('.plekken .voor')?.dataset.plek), v = await p.vak('.plekken'), a = await voor();
+    await p.sleep(v.vw * .5 + 60, v.y, v.vw * .5 - 80, v.y, { snel: 500, na: 3000 }); const b = await voor(); console.log('ring', a, 'wordt', b); await p.foto('2-gedraaid'); if (a === b) fout('ring draait niet');
+    const y = await p.js(() => scrollY); await p.sleep(v.vw * .5, v.y + 60, v.vw * .5, v.y - 60, { snel: 700 }); if (await p.js(() => scrollY) <= y) fout('over de ring vegen schuift de pagina niet');
+    await p.js(zoek, '.plekken'); await slaap(800); await p.tik('.plekken .voor'); await slaap(1500); await p.foto('3-gekozen'); if (!await p.js(() => !!document.querySelector('.plekken [aria-pressed=true]'))) fout('kaart kiezen werkt niet');
+    await p.js(zoek, '[data-klaar]'); await slaap(500); await p.tik('[data-klaar]'); await slaap(4000); await p.foto('4-klaar'); await p.keur('ring');
+  },
+  async toetsenbord(p) {
+    for (const l of [false, true]) { const k = l ? 'lig' : 'sta'; if (l) await p.draai(true); await p.naar('samen.html'); await slaap(1500); await p.foto(k + '-1-start'); await p.keur(k + ' start');
+      await p.tik('#naam'); await slaap(2500); await p.foto(k + '-2-toetsenbord'); await p.keur(k + ' toetsenbord'); const v = await p.vak('#naam'), g = await p.vak('form .goud'); console.log(k, 'veld', JSON.stringify(v), 'knop', JSON.stringify(g)); if (await p.js(() => document.activeElement?.id) !== 'naam') fout(k, 'veld krijgt geen invoer');
+      const o = await p.js(() => visualViewport.offsetTop); if (v.o > v.vh || v.y < o) fout(k, 'naamveld achter het toetsenbord'); }
+  },
+  async liggend(p) {
+    await p.draai(true); await p.naar('voor-stellen.html'); await slaap(1500); await p.foto('1-begin'); await p.keur('begin');
+    for (const i of [0, 2, 7]) { await p.js(i => { const f = document.querySelector('.film'), r = document.querySelector('.weglengte').offsetHeight / 8; scrollTo({ top: f.getBoundingClientRect().top + scrollY - 66 + i * r, behavior: 'instant' }); }, i); await slaap(4000); await p.foto('2-stap' + i); await p.keur('stap ' + i); }
+    await p.js(zoek, '.plekken'); await slaap(2500); await p.foto('3-ring'); await p.naar('samen.html'); await slaap(1500); await p.foto('4-spel'); await p.keur('spel');
+  }
+};
+(async () => {
+  const [deel, soort] = process.argv.slice(2), p = await iphone(deel, soort, 8101);
+  try { await p.klaarzetten(); await delen[deel](p); } catch (e) { fout(deel, e.message.slice(0, 400)); await p.foto('stop'); }
+  klaar();
+})().catch(e => { console.log('STOP', e.stack.slice(0, 1500)); process.exit(1); });

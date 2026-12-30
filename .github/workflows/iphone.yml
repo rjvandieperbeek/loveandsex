@@ -1,4 +1,5 @@
-# Speelt de uitleg en het koppelspel na in Safari op nagebootste iPhones. Zet niets online en gebruikt geen geheimen.
+# Test de uitleg en het koppelspel met echte aanrakingen in Safari op nagebootste iPhones. Zet niets online en gebruikt geen geheimen.
+# Starten: tabblad Actions, "Test op iPhone", Run workflow. Duurt ongeveer een kwartier.
 name: Test op iPhone
 
 on:
@@ -15,21 +16,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  uitleg:
-    runs-on: macos-26
-    timeout-minutes: 60
+  test:
+    name: ${{ matrix.deel }}
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { naam: klein, toestel: iPhone-SE-3rd-generation }
-          - { naam: gewoon, toestel: iPhone-17 }
-          - { naam: groot, toestel: iPhone-17-Pro-Max }
+          - { deel: rits, toestel: iPhone-17-Pro-Max, mac: macos-26 }
+          - { deel: vegen, toestel: iPhone-17, mac: macos-26 }
+          - { deel: ring, toestel: iPhone-SE-3rd-generation, mac: macos-26 }
+          - { deel: toetsenbord, toestel: iPhone-SE-3rd-generation, mac: macos-15 }
+          - { deel: liggend, toestel: iPhone-17, mac: macos-15 }
+    env:
+      DEVELOPER_DIR: ${{ matrix.mac == 'macos-15' && '/Applications/Xcode_26.3.app/Contents/Developer' || '/Applications/Xcode_26.6.app/Contents/Developer' }}
     steps:
       - uses: actions/checkout@v5
-      - run: .github/tests/iphone/start.sh uitleg
-      - run: node .github/tests/iphone/uitleg.js ${{ matrix.naam }} ${{ matrix.toestel }}
-        env: { MINUTEN: 16 }
-        timeout-minutes: 20
+      - run: .github/tests/iphone/start.sh ${{ matrix.deel }}
+      - run: node .github/tests/iphone/test.js ${{ matrix.deel }} ${{ matrix.toestel }}
+        timeout-minutes: 30
       - if: always()
         run: .github/tests/iphone/beelden.sh
