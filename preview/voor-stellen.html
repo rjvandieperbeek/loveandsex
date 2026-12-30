@@ -10,10 +10,11 @@
 <meta name="description" content="Zo werkt Avond voor drie: een spel voor stellen, ieder op je eigen telefoon, met Romy als gastvrouw.">
 <meta name="theme-color" content="#0b1a13">
 <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-<link rel="stylesheet" href="uitleg/uitleg.css?v=20261229a">
+<link rel="stylesheet" href="uitleg/uitleg.css?v=20261230a">
 <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/icoon-180.png">
 <link rel="stylesheet" href="menu.css?v=1">
+<link rel="stylesheet" href="uitleg/rits.css?v=20261230a">
 </head>
 <body>
 <header class="top"><div class="vak">
@@ -22,17 +23,16 @@
 </div></header>
 
 <main>
-<section class="deur"><div class="vak">
+<section class="deur"><div class="vak plak">
   <div class="zeg">
-    <h1>Twee telefoons. Eén bank. En Romy.</h1>
+    <h1>Twee telefoons. <span class="bij">Eén bank. En Romy.</span></h1>
     <p class="lood">Avond voor drie is een spel voor stellen. Romy fluistert jou iets in, en je partner iets anders. Wat er daarna gebeurt, is van jullie.</p>
     <div class="knoppen"><a class="goud" href="#avond">Kijk op allebei de telefoons</a></div>
     <p class="stil">De eerste ronde is gratis en zonder account. Romy is een verzonnen AI-personage.</p>
   </div>
-  <div class="opening dicht" id="opening"><canvas class="stralen" aria-hidden="true"></canvas>
-    <img class="romy" src="images/avond/romy-sleutel-ruimte.webp" alt=""><img class="romy lijf" src="images/avond/romy-sleutel-lijf.webp" alt="Romy staat met een sleutel in de deuropening">
-    <img class="hout" src="images/kamers/deur-1.webp" alt=""><img class="hout" src="images/kamers/deur-2.webp" alt=""><img class="hout" src="images/kamers/deur-3.webp" alt=""><img class="hout" src="images/kamers/deur-4.webp" alt=""><img class="hout nu" src="images/kamers/deur-5.webp" alt="">
-  </div>
+  <div class="kamer" id="kamer" aria-hidden="true"><div class="licht"></div><img class="wie" src="images/avond/romy-sleutel-lijf.webp" alt=""><p class="kom">“Daar zijn jullie. Kom binnen.”</p></div>
+  <canvas class="stof" aria-hidden="true"></canvas>
+  <button type="button" class="trekker" aria-label="Trek de rits open"><svg viewBox="0 0 80 190" aria-hidden="true"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#7a4d20"/><stop offset=".22" stop-color="#f7dca2"/><stop offset=".42" stop-color="#c28a45"/><stop offset=".62" stop-color="#fff1cc"/><stop offset=".82" stop-color="#b57a37"/><stop offset="1" stop-color="#5f3a17"/></linearGradient></defs><path fill="url(#g1)" stroke="#5a3716" d="M14 6h52l-7 34c-1 8-8 12-19 12s-18-4-19-12Z"/><path fill="#8d5c28" d="M32 14h16v26c0 4-3 6-8 6s-8-2-8-6Z"/><path fill="none" stroke="url(#g1)" stroke-width="7" d="M40 34v26"/><path fill="url(#g1)" stroke="#5a3716" fill-rule="evenodd" d="M27 58h26c6 0 9 4 9 10l6 88c1 18-10 28-28 28s-29-10-28-28l6-88c0-6 3-10 9-10Zm13 62c-10-9-19-14-19-24 0-6 4-10 9-10 4 0 8 2 10 7 2-5 6-7 10-7 5 0 9 4 9 10 0 10-9 15-19 24Z"/></svg></button>
 </div></section>
 
 <section class="film" id="avond" data-s="0" data-b="0"><div class="vast">
@@ -88,6 +88,7 @@
 <script src="companions-data.js?v=20261225a"></script>
 <script src="app.js?v=20261229a"></script>
 <script src="plek.js?v=20261225a"></script>
-<script src="uitleg/uitleg.js?v=20261227c"></script>
+<script src="uitleg/uitleg.js?v=20261230a"></script>
+<script src="uitleg/rits.js?v=20261230a"></script>
 </body>
 </html>
