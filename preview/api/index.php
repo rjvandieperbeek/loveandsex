@@ -44,14 +44,36 @@ function new_pass(array $in, string $key, string $email): string
     return $pass;
 }
 
+/* Wat er met de vonken gebeurde, nieuwste eerst: gekocht (met het bedrag van de bestelling) of gebruikt (per dag bij elkaar), en gekochte avonden. */
+function overview(int $user): array
+{
+    $list = run("SELECT CAST(SUM(amount) AS SIGNED) AS aantal, MAX(reason) AS wat, MAX(kind) AS soort, MAX(created_at) AS op, MAX(ref) AS ref FROM las_credits WHERE user_id = ?
+        GROUP BY IF(reason = 'Berichten', CONCAT('dag', FLOOR(created_at / 86400)), id) HAVING aantal <> 0 ORDER BY op DESC, MAX(id) DESC LIMIT 50", [$user])->fetchAll();
+    $orders = [];
+    foreach (run("SELECT provider, ref, cents, monthly, test, wat, paid_at FROM las_orders WHERE user_id = ? AND state = 'betaald' ORDER BY id DESC LIMIT 100", [$user])->fetchAll() as $o) {
+        $paid = ['centen' => (int) $o['cents'], 'maand' => (bool) $o['monthly'], 'test' => (bool) $o['test']];
+        $orders["{$o['provider']}:{$o['ref']}"] = $paid;
+        if ($o['wat'] === 'avond') {
+            $list[] = ['aantal' => 0, 'wat' => 'Avond voor drie', 'soort' => 'betaald', 'op' => (int) $o['paid_at'], 'ref' => "{$o['provider']}:{$o['ref']}"];
+        }
+    }
+    usort($list, fn ($a, $b) => $b['op'] <=> $a['op']);
+    return array_map(function ($row) use ($orders) {
+        $paid = $orders[$row['ref'] ?? ''] ?? null;
+        unset($row['ref']);
+        return $row + ['betaald' => $paid];
+    }, $list);
+}
+
 function profile(array $u): array
 {
     return [
         'naam' => $u['name'], 'mail' => $u['email'], 'avond' => $u['mood'], 'deur' => $u['door'], 'sinds' => (int) $u['created_at'],
         'leeftijd' => $u['age_checked_at'] !== null, 'onthoud' => $u['remember_at'] !== null, 'credits' => balance((int) $u['id']), 'gratis' => balance((int) $u['id'], 'gratis'), 'ai' => ai_info($u), 'betalen' => pay_info($u), 'avonden' => evenings((int) $u['id']),
         'gesprekken' => run('SELECT companion AS id, messages AS berichten, last_at AS laatst FROM las_contacts WHERE user_id = ? ORDER BY last_at DESC', [$u['id']])->fetchAll(),
-        'overzicht' => run("SELECT CAST(SUM(amount) AS SIGNED) AS aantal, MAX(reason) AS wat, MAX(created_at) AS op FROM las_credits WHERE user_id = ?
-            GROUP BY IF(reason = 'Berichten', CONCAT('dag', FLOOR(created_at / 86400)), id) HAVING aantal <> 0 ORDER BY op DESC, MAX(id) DESC LIMIT 50", [$u['id']])->fetchAll(),
+        'weken_aan' => $u['remember_at'] !== null && $u['weken_at'] !== null,
+        'weken' => run('SELECT companion AS id, week, messages AS berichten FROM las_weken WHERE user_id = ? AND week >= ? ORDER BY week', [$u['id'], monday(WEKEN - 1)])->fetchAll(),
+        'overzicht' => overview((int) $u['id']),
     ];
 }
 
@@ -202,6 +224,37 @@ function forgot(array $in): never
         "Hoi,\n\nMet deze link kies je een nieuw wachtwoord:\n\n" . link_to("herstel=$token" . purchase($in)) . "\n\nDe link werkt een uur. Heb jij dit niet aangevraagd? Dan verandert er niets.\n") : null);
 }
 
+/* Inloggen zonder wachtwoord: een link per mail die een half uur en maar een keer werkt. Het antwoord is altijd hetzelfde, ook bij een onbekend adres. */
+function mail_login(array $in): never
+{
+    limit('forgot', ip(), 10, 3600);
+    $email = email($in);
+    limit('mail', $email, 5, 3600);
+    $u = find_user($email);
+    $purchase = purchase($in);
+    if ($u && !$u['confirmed_at']) {
+        $token = make_token((int) $u['id'], 'confirm', 86400);
+        answer(['ok' => true], 200, fn () => mail_confirm($email, $token, $purchase));
+    }
+    $token = $u ? make_token((int) $u['id'], 'login', 1800) : null;
+    answer(['ok' => true], 200, $token ? fn () => send_mail($email, 'Je sleutel voor vanavond',
+        "Hoi,\n\nMet deze link log je in zonder wachtwoord:\n\n" . link_to("inloglink=$token$purchase") . "\n\nDe link werkt een half uur en maar een keer. Heb jij dit niet aangevraagd? Dan hoef je niets te doen. Stuur de link niet door: wie hem heeft, kan in je account.\n") : null);
+}
+
+/* De link logt pas in na een klik op de knop. Zo maakt een mailprogramma dat links alvast opent hem niet op. */
+function use_login(array $in): never
+{
+    limit('token', ip(), 30, 900);
+    $token = text($in, 'token');
+    $u = read_token($token, 'login');
+    if (run("DELETE FROM las_tokens WHERE hash = ? AND kind = 'login'", [hashed($token)])->rowCount() !== 1) {
+        throw new Refused(410, 'token', 'Deze link is verlopen of al gebruikt.');
+    }
+    clean_up();
+    start_session((int) $u['id'], ($in['blijf'] ?? false) === true);
+    answer(['ok' => true, 'ik' => profile($u)]);
+}
+
 function reset_pass(array $in): never
 {
     limit('token', ip(), 30, 900);
@@ -242,6 +295,9 @@ function seen(array $in): never
     if ($u['remember_at'] !== null) {
         limit('seen', (string) $u['id'], 600, 3600);
         run('INSERT INTO las_contacts VALUES (?, ?, 1, ?) ON DUPLICATE KEY UPDATE messages = messages + 1, last_at = VALUES(last_at)', [$u['id'], $id, time()]);
+        if ($u['weken_at'] !== null) {
+            run('INSERT INTO las_weken VALUES (?, ?, ?, 1) ON DUPLICATE KEY UPDATE messages = messages + 1', [$u['id'], $id, monday()]);
+        }
     }
     answer(['ok' => true]);
 }
@@ -257,9 +313,11 @@ function remember(array $in): never
 {
     $u = user();
     $on = ($in['onthoud'] ?? false) === true;
-    run('UPDATE las_users SET remember_at = ? WHERE id = ?', [$on ? time() : null, $u['id']]);
+    $now = $on ? time() : null;
+    run('UPDATE las_users SET remember_at = ?, weken_at = ? WHERE id = ?', [$on ? $u['remember_at'] ?? $now : null, $now, $u['id']]);
     if (!$on) {
         run('DELETE FROM las_contacts WHERE user_id = ?', [$u['id']]);
+        run('DELETE FROM las_weken WHERE user_id = ?', [$u['id']]);
     }
     answer(['ok' => true, 'ik' => profile(user())]);
 }
@@ -283,8 +341,9 @@ function export(): never
     answer(['ok' => true, 'gegevens' => [
         'naam' => $u['name'], 'emailadres' => $u['email'], 'stemming' => $u['mood'], 'deur' => $u['door'],
         'account_gemaakt' => $day($u['created_at']), 'emailadres_bevestigd' => $day($u['confirmed_at']), 'laatst_ingelogd' => $day($u['last_login']),
-        'bevestigd_18_plus' => $day($u['adult_at']), 'leeftijd_gecontroleerd' => $day($u['age_checked_at']), 'voorwaarden_versie' => $u['terms'], 'onthoud_gesprekken_sinds' => $day($u['remember_at']), 'toestemming_ai' => $u['ai_ok'],
+        'bevestigd_18_plus' => $day($u['adult_at']), 'leeftijd_gecontroleerd' => $day($u['age_checked_at']), 'voorwaarden_versie' => $u['terms'], 'onthoud_gesprekken_sinds' => $day($u['remember_at']), 'berichten_per_week_sinds' => $day($u['weken_at']), 'toestemming_ai' => $u['ai_ok'],
         'gesprekken' => array_map(fn ($c) => ['met' => $c['id'], 'aantal_berichten' => $c['berichten'], 'laatste' => $day($c['laatst'])], $p['gesprekken']),
+        'berichten_per_week' => array_map(fn ($c) => ['met' => $c['id'], 'week_vanaf' => $c['week'], 'aantal_berichten' => $c['berichten']], $p['weken']),
         'vonken' => $p['credits'], 'waarvan_gratis' => $p['gratis'],
         'vonkenoverzicht' => array_map(fn ($c) => ['aantal' => $c['aantal'], 'wat' => $c['wat'], 'op' => $day($c['op'])], $p['overzicht']),
         'avonden_voor_drie' => array_map(fn ($a) => ['met' => $a['wie'], 'hoe' => $a['hoe'], 'sinds' => $day($a['sinds'])], $p['avonden']),
@@ -319,6 +378,8 @@ try {
         'login' => login($in),
         'age' => age($in),
         'forgot' => forgot($in),
+        'inloglink' => mail_login($in),
+        'linklogin' => use_login($in),
         'reset' => reset_pass($in),
         'logout' => logout(),
         'me' => me(),

@@ -81,7 +81,7 @@ window.LAS_KASSA = (() => {
           <p class="som"><span>${o.avond ? "Alle rondes<small>Voor jullie samen, zo vaak je wilt</small>" : `${nf.format(o.n)} vonken${o.monthly ? ", elke maand" : ""}<small>1 vonk = 1 bericht dat je zelf typt</small>`}</span><span><strong>${euro(o.price)}</strong> <small>${o.monthly ? "per maand" : "één keer"}</small></span></p>
           ${o.avond || !o.live ? "" : `<p class="live">${o.live}</p>`}
           <div class="venster"></div>
-          <label class="akkoord"><input type="checkbox" id="kassa-akkoord"><span>${o.avond ? "Zet onze avond meteen klaar. Ik weet dat ik hem daarna niet meer kan teruggeven." : "Zet mijn vonken meteen klaar. Ik weet dat ik ze daarna niet meer kan teruggeven."}${o.monthly ? ` Er gaat elke maand ${euro(o.price)} af tot ik opzeg, en dat kan altijd op mijn profiel.` : ""}</span></label>
+          <label class="akkoord"><input type="checkbox" id="kassa-akkoord"><span>${o.avond ? "Zet onze avond meteen klaar. Ik weet dat ik hem daarna niet meer kan teruggeven." : "Zet mijn vonken meteen klaar. Ik weet dat ik ze daarna niet meer kan teruggeven."}${o.monthly ? ` Er gaat elke maand ${euro(o.price)} af tot ik opzeg, en dat kan altijd in mijn account.` : ""}</span></label>
           <div class="voet"><p class="melding" role="alert"></p><button class="btn gold betaal koud">Betaal ${euro(o.price)}${per}</button></div>
           <p class="klein">${o.rest ? `${o.rest} ` : ""}Je betaling loopt via Stripe. Wij zien je kaart- en bankgegevens niet.</p>
         </form>
@@ -89,7 +89,7 @@ window.LAS_KASSA = (() => {
           ${o.avond ? "" : '<p class="teller" aria-hidden="true">0</p>'}
           <h1 tabindex="-1">${o.avond ? "De avond is van jullie" : "vonken voor jou"}</h1>
           <p class="wat" role="status"></p>
-          <div class="na"><button type="button" class="btn gold praat">${o.avond ? "Speel verder" : `Praat met ${o.who.name}`}</button><button type="button" class="btn line verder">${o.avond ? "Naar mijn profiel" : "Bekijk mijn vonken"}</button></div>
+          <div class="na"><button type="button" class="btn gold praat">${o.avond ? "Speel verder" : `Praat met ${o.who.name}`}</button><button type="button" class="btn line verder">${o.avond ? "Naar mijn account" : "Bekijk mijn vonken"}</button></div>
         </div>
       </div><canvas class="vonken" aria-hidden="true"></canvas>`;
     const $ = (s) => root.querySelector(s);
@@ -111,7 +111,7 @@ window.LAS_KASSA = (() => {
         if (k > o.n * .12 && root.dataset.stap !== "aan") step("aan");
       });
       $(".zin").textContent = HALLO[o.avond ? "avond" : o.who.id];
-      $(".dank .wat").textContent = `${o.proef ? "Zo ziet het er straks uit na een echte betaling. " : o.test ? "Testbetaling gelukt, er is geen echt geld afgeschreven. " : `${euro(o.price)}${per} betaald. `}${o.avond ? "Hij blijft op je profiel staan." : start > 0 ? `Samen met wat je al had, zijn het er nu ${nf.format(have)}.` : `Ze staan op je account.`}`;
+      $(".dank .wat").textContent = `${o.proef ? "Zo ziet het er straks uit na een echte betaling. " : o.test ? "Testbetaling gelukt, er is geen echt geld afgeschreven. " : `${euro(o.price)}${per} betaald. `}${o.avond ? "Hij blijft in je account staan." : start > 0 ? `Samen met wat je al had, zijn het er nu ${nf.format(have)}.` : `Ze staan op je account.`}`;
       step("klaar");
     };
 

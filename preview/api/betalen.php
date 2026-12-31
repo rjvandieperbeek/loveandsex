@@ -41,7 +41,7 @@ function check_max(array $u, int $cents): void
 {
     $max = (int) $u['pay_max'] * 100;
     if ($max && spent((int) $u['id']) + $cents > $max) {
-        throw new Refused(409, 'maximum', 'Dit gaat over het maximum dat je zelf per maand hebt gekozen. Je kunt het aanpassen op je profiel.');
+        throw new Refused(409, 'maximum', 'Dit gaat over het maximum dat je zelf per maand hebt gekozen. Je kunt het aanpassen in je account, bij Vonken.');
     }
 }
 
@@ -52,7 +52,7 @@ function buy(array $in): never
     $what = 'vonken';
     if (($in['avond'] ?? false) === true) {
         if (owns_evening((int) $u['id'])) {
-            throw new Refused(409, 'bezit', 'Deze avond is al van jullie. Je vindt hem op je profiel.');
+            throw new Refused(409, 'bezit', 'Deze avond is al van jullie. Je vindt hem in je account.');
         }
         [$what, $pack, $credits, $cents, $monthly] = ['avond', null, 0, AVOND_CENTEN, false];
     } elseif (is_int($in['bedrag'] ?? null)) {
@@ -69,7 +69,7 @@ function buy(array $in): never
         [$credits, $cents, $monthly] = PAKKETTEN[$pack];
     }
     if ($monthly && subscription((int) $u['id'])) {
-        throw new Refused(409, 'abo', 'Je hebt al een maandpakket. Zeg dat eerst op, op je profiel.');
+        throw new Refused(409, 'abo', 'Je hebt al een maandpakket. Zeg dat eerst op, in je account bij Vonken.');
     }
     check_max($u, $cents);
     if (!$mode) {
@@ -107,10 +107,10 @@ function agree_order(array $in): never
         throw new Refused(409, 'bestelling', 'Deze bestelling is al afgerond.');
     }
     if ($order['monthly'] && subscription((int) $u['id'])) {
-        throw new Refused(409, 'abo', 'Je hebt al een maandpakket. Zeg dat eerst op, op je profiel.');
+        throw new Refused(409, 'abo', 'Je hebt al een maandpakket. Zeg dat eerst op, in je account bij Vonken.');
     }
     if ($order['wat'] === 'avond' && owns_evening((int) $u['id'])) {
-        throw new Refused(409, 'bezit', 'Deze avond is al van jullie. Je vindt hem op je profiel.');
+        throw new Refused(409, 'bezit', 'Deze avond is al van jullie. Je vindt hem in je account.');
     }
     check_max($u, (int) $order['cents']);
     run('UPDATE las_orders SET agreed_at = ? WHERE nr = ?', [time(), $order['nr']]);
@@ -157,8 +157,8 @@ function settle_order(array $order): string
         $email = run('SELECT email FROM las_users WHERE id = ?', [$user])->fetchColumn();
         $euro = '€ ' . number_format($order['cents'] / 100, 2, ',', '.');
         send_mail((string) $email, 'Je bestelling', "Hoi,\n\n" . ($order['test'] ? "DIT WAS EEN TEST. Er is geen echt geld afgeschreven.\n\n" : '')
-            . ($evening ? "Je kocht een avond voor $euro. Hij staat op je profiel, en jullie kunnen hem zo vaak spelen als je wilt.\n\n" : "Je kocht {$order['credits']} vonken voor $euro" . ($order['monthly'] ? ' per maand' : '') . ". Ze staan op je account.\n\n")
-            . ($order['monthly'] ? "Elke maand krijg je nieuwe vonken, tot je opzegt. Opzeggen doe je op je profiel:\n" . page_url('dashboard.html#profiel') . "\n\n" : '')
+            . ($evening ? "Je kocht een avond voor $euro. Hij staat in je account, en jullie kunnen hem zo vaak spelen als je wilt.\n\n" : "Je kocht {$order['credits']} vonken voor $euro" . ($order['monthly'] ? ' per maand' : '') . ". Ze staan op je account.\n\n")
+            . ($order['monthly'] ? "Elke maand krijg je nieuwe vonken, tot je opzegt. Opzeggen doe je in je account, bij Vonken:\n" . page_url('dashboard.html#vonken') . "\n\n" : '')
             . "Je vroeg ons om " . ($evening ? 'de avond meteen klaar te zetten en weet dat je hem' : 'de vonken meteen klaar te zetten en weet dat je ze') . " daarna niet meer kunt teruggeven.\n\nBestelnummer: {$order['nr']}\nVragen? Mail info@loveandsex.nl.\n");
     }
     return 'betaald';

@@ -10,6 +10,7 @@ const COOKIE_PATH = '/preview/';
 const TERMS = '2026-12-24';
 const OPENING_WACHT = 7 * 86400; /* zo lang kun je een inschrijving bevestigen */
 const TABLE = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+const WEKEN = 12; /* zo veel weken laten we zien; wat ouder is, verdwijnt */
 const COMPANIONS = ['sophie', 'romy', 'malik', 'amara', 'ravi', 'yuna', 'mateo', 'samira'];
 const MOODS = ['verras', 'rust', 'spanning', 'lachen'];
 
@@ -126,7 +127,7 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
-        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 8) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 9) {
             upgrade($db);
         }
         return;
@@ -165,7 +166,8 @@ function schema(PDO $db): void
    Versie 5: bestellingen en abonnementen. Wist iemand het account, dan blijft de bestelling zonder naam staan voor de boekhouding.
    Versie 6: de lijst voor de opening, van de openbare pagina. Staat los van de accounts.
    Versie 7: Avond voor drie (samen.php): de lopende avonden, welke avond iemand heeft gekocht, en de knop voor ronde 4.
-   Versie 8: de kaarten die de eigenaar zelf maakt (kaartenbeheer.php). */
+   Versie 8: de kaarten die de eigenaar zelf maakt (kaartenbeheer.php).
+   Versie 9: berichten per week, voor de balkjes bij Ontmoetingen. weken_at is de toestemming daarvoor; wie alleen de oude telling aanzette, wordt niet per week geteld. */
 function upgrade(PDO $db): void
 {
     $columns = function (string $table, array $list) use ($db) {
@@ -218,7 +220,11 @@ function upgrade(PDO $db): void
     $db->exec('CREATE TABLE IF NOT EXISTS las_kaarten (
         code VARCHAR(16) PRIMARY KEY, ronde VARCHAR(8) NOT NULL, stapel VARCHAR(8) NOT NULL, velden TEXT NOT NULL, teken VARCHAR(8) NOT NULL,
         weg TINYINT NOT NULL, created_at BIGINT NOT NULL)' . TABLE);
-    $db->exec('INSERT INTO las_meta (version) VALUES (8)');
+    $columns('las_users', ['weken_at BIGINT NULL']);
+    $db->exec('CREATE TABLE IF NOT EXISTS las_weken (
+        user_id INT UNSIGNED NOT NULL, companion VARCHAR(16) NOT NULL, week DATE NOT NULL, messages INT UNSIGNED NOT NULL,
+        PRIMARY KEY (user_id, companion, week), INDEX (week), FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)' . TABLE);
+    $db->exec('INSERT INTO las_meta (version) VALUES (9)');
 }
 
 function run(string $sql, array $values = []): PDOStatement
@@ -360,6 +366,12 @@ function read_token(string $token, string $kind): array
     return $user;
 }
 
+/* De maandag van deze week, of van zo veel weken terug. */
+function monday(int $back = 0): string
+{
+    return (new DateTimeImmutable('monday this week', new DateTimeZone('Europe/Amsterdam')))->modify("-$back weeks")->format('Y-m-d');
+}
+
 function clean_up(): void
 {
     $now = time();
@@ -371,6 +383,7 @@ function clean_up(): void
     run("DELETE FROM las_orders WHERE state IN ('open', 'mislukt') AND created_at < ?", [$now - 30 * 86400]);
     run('DELETE FROM las_users WHERE confirmed_at IS NULL AND created_at < ?', [$now - 2 * 86400]);
     run('DELETE FROM las_avonden WHERE op < ?', [$now - 2 * 86400]);
+    run('DELETE FROM las_weken WHERE week < ?', [monday(WEKEN - 1)]);
     run('DELETE FROM las_opening WHERE confirmed_at IS NULL AND asked_at < ?', [$now - OPENING_WACHT]);
 }
 

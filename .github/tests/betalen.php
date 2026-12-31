@@ -101,6 +101,7 @@ check('tien keer nagevraagd, één keer 200 vonken', $r['stand'] === 'betaald' &
 check('één mail', count(mails()) === $n + 1 && str_contains(mails()[$n][2], 'DIT WAS EEN TEST') && str_contains(mails()[$n][2], '9,99'));
 check('testvonken zijn gratis vonken: geen AI-geld in het potje', $r['ik']['gratis'] === 200 && (int) $one("SELECT rest FROM las_ai_pot WHERE naam = 'betaald'") === 0);
 check('uitgaven bijgehouden', $r['ik']['betalen']['uitgegeven'] === 999);
+check('overzicht toont het bedrag van de testbetaling', ($k = $r['ik']['overzicht'][0])['aantal'] === 200 && $k['betaald'] === ['centen' => 999, 'maand' => false, 'test' => true] && !isset($k['ref']), $k);
 
 echo "\nMaximum\n";
 check('boven het eigen maximum', $a->post('koop', ['bedrag' => 21])['error'] === 'maximum' && ($a->post('koop', ['bedrag' => 20])['ok'] ?? false));
