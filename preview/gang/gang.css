@@ -151,3 +151,4 @@ body[data-v=vonken] .sluier{background:linear-gradient(180deg,rgba(8,2,3,.4),tra
 
 /* Wat Sophie van je weet */
 .weetlijst{list-style:none;margin:20px 0 0;padding:0}.weetlijst li{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;border-bottom:1px solid var(--lijn)}.weetlijst span{font:400 clamp(19px,2vw,24px)/1.3 "Playfair Display",Georgia,serif;color:var(--goud)}.smaller .weetlijst .lijnknop{margin:0;min-height:46px;padding:0 18px;flex:none}#weet .zet{margin-top:0;border-top:0}#weet{scroll-margin-top:80px}
+.weetwie{margin:34px 0 0;font:600 1.02rem/1.3 "DM Sans",system-ui,sans-serif;letter-spacing:0}.weetwie+.weetlijst{margin-top:0}

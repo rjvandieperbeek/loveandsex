@@ -7,6 +7,7 @@
 "denkt": "Romy verzint iets brutaals",
 "rustig": "Prima. Handen op de bar, tempo omlaag. Jij zegt waar we het over hebben.",
 "groet": {"plagend":"Daar heb je de verliezer van de vorige keer. Revanche?","ondeugend":"Deur dicht, jij. Ik heb de hele dag slechte ideeën verzameld en ze gaan allemaal over jou."},
+"morgen": true,
 "plekken": {
 "markt": {
   "foto":"romy-munt","gx":0.5,"gy":0.29,"naam":"op de antiekmarkt, laatste zon","tijd":1062,"tint":"#55511f","weer":"stof","geluid":"bar","licht":"96% 6%",
@@ -15,10 +16,14 @@
       ["Links.","Leeg. Rechts ook, trouwens. Voel eens in je eigen jaszak.",{"m":{"truc":"erin"},"weet":"Je trapte in haar munttruc."}],
       ["Rechts.","Leeg. Links ook, trouwens. Voel eens in je eigen jaszak.",{"m":{"truc":"erin"},"weet":"Je trapte in haar munttruc."}],
       ["Ze zijn allebei leeg.","Nou zeg. Dat raadt nooit iemand. Nu moet ik je wel meenemen, anders vertel je het door.",{"m":{"truc":"door"},"weet":"Je doorzag haar munttruc."}] ] },
+    { "eens": "kruk", "al": [["kruk", "aan", "Je kruk bij de bar is al vrijgehouden, dus dat vraag ik je niet nog eens."], ["kruk", "hoek", "Je donkere hoekje is vrij. Ik heb er niemand laten zitten, ook niet toen ze het netjes vroegen."], ["kruk", "deur", "Je plek met zicht op de deur is vrij. Ik keek zelf ook de hele tijd naar die deur."]], "zeg": "Voor ik je straks in mijn bar binnenlaat: waar ga jij zitten?", "a": [
+      ["Aan de bar, recht voor jou.", "Op de eerste rij dus. Dan zie je ook hoe ik valsspeel. Of je denkt dat je het ziet.", {"m": {"kruk": "aan"}, "bewaar": "kruk.aan"}],
+      ["In het donkerste hoekje.", "Daar brandt één lampje en het doet het half. Ik kom daar vaker langs dan nodig is.", {"m": {"kruk": "hoek"}, "bewaar": "kruk.hoek"}],
+      ["Waar ik de deur kan zien.", "Voorzichtig type. Of je wacht op iemand. Ik hoop dat ik het ben.", {"m": {"kruk": "deur"}, "bewaar": "kruk.deur"}] ] },
     { "zeg":"Kijk, die eend. Opgezet, één oog, vijftien euro. Geef hem een naam.", "a": [
-      ["Gerard.","Gerard. Perfect. Hij krijgt een eigen kruk. Jij mag staan.",{"m":{"eend":"Gerard"},"weet":"Jij noemde de eend Gerard."}],
-      ["Romy junior.","Brutaal. Al heeft hij wel mijn blik. Die ene dan.",{"m":{"eend":"Romy junior"},"weet":"Jij noemde de eend Romy junior."}],
-      ["Die laten we hier.","Harteloos. Ik koop hem en zeg tegen iedereen dat hij van jou is.",{"m":{"eend":"Jouw eend"},"weet":"Jij wilde de eend laten staan."}] ] },
+      ["Gerard.","Gerard. Perfect. Hij krijgt een eigen kruk. Jij mag staan.",{"m":{"eend":"Gerard"},"weet":"Jij noemde de eend Gerard.","bewaar":"eend.gerard"}],
+      ["Romy junior.","Brutaal. Al heeft hij wel mijn blik. Die ene dan.",{"m":{"eend":"Romy junior"},"weet":"Jij noemde de eend Romy junior.","bewaar":"eend.junior"}],
+      ["Die laten we hier.","Harteloos. Ik koop hem en zeg tegen iedereen dat hij van jou is.",{"m":{"eend":"Jouw eend"},"weet":"Jij wilde de eend laten staan.","bewaar":"eend.laten"}] ] },
     { "zeg":"Je kijkt al tien minuten naar mij en niet naar het servies. Wat wil je weten?", "a": [
       ["Verlies jij weleens?","Niet zo hard. Kom hier, dan krijg je een stukje van het antwoord.",{"stuk":1}],
       ["Of je iemand hebt.","Ja. Een eend, sinds twee minuten. Verder is er plaats."],
@@ -34,13 +39,17 @@
       ["Raad maar.","Iets waarvan jij zegt dat het je eerste is. Zie je? In één keer goed."],
       ["Wat jij drinkt.","Gember, limoen en een slechte beslissing. Twee keer. Komt eraan.",{"weet":"Je drinkt wat zij drinkt."}],
       ["Water. Ik moet op jou letten.","Slim. Eén van ons moet straks nog recht kunnen lopen. Ik word het niet.",{"weet":"Je lette die avond op haar."}] ] },
+    { "zeg": "Voor ik je glas nog eens volschenk: wat moet je morgen?", "a": [
+      ["Gewoon werken.", "Dan schenk ik half in. Zie je, ik kan heel verstandig zijn. Even.", {"m": {"morgen": "werk"}, "bewaar": "morgen.werk"}],
+      ["Niets. Ik ben vrij.", "Zeg dat nooit hardop in een bar. Je bent nu van mij tot sluitingstijd.", {"m": {"morgen": "vrij"}, "bewaar": "morgen.vrij"}],
+      ["Er komt bezoek.", "Bij jou thuis? En je zit hier? Ik voel me gevleid. Heb je wel gestofzuigd?", {"m": {"morgen": "bezoek"}, "bewaar": "morgen.bezoek"}] ] },
     { "zeg":"Nu iets engs. Ogen dicht en niet gluren. Ik zet iets voor je neer.", "a": [
       ["Ze zijn dicht.",null,{"spel":{"soort":"donker","regels":["Je hoort ijs in een glas.","Haar hakken. Om de bar heen, jouw kant op.","Gember. Limoen. En iets wat alleen zij kan zijn.","“Niet schrikken,” zegt ze, vlak bij je oor."],"win":"Je hield ze dicht. Dat was mijn vinger op je onderlip. Het glas staat er al de hele tijd.","verlies":"Betrapt, je gluurde! Nu zie je dus hoe dichtbij ik sta. Eigen schuld.","wint":{"m":{"gluurt":0},"weet":"Je hield je ogen dicht toen ze het vroeg."},"verliest":{"m":{"gluurt":1},"weet":"Je gluurt."}}}],
       ["Proef jij eerst.","Goed. Nu smaakt mijn mond naar gember en limoen. Zoek zelf maar uit hoe je dat controleert."] ] },
     { "zeg":[["truc","door","Jij had vanmiddag mijn munt door. Dat zit me nog steeds dwars. "],["truc","erin","Je trapte vanmiddag in mijn munttruc, en toch ben je er nog. "],["gluurt",1,"En je gluurt. "],"Zeg eens eerlijk: wat denk je van mij?"], "a": [
-      ["Dat je valsspeelt als je iets wilt.","Wie heeft je dat verteld? Hou op. Hier, neem dit, en kijk de andere kant op.",{"stuk":1}],
-      ["Dat je minder stoer bent dan je doet.","Zeg dat nog eens en je krijgt geen olijven meer. Zachter. En iets dichterbij.",{"weet":"Je vindt haar minder stoer dan ze doet."}],
-      ["Dat ik hier voorlopig blijf.","Mooi. Die kruk is vanaf nu van jou. Ik laat je naam er niet in zetten. Nog niet."] ] } ],
+      ["Dat je valsspeelt als je iets wilt.","Wie heeft je dat verteld? Hou op. Hier, neem dit, en kijk de andere kant op.",{"stuk":1,"bewaar":"denk.vals"}],
+      ["Dat je minder stoer bent dan je doet.","Zeg dat nog eens en je krijgt geen olijven meer. Zachter. En iets dichterbij.",{"weet":"Je vindt haar minder stoer dan ze doet.","bewaar":"denk.stoer"}],
+      ["Dat ik hier voorlopig blijf.","Mooi. Die kruk is vanaf nu van jou. Ik laat je naam er niet in zetten. Nog niet.",{"bewaar":"denk.blijf"}] ] } ],
   "geheim": {"toch":"Je kijkt alsof je iets van me wilt weten. Hier. Zeg niet dat ik nooit iets geef.","stuk":"Ik speel alleen vals als ik iets heel graag wil."},
   "standen": {
     "plagend": {

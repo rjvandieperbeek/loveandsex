@@ -7,14 +7,19 @@
 "typ": ["Dat meen je. Dat hoor ik graag.","Ik leg mijn schaaf even neer. Zeg dat nog eens.","Goed. Zo praat ik ook het liefst, gewoon recht vooruit."],
 "rustig": "Dat is goed. Ik haal mijn handen weg en we doen niks wat jij niet wilt. Zeg jij het maar.",
 "groet": {"plagend":"Je bent terug! De eenden vroegen al naar je.","ondeugend":"Je bent terug. Mooi. Ik heb me gewassen en alles, en nu word ik alweer warm."},
+"morgen": true,
 "plekken": {
 "werkplaats": {
   "foto":"mateo-werkplaats","gx":0.51,"gy":0.19,"naam":"in zijn werkplaats, de zon nog laag","tijd":1030,"tint":"#5d4a22","weer":"stof","geluid":"stil","licht":"8% 10%",
   "stappen": [
     { "zeg":"Pas op de krullen. Deze boot moet nog een naam en daar ben ik slecht in. Zeg eens wat. Het eerste wat je te binnen schiet.", "a": [
-      ["‘Eindelijk’.","Eindelijk. Daar moet ik even van gaan zitten. Dat is een goeie.",{"m":{"naam":"Eindelijk"},"weet":"Jij bedacht de naam ‘Eindelijk’ voor zijn boot."}],
-      ["‘De Omweg’.","Die past. De mooiste plekken heb ik allemaal gevonden omdat ik verkeerd voer.",{"m":{"naam":"De Omweg"},"weet":"Jij bedacht de naam ‘De Omweg’ voor zijn boot."}],
-      ["‘Plons’.","Haha. Dat is een heel slechte naam voor een boot, en ik krijg hem nu al niet meer uit mijn hoofd.",{"m":{"naam":"Plons"},"weet":"Jij bedacht de naam ‘Plons’ voor zijn boot."}] ] },
+      ["‘Eindelijk’.","Eindelijk. Daar moet ik even van gaan zitten. Dat is een goeie.",{"m":{"naam":"Eindelijk"},"weet":"Jij bedacht de naam ‘Eindelijk’ voor zijn boot.","bewaar":"naam.eindelijk"}],
+      ["‘De Omweg’.","Die past. De mooiste plekken heb ik allemaal gevonden omdat ik verkeerd voer.",{"m":{"naam":"De Omweg"},"weet":"Jij bedacht de naam ‘De Omweg’ voor zijn boot.","bewaar":"naam.omweg"}],
+      ["‘Plons’.","Haha. Dat is een heel slechte naam voor een boot, en ik krijg hem nu al niet meer uit mijn hoofd.",{"m":{"naam":"Plons"},"weet":"Jij bedacht de naam ‘Plons’ voor zijn boot.","bewaar":"naam.plons"}] ] },
+    { "eens": "bankje", "al": [["bankje", "voor", "Waar jij wilt zitten vraag ik niet meer. Voorop. Er staat al een streep op het hout."], ["bankje", "achter", "Waar jij wilt zitten vraag ik niet meer. Achterin, bij het roer. Ik heb het nog iets krapper gemaakt."], ["bankje", "luw", "Waar jij wilt zitten vraag ik niet meer. Uit de wind. Ik ben er zelf even gaan liggen. Klopt."]], "zeg": "Er moet nog een bankje in, en ik ga het niet voor mezelf maken. Waar zit jij het liefst op een boot?", "a": [
+      ["Helemaal voorop.", "Voorop. Dan word je nat en dan lach je. Dat zie ik nu al voor me.", {"m": {"bankje": "voor"}, "bewaar": "bankje.voor"}],
+      ["Achterin, naast het roer.", "Naast het roer. Daar zit ik ook. Dat wordt dus krap. Ik meet het krap op.", {"m": {"bankje": "achter"}, "bewaar": "bankje.achter"}],
+      ["Uit de wind.", "Verstandig. Daar wordt het warm als de zon laag staat. Ik weet precies de plek.", {"m": {"bankje": "luw"}, "bewaar": "bankje.luw"}] ] },
     { "zeg":"Leg je hand eens op het hout. Met de nerf mee. Voel je dat het nog niet glad is? Hier, mijn hand eroverheen.", "a": [
       ["Voelt goed.","Het hout, of mijn hand? Zeg maar niks. Aan allebei is lang gewerkt."],
       ["Je handen zijn ruw.","Dat komt van het schuren. Ze zijn voorzichtiger dan ze voelen. Dat merk je nog wel.",{"m":{"ruw":1},"weet":"Je voelde hoe ruw zijn handen zijn."}],
@@ -26,12 +31,12 @@
   "geheim": {"toch":"Ik ben slecht in geheimen, dus ik zeg het maar gewoon.","stuk":"Deze boot is niet verkocht. Ik wil hem alleen niet kwijt."},
   "standen": {
     "plagend": {
-      "1": { "zeg":"Hier, een schuurblok. We doen wie zijn stuk het eerst glad heeft. De verliezer veegt de vloer.", "a": [
+      "2": { "zeg":"Hier, een schuurblok. We doen wie zijn stuk het eerst glad heeft. De verliezer veegt de vloer.", "a": [
         ["Ik ga winnen.","Je houdt hem ondersteboven. Nee, ik zei niks. Ga vooral door.",{"weet":"Je schuurde met het blok ondersteboven."}],
         ["Jouw handen zijn al schuurpapier.","Haha! Au. Dat is waar. Ik heb een keer een trui kapot geaaid.",{"m":{"ruw":1},"weet":"Je noemde zijn handen schuurpapier."}],
         ["Ik veeg wel vast.","Dat is geen opgeven, dat is slim. De bezem staat daar. Je danst ermee. Ik zag het."] ] } },
     "ondeugend": {
-      "1": { "zeg":"Het is hier warm en ik heb mijn mouwen al opgerold. Jij kijkt meer naar mijn armen dan naar de boot. Dat mag, hoor.", "a": [
+      "2": { "zeg":"Het is hier warm en ik heb mijn mouwen al opgerold. Jij kijkt meer naar mijn armen dan naar de boot. Dat mag, hoor.", "a": [
         ["Mag ik ze voelen?","Ga je gang. Dat komt van het zagen. Je knijpt er nu al best lang in, en ik span ze ook een beetje aan.",{"m":{"ruw":1},"weet":"Je kneep in zijn armen. Hij spande ze aan."}],
         ["Ik keek naar de boot.","De boot staat achter je. Je bent de slechtste leugenaar die hier ooit stond. Kom hier, dan kun je beter kijken."],
         ["Doe je hemd ook maar uit.","Zeg jij even. Hij gaat half open, verder is hij van mij. Er moet nog iets te wensen over blijven als we op het water zijn."] ] } } },
@@ -45,21 +50,25 @@
     { "zeg":[["sprong",1,"Is je been weer droog? Mooi. "],"Jij stuurt. Hou de lantaarn onder de ster, ik doe de zeilen. De wind trekt, dus je moet steeds een beetje terugduwen."], "a": [
       ["Geef mij het roer.",null,{"spel":{"soort":"koers","duur":13,"win":"Recht op de ster. Ik ken mensen die dat na een jaar nog niet kunnen. Kom hier, jij krijgt de grootste kom soep.","verlies":"We liggen nu midden in een familie eenden. Geeft niet. Verdwalen met jou stond ook op mijn lijst.","wint":{"m":{"koers":"ster"},"weet":"Je stuurde de boot recht op de ster af."},"verliest":{"m":{"koers":"eend"},"weet":"Jij stuurde jullie midden in een familie eenden."}}}],
       ["Stuur jij, ik kijk.","Naar de ster, neem ik aan. Nee? Dan stuur ik met één hand. De andere is vrij."] ] },
+    { "zeg": "Hou hem zo. Mooi. En morgen, als je weer land onder je voeten hebt? Wat ga je doen?", "a": [
+      ["Naar buiten. Maakt niet uit waar.", "Dat is de beste bestemming die er is. Neem een trui mee. Neem deze trui mee.", {"m": {"morgen": "buiten"}, "bewaar": "morgen.buiten"}],
+      ["Werken.", "Dan denk je om drie uur even aan water. Om drie uur doe ik het ook. Dan zijn we met z’n tweeën.", {"m": {"morgen": "werk"}, "bewaar": "morgen.werk"}],
+      ["Een belangrijk gesprek.", "Zet je voeten plat op de grond en zeg het langzaam. Zo doe ik het bij storm. Bij mensen vind ik het enger.", {"m": {"morgen": "gesprek"}, "bewaar": "morgen.gesprek"}] ] },
     { "zeg":"Schepen praten met vlaggen. Ik heb er drie bij me en ze betekenen echt iets. Trek er één omhoog.", "a": [
       ["Ik hijs er één.",null,{"spel":{"soort":"kaarten","kaarten":[["K","Dat is de letter K: ‘Ik wil met u praten.’ Op zee is dat beleefd. Ik kijk je er liever gewoon bij aan.","Je hees de vlag ‘Ik wil met u praten’."],["U","Dat is de letter U: ‘U vaart gevaar tegemoet.’ Klopt. Het gevaar heeft een trui aan en schuift nu jouw kant op.","Je hees de vlag ‘U vaart gevaar tegemoet’."],["C","Dat is de letter C. Die betekent gewoon ‘ja’. Nu moet jij alleen de goede vraag nog bedenken.","Je hees de vlag die ‘ja’ betekent."]]}}],
       ["Wat zou jij hijsen?","De C. Die betekent gewoon ‘ja’. Wat je ook gaat vragen.",{"weet":"Zijn antwoord was al ja, voor je iets vroeg."}] ] },
     { "zeg":"De wind gaat liggen. Nu drijven we alleen nog. Zeg eens wat je voelt. Het hoeft niet mooi.", "a": [
-      ["Rust.","Mooi. Je schouders zakten net twee centimeter. Ik zag het gebeuren.",{"weet":"Op het water vond je rust."}],
+      ["Rust.","Mooi. Je schouders zakten net twee centimeter. Ik zag het gebeuren.",{"weet":"Op het water vond je rust.","bewaar":"avond.rust"}],
       ["Dat jij iets wilt zeggen.","Ja. Ik ben er al sinds de steiger mee bezig. Kom achterin zitten, dan gaat het makkelijker.",{"stuk":1}],
-      ["Dat ik je wil zoenen.","Dan zijn we met z'n tweeën. Wacht, ik leg eerst het roer vast. Anders eindigen we in het riet, en dat heb ik ervoor over.",{"weet":"Je zei op het water dat je hem wilde zoenen."}] ] } ],
+      ["Dat ik je wil zoenen.","Dan zijn we met z'n tweeën. Wacht, ik leg eerst het roer vast. Anders eindigen we in het riet, en dat heb ik ervoor over.",{"weet":"Je zei op het water dat je hem wilde zoenen.","bewaar":"avond.zoen"}] ] } ],
   "geheim": {"toch":"Er zijn twee plaatsen in deze boot. Daar wil ik iets over zeggen.","stuk":"Ik bouwde hem voor twee, en ik wist nog niet wie de tweede was."},
   "standen": {
     "plagend": {
-      "1": { "zeg":"Schepen praten met vlaggen. Ik heb er drie en jij hebt net soep op je kin. Trek er één omhoog.", "a": [
+      "2": { "zeg":"Schepen praten met vlaggen. Ik heb er drie en jij hebt net soep op je kin. Trek er één omhoog.", "a": [
         ["Ik hijs er één.",null,{"spel":{"soort":"kaarten","kaarten":[["K","Dat is de letter K: ‘Ik wil met u praten.’ Vooral over die soep. Hij zit er nog. Andere kant.","Je hees ‘Ik wil met u praten’, met soep op je kin."],["U","Dat is de letter U: ‘U vaart gevaar tegemoet.’ Klopt, want ik ga nu zingen. Vrienden, bemanning, hou je vast.","Je hees ‘U vaart gevaar tegemoet’. Toen ging hij zingen."],["C","Dat is de letter C, die betekent ‘ja’. Mooi, want ik vroeg net in gedachten of jij de afwas doet.","Je zei per ongeluk ja tegen de afwas."]]}}],
         ["Wat zou jij hijsen?","De C. Die betekent gewoon ‘ja’. Wat je ook gaat vragen.",{"weet":"Zijn antwoord was al ja, voor je iets vroeg."}] ] } },
     "ondeugend": {
-      "1": { "zeg":"Schepen praten met vlaggen. Eerlijk is eerlijk: wat jij hijst, daar houden we ons vannacht aan.", "a": [
+      "2": { "zeg":"Schepen praten met vlaggen. Eerlijk is eerlijk: wat jij hijst, daar houden we ons vannacht aan.", "a": [
         ["Ik hijs er één.",null,{"spel":{"soort":"kaarten","kaarten":[["K","Dat is de letter K: ‘Ik wil met u praten.’ Praat dan. Met je mond vlak bij mijn oor, want de wind neemt alles mee.","Je hees ‘Ik wil met u praten’. Vlak bij zijn oor."],["U","Dat is de letter U: ‘U vaart gevaar tegemoet.’ Dat gevaar trekt nu zijn trui uit en gaat naast je liggen. Roep maar als ik moet stoppen.","Je hees ‘U vaart gevaar tegemoet’. Het gevaar trok zijn trui uit."],["C","Dat is de letter C, die betekent ‘ja’. Dan is dit mijn vraag. Ik stel hem met mijn hand in je nek. Je hoeft niks te zeggen, hij hangt al boven ons.","Je hees ‘ja’, en hij stelde zijn vraag."]]}}],
         ["Wat zou jij hijsen?","De C. Die betekent gewoon ‘ja’. Wat je ook gaat vragen.",{"weet":"Zijn antwoord was al ja, voor je iets vroeg."}] ] } } },
   "afslag": { "concept":"Blijf vannacht","fotos":[["portret","Zo zie ik eruit als het licht in de werkplaats aangaat. Moe, en heel tevreden."]],"zeg":"Het wordt koud. In de werkplaats staat een kacheltje, en er is iets wat ik je wil laten zien. Varen we terug?","blijf":["Eerst nog sterren tellen.","Die daar. En die. Ik ben de tel kwijt, want je leunde net tegen me aan."], "keuzes": [
@@ -71,11 +80,11 @@
     { "zeg":[["koers","eend","Die eenden hebben het nog steeds over je. "],["koers","ster","Je hebt vandaag een boot op een ster gericht. "],"Hier, een deken. Er is er maar één. Dat was echt niet gepland."], "a": [
       ["Je oren worden rood.","Goed. Het was gepland. De deken, de soep en het kacheltje. Dat ik zo naar je zou kijken, dat niet."],
       ["Dan delen we hem.","Kom. Ik word snel warm, dus eigenlijk ben ik de kachel. Dat ding daar is voor de sfeer."],
-      ["Voor jou, jij hebt het koud.","Hem teruggeven. Dat doet nooit iemand. Nu moet je helemaal onder mijn arm.",{"weet":"Je gaf hem de enige deken."}] ] },
+      ["Voor jou, jij hebt het koud.","Hem teruggeven. Dat doet nooit iemand. Nu moet je helemaal onder mijn arm.",{"weet":"Je gaf hem de enige deken.","bewaar":"avond.deken"}] ] },
     { "zeg":[["ruw",1,"Je zei vanmiddag dat mijn handen ruw zijn. "],"Mag ik je gezicht aanraken? Ik doe het zoals ik hout nakijk: langzaam, en met mijn ogen dicht."], "a": [
       ["Ja.","Zo. Met de rug van mijn hand. Hier hoef ik niets aan te schaven."],
       ["Wat wilde je me laten zien?","O ja. Dat was ik door jou vergeten. Kijk, daar, op de boeg. De verf is nog nat.",{"stuk":1}],
-      ["Liever gewoon je arm om me heen.","Graag. Dat kan ik ook heel goed. Zeg maar wanneer het genoeg is.",{"weet":"Je zat onder zijn arm bij het kacheltje."}] ] },
+      ["Liever gewoon je arm om me heen.","Graag. Dat kan ik ook heel goed. Zeg maar wanneer het genoeg is.",{"weet":"Je zat onder zijn arm bij het kacheltje.","bewaar":"avond.arm"}] ] },
     { "zeg":"De kaars is bijna op. Morgen is er wind. Wat doen we met de rest van de nacht?", "a": [
       ["Slapen in de boot.","Er ligt een matras in. Hij kraakt een beetje als je beweegt. De boot, bedoel ik. Dat is hout, dat hoort zo."],
       ["Zwemmen.","Nu? Het water is zwart en ijskoud. Ik sta al op de steiger. Op drie. Daarna hebben we die deken pas echt nodig.",{"weet":"Jij wilde midden in de nacht zwemmen."}],
