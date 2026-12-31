@@ -116,3 +116,19 @@
   .nw .tel[data-st=afscheid] .zeg{margin-top:auto}
   .nw .kaars{width:104px;height:104px}.nw .kaars::after{inset:30px}.donker .vloer:not(#x){padding-bottom:12px}
 }
+
+/* De kaarten in 3D en samen vasthouden (samen3d/) */
+.tafel3d{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .22s}
+.vloer.deelt>:not(.zeg){opacity:0!important;pointer-events:none;animation:none!important}.vloer.deelt .plekken button{transition:none}
+.vloer.ligt>*{animation:none!important}.vloer.ligt>:is(.stil,.hout,.rij,.links){animation:op .5s both!important}
+.vloer.geeft>*{animation:none!important}.vloer.geeft .kaart{opacity:0!important}
+.tel .foto{transition:filter .9s}.tel.schudt .foto{filter:brightness(.72)}
+.nw .tel[data-st=houd] .foto{height:max(56cqh,112cqw)}.nw .tel[data-st=houd] .foto img{object-position:58% 0}
+.nw .tel[data-st=houd]::after{opacity:1;--ver:100%}
+.samenkaart{position:relative;width:min(84cqw,340px);height:clamp(188px,36cqh,310px);border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .5s cubic-bezier(.2,.8,.3,1),opacity .4s}
+.samenkaart canvas{position:absolute;inset:-34px;width:calc(100% + 68px);height:calc(100% + 68px);pointer-events:none}
+.samenkaart:active{transform:scale(.985)}.samenkaart.weg{transform:translateY(24px) scale(.42) rotateX(50deg);opacity:0}
+.samenkaart .wie{position:absolute;inset:auto 0 16px;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;transition:opacity .4s}.samenkaart .wie i{justify-self:center;padding:5px 15px 6px;border-radius:99px;background:rgba(7,25,17,.86);box-shadow:inset 0 0 0 1px rgba(239,201,131,.5);color:#f8eee2;font:600 .92rem/1.2 "DM Sans",sans-serif}.samenkaart.af .wie{opacity:0}
+.samenkaart.plat{background:linear-gradient(#0000,#0000),#123526;box-shadow:inset 0 0 0 1.5px #efc983}.samenkaart.plat::before{content:"";position:absolute;inset:0;border-radius:16px;background:linear-gradient(0deg,#efc983 var(--l),transparent 0) 0 0/50% 100% no-repeat,linear-gradient(0deg,#efc983 var(--r),transparent 0) 100% 0/50% 100% no-repeat}
+@media(max-height:700px){.nw .tel[data-st=houd] .foto img{object-position:58% 8%}}
+@media(max-height:500px){.samenkaart{height:min(46cqh,188px)}}

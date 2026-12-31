@@ -9,6 +9,8 @@ const AVOND_BEWAREN = 2 * 86400;
 const AVOND_UITNODIGING = 3600;   /* zo lang werken de link en de code */
 const AVOND_KAARS = 120;          /* seconden dat de kaars brandt in ronde 3 */
 const AVOND_NACHT = 6 * 3600;     /* zo lang na het afscheid ligt de ochtendkaart klaar */
+const AVOND_VOL = 2000;            /* zoveel duizendsten houden ze samen vast voordat ronde 4 begint; samen.js laat het licht even snel stijgen */
+const AVOND_STIL = 2600;           /* hoort de server zo lang niets van een vinger op de kaart, dan geldt hij als losgelaten */
 const AVOND_WOORDEN = ['GEMBER', 'KANEEL', 'FLUWEEL', 'MIDDERNACHT', 'KERS', 'HONING', 'SAFFRAAN', 'AMBER', 'ZIJDE', 'VANILLE', 'LIMOEN', 'KOPER', 'SCHEMER', 'KOMPAS', 'PERZIK', 'ROBIJN'];
 const AVOND_CENTEN = 799;
 
@@ -130,7 +132,10 @@ function go(array &$s, string $to): void
 {
     $s['st'] = $to;
     $s['sid']++;
-    $s['klaar'] = $s['keus'] = [];
+    $s['klaar'] = $s['keus'] = $s['houd'] = [];
+    if ($to !== 'kies') {
+        $s['rustig'] = false;
+    }
     if ($to === 'tod') {
         [$s['beurt'], $s['soort'], $s['teller']] = [$s['ronde'] % 2 ? $s['wint'] : other($s['wint']), null, 0];
     }
@@ -163,6 +168,18 @@ function deal_place(array &$s): void
     go($s, 'half');
 }
 
+/* Wie zijn vinger op de kaart heeft: [sinds, laatst gehoord] in duizendsten van seconden. Een telefoon die stilvalt, telt als losgelaten. */
+function holds(array $s, string $p): ?array
+{
+    $h = $s['houd'][$p] ?? null;
+    return $h && now_ms() - $h[1] < AVOND_STIL ? $h : null;
+}
+
+function now_ms(): int
+{
+    return (int) (microtime(true) * 1000);
+}
+
 function both(array $x): bool
 {
     return isset($x['n'], $x['d']);
@@ -187,7 +204,7 @@ function play(array &$s, string $p, string $do, mixed $x, bool $paid): void
     }
     $playing = !in_array($s['st'], ['wacht', 'klopt', 'donker', 'gestopt'], true);
     if ($do === 'pauze' && $playing) {
-        [$s['pauze'], $s['verder'], $s['rest']] = [true, [], max(0, $s['tot'] - time())];
+        [$s['pauze'], $s['verder'], $s['rest'], $s['houd']] = [true, [], max(0, $s['tot'] - time()), []];
         $s['sid']++;
         return;
     }
@@ -239,7 +256,7 @@ function play(array &$s, string $p, string $do, mixed $x, bool $paid): void
                     $round = min($s['keus']);
                     $s['ronde']++;
                     $round === 3 && $s['eerst'] = other($s['eerst']);
-                    go($s, [0 => 'afscheid', 2 => 'tod', 3 => 'rand', 4 => 'plekken'][$round]);
+                    go($s, [0 => 'afscheid', 2 => 'tod', 3 => 'rand', 4 => 'houd'][$round]);
                 }
             }
             break;
@@ -277,6 +294,22 @@ function play(array &$s, string $p, string $do, mixed $x, bool $paid): void
                 had($s, top($s, 'rand'));
                 next_card($s, 'rand');
                 go($s, 'kies');
+            }
+            break;
+        case 'houd':
+            /* Ronde 4 begint pas als ze allebei tegelijk vasthouden, lang genoeg om de kaart vol te laten lopen. De telefoon meldt zich steeds opnieuw zolang de vinger erop ligt. */
+            if ($do === 'houd' && $x === true) {
+                $now = now_ms();
+                $s['houd'][$p] = [holds($s, $p)[0] ?? $now, $now];
+                $him = holds($s, $o);
+                if ($him && $now - max($s['houd'][$p][0], $him[0]) >= AVOND_VOL) {
+                    go($s, 'plekken');
+                }
+            } elseif ($do === 'houd') {
+                unset($s['houd'][$p]);
+            } elseif ($do === 'rustig') {
+                go($s, 'kies');
+                $s['rustig'] = true;
             }
             break;
         case 'plekken':
@@ -360,7 +393,8 @@ function seen_by(array $row, array $s, string $p): array
         'stemmen' => ['klaar_stem' => isset($s['stem'][$p]), 'kaarten' => [
             'n' => str_replace('{ander}', $name['d'], $k['plagen']['eerste'][top($s, 'n')]), 'd' => str_replace('{ander}', $name['n'], $k['plagen']['tweede'][top($s, 'd')])]],
         'winnaar' => ['wint' => $s['wint'], 'munt' => $s['munt']],
-        'kies' => ['gekozen' => isset($s['keus'][$p]), 'opnieuw' => $s['ronde'] > 0, 'rondes' => ronde4() ? [2, 3, 4, 0] : [2, 3, 0]],
+        'kies' => ['gekozen' => isset($s['keus'][$p]), 'opnieuw' => $s['ronde'] > 0, 'rondes' => ronde4() ? [2, 3, 4, 0] : [2, 3, 0], 'rustig' => !empty($s['rustig'])],
+        'houd' => ['ander' => holds($s, $o) !== null],
         'tod' => ['beurt' => $s['beurt'], 'soort' => $s['soort']] + match (true) {
             $s['soort'] === 'waarheid' && $p !== $s['beurt'] => ['id' => top($s, 'waarheid'), 'tekst' => $fill($k['waarheid'][top($s, 'waarheid')])],
             $s['soort'] === 'doen' => ['id' => top($s, 'doen'), 'tekst' => $fill($k['doen'][top($s, 'doen')][$p === $s['beurt'] ? 0 : 1])],
@@ -465,7 +499,7 @@ function find_evening(array $in, bool $lock = false): array
 function watch_evening(array $in): never
 {
     [$row, $s, $p] = find_evening($in);
-    if (($in['rev'] ?? null) === (int) $row['rev'] && $s['st'] !== 'donker') {
+    if (($in['rev'] ?? null) === (int) $row['rev'] && !in_array($s['st'], ['donker', 'houd'], true)) {
         answer(['ok' => true, 'zelfde' => true]);
     }
     answer(['ok' => true, 'zie' => seen_by($row, $s, $p)]);

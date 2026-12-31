@@ -1,0 +1,30 @@
+var m="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}",v=`#extension GL_OES_standard_derivatives:enable
+precision highp float;uniform vec2 r;uniform float px,t,klaar,open,straal;uniform vec2 vol,golf,druk;uniform sampler2D lijn;uniform float ruimte;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float rb(vec2 p,vec2 b,float q){vec2 d=abs(p)-b+q;return length(max(d,0.))+min(max(d.x,d.y),0.)-q;}
+float naad(float y){return 0.;}
+float bel(vec2 p,float s,float v,float sd){vec2 q=p/s;q.y-=t*v;vec2 i=floor(q);float a=h(i+sd);if(a<.45)return 0.;vec2 c=vec2(.3+.4*h(i+sd+7.)+.1*sin(t*2.+a*40.),.3+.4*a);float R=.045+.075*h(i+sd+3.);float d=length(fract(q)-c);return smoothstep(R,R*.72,d)*.35+smoothstep(R*.35,0.,abs(d-R*.86))*.75;}
+void main(){vec2 f=gl_FragCoord.xy/px,m=r*.5,p=f-m;vec2 b=m-ruimte;float d=rb(p,b,straal);float buiten=max(d,0.);
+ float s=p.x-naad(p.y)*(1.-klaar),kant=step(0.,s);float v=mix(vol.x,vol.y,kant),g=mix(golf.x,golf.y,kant),dr=mix(druk.x,druk.y,kant);
+ vec2 u=(p+b)/(2.*b);
+ /* lak */
+ vec3 c=mix(vec3(.175,.43,.32),vec3(.035,.12,.085),clamp(length((u-vec2(.32,1.))*vec2(1.,.95)),0.,1.));c*=mix(.8,1.12,dr);
+ float veeg=fract(t*.11)*2.6-.8;float gl=smoothstep(.16,0.,abs(u.x*.8+u.y*.45-veeg));c+=vec3(.5,.42,.28)*gl*.10;
+ /* licht dat stijgt */
+ float top=-b.y+2.*b.y*v*1.06;float x=p.x;float y=top+sin(x*.045+t*2.3)*(1.6+g*7.)+sin(x*.083-t*3.1+kant*2.)*(1.+g*4.);float w=smoothstep(1.2,-1.2,p.y-y)*step(.002,v);float diep=clamp((y-p.y)/(2.*b.y),0.,1.);
+ vec3 gg=mix(vec3(1.,.90,.66),vec3(.84,.55,.24),pow(diep,.7));gg=mix(gg,vec3(.62,.34,.12),smoothstep(.6,1.05,diep)*.4);gg+=vec3(1.,.8,.5)*.16*sin(p.x*.02+p.y*.035+t*.9)*sin(p.y*.05-t*.7);
+ float bb=bel(p,15.,1.9,1.)*.8+bel(p+9.,9.,2.9,5.)*.7+bel(p+3.,24.,1.2,9.)*.45;gg+=vec3(1.,.95,.8)*bb*.55*smoothstep(0.,9.,y-p.y);
+ float schuim=exp(-abs(p.y-y)*.42)*step(.002,v);gg+=vec3(1.,.93,.75)*schuim*.75;
+ vec3 q=mix(c,gg,w*.94);q+=vec3(1.,.75,.4)*exp(-max(p.y-y,0.)*.045)*(1.-w)*.22*step(.002,v)*min(1.,v*6.);
+ /* gouden lijnen; op het licht worden ze donker, zodat het slot leesbaar blijft */
+ vec2 lu=u;float k=length((p-vec2(0.,b.y*.03))/b.y);vec3 lm=texture2D(lijn,lu).rgb;float sl=0.;{float a=open*1.5708;vec2 z=p-vec2(0.,b.y*.045);z=mat2(cos(a),-sin(a),sin(a),cos(a))*z;float e=b.y*.085;float o=length(z-vec2(0.,e*.55))-e;float taps=max(abs(z.x)-e*.5+z.y*.18*1.,abs(z.y+e*1.)-e*1.15);sl=smoothstep(.7,-.7,min(o,taps));}
+ float L=max(lm.r,sl);vec3 goud=vec3(.94,.78,.5)+vec3(.5,.42,.3)*gl;q=mix(q,mix(goud,vec3(.24,.11,.03),w),L*(lm.g>.5?.4:.95));
+ /* de naad tussen de twee helften */
+ float nd=abs(s);float na=(1.-klaar);q=mix(q,vec3(.02,.06,.045),smoothstep(2.,.9,nd)*na);q+=vec3(.95,.76,.45)*smoothstep(1.,.2,abs(nd-2.3))*.8*na*(1.-w*.6);
+ /* rand, die meeloopt met hoe vol de helft is */
+ float rand=smoothstep(2.4,1.2,abs(d+1.4));q=mix(q,vec3(.94,.76,.46),rand);
+ /* slot open: licht uit het sleutelgat */
+ float st=open*(1.-smoothstep(0.,1.6,k));float an=atan(p.y,p.x);float bun=.62+.38*sin(an*14.+t*1.3)*sin(an*9.-t*.8);q+=vec3(1.,.86,.56)*(exp(-k*4.2)*.75+st*bun*.34)*open;q=mix(q,vec3(1.,.95,.82),smoothstep(.55,1.,open)*.22*exp(-k*1.6));
+q=mix(q,vec3(.30,.14,.03),max(lm.r*(1.-lm.g),sl)*open*.8);
+ float al=smoothstep(.6,-.6,d);float gm=(vol.x+vol.y)*.5;float halo=exp(-buiten*.085)*(.06+.30*gm+.34*open)*smoothstep(ruimte,ruimte*.35,buiten);float scha=exp(-max(rb(p+vec2(0.,12.),b,straal),0.)*.09)*.55*smoothstep(ruimte,ruimte*.4,buiten);
+ vec3 hc=vec3(1.,.74,.38)*halo;float A=al+(1.-al)*scha;gl_FragColor=vec4(q*al+hc*(1.-al),max(A,(1.-al)*halo*.4));}`,g="M50 84C18 60 14 40 25 28c9-9 21-5 25 5 4-10 16-14 25-5 11 12 7 32-25 56Z",d=(a,o,t)=>{let l=document.createElement("canvas");l.width=a*t,l.height=o*t;let e=l.getContext("2d");e.fillStyle="#000",e.fillRect(0,0,l.width,l.height),e.scale(t,t);let n=Math.min(a,o);e.strokeStyle="#f00",e.lineWidth=1.3,e.beginPath(),e.roundRect(9,9,a-18,o-18,11),e.stroke(),e.save(),e.beginPath(),e.roundRect(14,14,a-28,o-28,8),e.clip(),e.strokeStyle="#ff0",e.globalAlpha=.42,e.lineWidth=.7;for(let s=0;s<30;s++)e.beginPath(),e.ellipse(a/2,o/2,a*.56,o*.2,s/30*Math.PI,0,7),e.stroke();e.globalAlpha=1,e.fillStyle="#000",e.beginPath(),e.arc(a/2,o/2,n*.3,0,7),e.fill(),e.restore(),e.strokeStyle="#f00",e.lineWidth=1.3,e.beginPath(),e.arc(a/2,o/2,n*.3,0,7),e.stroke();let i=n*.0045;return e.save(),e.translate(a/2-50*i,o/2-52*i),e.scale(i,i),e.lineWidth=3.2,e.lineJoin="round",e.stroke(new Path2D(g)),e.restore(),l};function u(a,o){let t=a.getContext("webgl",{alpha:!0,premultipliedAlpha:!0,antialias:!1});if(!t)return null;t.getExtension("OES_standard_derivatives");let l=t.createProgram();for(let[r,c]of[[t.VERTEX_SHADER,m],[t.FRAGMENT_SHADER,v]]){let p=t.createShader(r);if(t.shaderSource(p,c),t.compileShader(p),!t.getShaderParameter(p,t.COMPILE_STATUS))throw Error(t.getShaderInfoLog(p));t.attachShader(l,p)}t.linkProgram(l),t.useProgram(l),t.bindBuffer(t.ARRAY_BUFFER,t.createBuffer()),t.bufferData(t.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),t.STATIC_DRAW),t.enableVertexAttribArray(0),t.bindAttribLocation(l,0,"p"),t.vertexAttribPointer(t.getAttribLocation(l,"p"),2,t.FLOAT,!1,0,0);let e={},n=r=>e[r]??=t.getUniformLocation(l,r),i,s,f;return{maat:()=>{i=a.clientWidth,s=a.clientHeight,f=Math.min(devicePixelRatio||1,2),a.width=i*f,a.height=s*f,t.viewport(0,0,a.width,a.height),t.bindTexture(t.TEXTURE_2D,t.createTexture()),t.pixelStorei(t.UNPACK_FLIP_Y_WEBGL,!0),t.texImage2D(t.TEXTURE_2D,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,d(i-2*o,s-2*o,f*1.25));for(let[r,c]of[[t.TEXTURE_MIN_FILTER,t.LINEAR],[t.TEXTURE_WRAP_S,t.CLAMP_TO_EDGE],[t.TEXTURE_WRAP_T,t.CLAMP_TO_EDGE]])t.texParameteri(t.TEXTURE_2D,r,c)},teken(r){t.uniform2f(n("r"),i,s),t.uniform1f(n("px"),f),t.uniform1f(n("t"),r.t),t.uniform1f(n("klaar"),r.klaar),t.uniform1f(n("open"),r.open),t.uniform1f(n("straal"),16),t.uniform1f(n("ruimte"),o);for(let c of["vol","golf","druk"])t.uniform2f(n(c),r[c][0],r[c][1]);t.drawArrays(t.TRIANGLES,0,3)},weg(){t.getExtension("WEBGL_lose_context")?.loseContext()}}}export{u as maakHoud};
