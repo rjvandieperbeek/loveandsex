@@ -80,3 +80,5 @@
 .pf-bank{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:#f4efe8;color:#24140d;overflow:auto}
 .pf-bank>div{width:min(420px,100%);text-align:center}.pf-bank h2{margin:0 0 12px;font-size:2.1rem;color:#24140d}.pf-bank p{margin:0 0 24px}
 .pf-bank button{display:block;width:100%;min-height:54px;margin-top:10px;border:0;border-radius:14px;background:#24140d;color:#fff6ea}.pf-bank button+button{background:#e2d6c7;color:#24140d}
+.kassa .live{margin:-8px 0 20px;font-size:1rem;line-height:1.45;color:#ecd3a4}
+.kassa .som span+span{flex:none}

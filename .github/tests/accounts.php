@@ -124,5 +124,18 @@ for ($i = 0, $s = 0; $i < 12 && $s !== 429; $i++) $s = $b->post('login', ['mail'
 check('raden wordt geremd', $s === 429 && $i <= 9);
 check('SQL in velden doet niets', in_array($b->post('login', ['mail' => "x'OR'1'='1@voorbeeld.nl", 'pass' => "' OR 1=1 -- "])['status'], [400, 403], true));
 check('verkeerd soort invoer', $b->post('login', ['mail' => ['x'], 'pass' => 5])['status'] === 400);
+/* De aankoop reist mee in de link van de mail */
+$k = new Browser($base);
+$k->post('register', $new('koper@voorbeeld.nl', ['koop' => 'p1']));
+$m = mails();
+check('aankoop staat in de bevestigingslink', (bool) preg_match('/#bevestig=\w+\.p1\s/', end($m)[2]));
+$k->post('login', ['mail' => 'koper@voorbeeld.nl', 'pass' => 'avond aan zee', 'koop' => 'a']);
+$m = mails();
+check('en in een nieuwe bevestigingsmail', (bool) preg_match('/#bevestig=\w+\.a\s/', end($m)[2]));
+check('de link werkt gewoon', $k->post('confirm', ['token' => key_from('bevestig')])['ok']);
+$k->post('forgot', ['mail' => 'koper@voorbeeld.nl', 'koop' => "p1\nhttps://elders.example"]);
+$m = mails();
+check('iets anders komt niet in de mail', (bool) preg_match('/#herstel=\w+\s/', end($m)[2]) && !str_contains(end($m)[2], 'elders'));
+
 echo $fails ? "\n$fails FOUT\n" : "\nAlles goed\n";
 exit($fails ? 1 : 0);

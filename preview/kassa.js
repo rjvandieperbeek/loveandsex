@@ -62,6 +62,7 @@ window.LAS_KASSA = (() => {
   });
 
   /* order: { avond (Avond voor drie: één avond in plaats van vonken), name, n, price, monthly, who: { id, name }, photo, have (vonken nu), rest (regel over het maximum), proef, test, paid (al betaald: meteen het licht)
+     live (wie er nu live praat, leeg als dat alle acht zijn)
      pay: { mount, confirm }, before() vlak voor het betalen, check() geeft na afloop { ok, have, fout }, back(), talk() } */
   const open = async (root, o) => {
     const { euro } = window.LAS_PRICES;
@@ -77,7 +78,8 @@ window.LAS_KASSA = (() => {
           ${o.proef ? `<p class="proef">Voorbeeld: er wordt niets betaald en je krijgt ${o.avond ? "nog geen echte avond" : "geen echte vonken"}.</p>` : o.test ? '<p class="proef">Testkassa: er gaat geen echt geld om. Betaal met kaart 4242 4242 4242 4242, een datum in de toekomst en drie cijfers naar keuze.</p>' : ""}
           <h1 tabindex="-1">Steek het licht aan</h1>
           <p class="wat"><b>${o.name}</b>${o.avond ? ". Ze schenkt nog iets in." : `, en ${o.who.name} zit al klaar.`}</p>
-          <p class="som"><span>${o.avond ? "Alle rondes<small>Voor jullie samen, zo vaak je wilt</small>" : `${nf.format(o.n)} vonken${o.monthly ? ", elke maand" : ""}<small>1 vonk = 1 bericht, bij alle acht</small>`}</span><span><strong>${euro(o.price)}</strong> <small>${o.monthly ? "per maand" : "één keer"}</small></span></p>
+          <p class="som"><span>${o.avond ? "Alle rondes<small>Voor jullie samen, zo vaak je wilt</small>" : `${nf.format(o.n)} vonken${o.monthly ? ", elke maand" : ""}<small>1 vonk = 1 bericht dat je zelf typt</small>`}</span><span><strong>${euro(o.price)}</strong> <small>${o.monthly ? "per maand" : "één keer"}</small></span></p>
+          ${o.avond || !o.live ? "" : `<p class="live">${o.live}</p>`}
           <div class="venster"></div>
           <label class="akkoord"><input type="checkbox" id="kassa-akkoord"><span>${o.avond ? "Zet onze avond meteen klaar. Ik weet dat ik hem daarna niet meer kan teruggeven." : "Zet mijn vonken meteen klaar. Ik weet dat ik ze daarna niet meer kan teruggeven."}${o.monthly ? ` Er gaat elke maand ${euro(o.price)} af tot ik opzeg, en dat kan altijd op mijn profiel.` : ""}</span></label>
           <div class="voet"><p class="melding" role="alert"></p><button class="btn gold betaal koud">Betaal ${euro(o.price)}${per}</button></div>

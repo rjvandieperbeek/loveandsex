@@ -144,7 +144,7 @@ const hoofdstukUit = () => {
 };
 const naarSleutel = (heeft) => {
   const { lijst, bezig, antw, uit, ...avond } = S;
-  try { sessionStorage.setItem("las-hoofdstuk", JSON.stringify({ wie, avond })); } catch { /* opslag uit: dan begint de avond opnieuw */ }
+  try { sessionStorage.removeItem("las-kassa"); sessionStorage.setItem("las-hoofdstuk", JSON.stringify({ wie, avond })); } catch { /* opslag uit: dan begint de avond opnieuw */ }
   location.href = `account.html${heeft ? "" : "#registreren"}`;
 };
 const afslagKnoppen = () => {
