@@ -1,4 +1,4 @@
-/* Homepage: Sophie achter het doek, de acht, de blind date, Avond voor drie en de prijzen. Alle gesprekken zijn vooraf geschreven. */
+/* Homepage: de draaiende telefoon, de acht, de blind date, Avond voor drie en de prijzen. Alle gesprekken zijn vooraf geschreven. */
 {
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],zacht=matchMedia('(prefers-reduced-motion:reduce)').matches,klem=(x,a,b)=>Math.max(a,Math.min(b,x)),wacht=ms=>new Promise(r=>setTimeout(r,zacht?0:ms));
 const LAS=window.LAS;
@@ -6,30 +6,7 @@ const LAS=window.LAS;
 const burger=$('.burger'),menu=$('#menu'),zetMenu=o=>{document.body.classList.toggle('menuopen',o);burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Menu sluiten':'Menu openen');document.documentElement.style.overflow=o?'hidden':''};
 burger.onclick=()=>zetMenu(!document.body.classList.contains('menuopen'));menu.addEventListener('click',e=>{if(e.target.closest('a'))zetMenu(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menuopen')){zetMenu(false);burger.focus()}});
 
-/* 1. Banner */
-const banner=$('.banner'),log=$('.log'),keus=$('.keus'),gesprek=$('.gesprek');
-const zeg=async(t,w=900)=>{const p=document.createElement('p');p.className='typt';p.innerHTML='<i></i><i></i><i></i>';log.append(p);await wacht(w);p.className='';p.textContent=t;p.style.animation='none'};
-/* Een ander begin per moment van de dag, drie antwoorden, echte reactie */
-const TALK={
- ochtend:['Goedemorgen. 😊','Ik heb al koffie, jij nog niet. Hoe heb je geslapen?',[
-  ['Te kort.','Dan praat ik zachtjes. Wie of wat hield jou wakker? Ik mag nieuwsgierig zijn, het is nog vroeg.'],
-  ['Heerlijk. Ik droomde raar.','O, vertel. En de versie die je normaal overslaat graag, niet de nette.'],
-  ['Koffie eerst, dan praten.','Verstandig. Ik schuif de mijne naar je toe. Eén slok, dan wil ik antwoorden.']]],
- avond:['Hey... 😊','Fijn dat je er bent. Hoe was je dag, eerlijk antwoord?',[
-  ['Beter nu jij er bent.','Oef. Die had je klaarliggen, geef maar toe. Hij werkte wel een beetje.'],
-  ['Druk. Ik ben blij dat ik zit.','Dan hoef je even niks. Schoenen uit, telefoon in je hand, ik aan de andere kant. Beter?'],
-  ['Vertel eerst over die van jou.','Slim, de vraag terugspelen. Ik ben twee keer verkeerd gelopen en vond een platenzaak. Nu jij.']]],
- nacht:['Nog wakker? 😊','Ik ook. Waar lig jij aan te denken?',[
-  ['Aan van alles.','Van alles is een groot woord voor midden in de nacht. Begin met het kleinste. Ik luister.'],
-  ['Aan jou, eigenlijk.','Zo. En dat durf je pas na elven te zeggen? Ga door, ik doe alsof ik niet bloos.'],
-  ['Ik kan gewoon niet slapen.','Dan blijf ik nog even. Vertel me iets saais, dan maak ik er iets spannends van.']]]
-};
-const uur=new Date().getHours(),[hoi,vraag,antw]=TALK[uur>=5&&uur<12?'ochtend':uur>=12&&uur<22?'avond':'nacht'];
-const klaar=async()=>{if(banner.dataset.stand!=='dicht')return;banner.dataset.stand='open';gesprek.inert=false;await wacht(1500);await zeg(hoi,1000);await wacht(350);await zeg(vraag,1300);await wacht(300);
-  antw.forEach(([v,a],i)=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.style.animationDelay=i*90+'ms';b.onclick=async()=>{keus.innerHTML='';if(log.children.length>1)log.firstChild.remove();const p=document.createElement('p');p.className='jij';p.textContent=v;log.append(p);await wacht(500);await zeg(a,1500);await wacht(400);keus.innerHTML=`<a class="goud" href="${LAS.talkLink('sophie')}">Begin de avond met Sophie</a>`;keus.firstChild.focus({preventScroll:true})};keus.append(b)})};
-const D=Doek({canvas:$('#doek'),klaar,zacht});if(!D)banner.classList.add('plat');
-$('#weg').onclick=()=>{if(D&&!zacht)D.weg();else{klaar();const c=$('#doek');c.style.transition='opacity .5s';c.style.opacity=0;c.style.pointerEvents='none'}};
-if(D&&!zacht){setTimeout(()=>D.tik(),2600);setInterval(()=>{if(banner.dataset.stand==='dicht'&&scrollY<80)D.tik()},7000)}
+/* 1. De banner met de draaiende telefoon staat in thuis/telefoon.js */
 
 /* 2. De acht */
 const C=window.COMPANIONS,acht=$('.acht'),toneel=$('.toneel'),rij=$('.rij'),reus=$('.reus'),over=$('.over'),koppen=$('.koppen'),N=C.length;

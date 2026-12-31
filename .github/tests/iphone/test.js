@@ -2,6 +2,18 @@
 const { iphone, slaap, fout, klaar } = require('./lib');
 const zoek = q => { const e = document.querySelector(q); e.scrollIntoView({ block: 'center', behavior: 'instant' }); };
 const delen = {
+  async thuis(p) {
+    const B = '.banner ', wie = () => p.js(() => document.querySelector('.banner .tekst .goud').innerText), y = () => p.js(() => Math.round(scrollY));
+    await p.naar('index.html'); await slaap(9000); await p.foto('1-start'); await p.keur('start');
+    if (await p.vak('.cookies button', 'Weigeren')) await p.tik('.cookies button', 'Weigeren'); await slaap(1500); await p.foto('2-zonder-melding');
+    const v = await p.vak('.banner'), a = await wie(); await p.sleep(v.vw * .72, v.vh * .3, v.vw * .22, v.vh * .31, { snel: 900, na: 7000 }); const b = await wie(); console.log('zwieper', a, 'wordt', b); await p.foto('3-zwieper'); if (a === b) fout('zwieper doet niets');
+    await p.tik(B + '.tol'); await slaap(7000); console.log('verras me', await wie()); if (await wie() === b) fout('verras me doet niets');
+    await p.sleep(v.vw * .5, v.vh * .6, v.vw * .5, v.vh * .2, { snel: 700, na: 1500 }); if (await y() < 40) fout('over de telefoon vegen schuift de pagina niet', await y()); await p.js(() => scrollTo({ top: 0, behavior: 'instant' })); await slaap(1500);
+    await p.tik(B + '.tekst .goud'); for (let i = 0; i < 30 && !await p.vak(B + '.keus button'); i++) await slaap(700); await p.foto('4-gesprek'); await p.tik(B + '.keus button'); for (let i = 0; i < 40 && !await p.vak(B + '.keus a.goud'); i++) await slaap(700); await slaap(1200); await p.foto('5-hartje');
+    if (await p.js(() => document.querySelectorAll('.banner .log .hart').length) !== 1) fout('geen hartje op het antwoord'); await p.keur('gesprek');
+    for (const [q, n] of [['#companions', '6-acht'], ['.samen', '7-samen']]) { await p.js(zoek, q); await slaap(3000); await p.foto(n); await p.keur(n); }
+    await p.js(() => scrollTo({ top: 0, behavior: 'instant' })); await slaap(1500); await p.tik(B + '.keus a.goud'); await slaap(5000); const u = await p.js(() => location.href); console.log('verder in', u); await p.foto('8-kamer'); if (!/kamer\.html#\w+/.test(u)) fout('verkeerde kamer', u);
+  },
   async rits(p) {
     await p.naar('voor-stellen.html'); await slaap(4000); await p.foto('1-dicht'); const v = await p.vak('.trekker'), y = await p.js(() => scrollY);
     await p.sleep(v.x, v.y, v.x, v.y + 170, { snel: 300, na: 3500 }); await p.foto('2-open');
