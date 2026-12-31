@@ -1,14 +1,17 @@
 <?php
 /* Avond voor drie: twee telefoons, één avond. De server deelt de kaarten uit en houdt de stand bij, zodat elke telefoon alleen ziet wat voor die speler is.
-   Alles via index.php?do=samen met 'wat': maak, kom, kijk, doe, open of cadeau. De kaarten staan in kaarten/<gastvrouw>.php, die van de eigenaar in de database, zie kaartenbeheer.php.
+   Alles via index.php?do=samen met 'wat': maak, kom, kijk, doe, open, cadeau of doos. De kaarten staan in kaarten/<gastvrouw>.php, die van de eigenaar in de database, zie kaartenbeheer.php.
    Een avond is een rij in las_avonden. Daarin staat wat ze kozen, tot het afscheid; de hele rij verdwijnt twee dagen na de laatste keuze.
+   Wat een stel wil houden, ligt in hun kaartendoos: een rij in las_dozen, met hun namen en de codes van kaarten die ze allebei kozen. Zie "De kaartendoos" hieronder.
    n is wie de avond begon, d is de partner. */
 declare(strict_types=1);
 
 const AVOND_BEWAREN = 2 * 86400;
+const DOOS_BEWAREN = 365 * 86400;  /* een doos die zo lang niet is geopend, gaat weg */
+const DOOS_WEG = 'Jullie doos is weg. Een van jullie gooide hem weg, of hij bleef een jaar dicht.';
 const AVOND_UITNODIGING = 3600;   /* zo lang werken de link en de code */
 const AVOND_KAARS = 120;          /* seconden dat de kaars brandt in ronde 3 */
-const AVOND_NACHT = 6 * 3600;     /* zo lang na het afscheid ligt de ochtendkaart klaar */
+const AVOND_NACHT = 6 * 3600;     /* zo lang na het afscheid vraagt Romy of ze kaarten mag bewaren */
 const AVOND_VOL = 2000;            /* zoveel duizendsten houden ze samen vast voordat ronde 4 begint; samen.js laat het licht even snel stijgen */
 const AVOND_STIL = 2600;           /* hoort de server zo lang niets van een vinger op de kaart, dan geldt hij als losgelaten */
 const AVOND_WOORDEN = ['GEMBER', 'KANEEL', 'FLUWEEL', 'MIDDERNACHT', 'KERS', 'HONING', 'SAFFRAAN', 'AMBER', 'ZIJDE', 'VANILLE', 'LIMOEN', 'KOPER', 'SCHEMER', 'KOMPAS', 'PERZIK', 'ROBIJN'];
@@ -96,7 +99,7 @@ function fresh_evening(array $seen, ?string $first): array
     $k = game_cards(false);
     return [
         'st' => 'wacht', 'sid' => 1, 'wint' => 'n', 'munt' => false, 'eerst' => random_int(0, 1) ? 'n' : 'd', 'ronde' => 0,
-        'ruil' => ['n' => 0, 'd' => 0], 'klaar' => [], 'stem' => [], 'keus' => [], 'mag' => ['n' => [], 'd' => []], 'ochtend' => [],
+        'ruil' => ['n' => 0, 'd' => 0], 'klaar' => [], 'stem' => [], 'keus' => [], 'mag' => ['n' => [], 'd' => []], 'doos' => null, 'stap' => null, 'ja' => [], 'kies' => [],
         'beurt' => 'n', 'teller' => 0, 'soort' => null, 'plek' => null, 'over' => [], 'had' => [], 'pauze' => false, 'verder' => [], 'tot' => 0, 'rest' => 0, 'eind' => 0,
         'stapel' => [
             'n' => deck($k['plagen']['eerste'], $seen), 'd' => deck($k['plagen']['tweede'], $seen), 'waarheid' => deck($k['waarheid'], $seen, $first),
@@ -355,25 +358,177 @@ function play(array &$s, string $p, string $do, mixed $x, bool $paid): void
             }
             break;
         case 'donker':
-            if ($do === 'ochtend' && time() - $s['eind'] >= AVOND_NACHT && in_array($x, array_column(morning($s), 0), true) && !isset($s['ochtend'][$p])) {
-                $s['ochtend'][$p] = $x;
-            }
+            play_morning($s, $p, $do, $x);
             break;
     }
 }
 
-/* Hooguit vier kaarten van gisteren: [code, naam]. */
-function morning(array $s): array
+/* ---------- De kaartendoos ----------
+   De ochtend erna vraagt Romy het aan ieder apart. Pas na twee keer ja mag ieder kaarten kiezen, en alleen wat ze allebei kozen gaat erin.
+   Elke telefoon maakt zelf zijn sleutel; hier staat alleen de onomkeerbare code ervan. Eén sleutel is genoeg om er een kaart uit te halen of alles weg te gooien. */
+
+/* Hoe een kaart op een tegel heet: [code, naam, tekening, tekst]. De tekst van een plek blijft geheim, die is in twee helften. */
+function card_label(string $id, array $name): ?array
 {
     $k = samen_kaarten();
-    $list = [];
-    foreach (array_reverse($s['had']) as $id) {
-        $name = $k['plekken'][$id]['naam'] ?? (isset($k['rand'][$id]) ? 'De kaars van twee minuten' : (isset($k['doen'][$id]) ? 'De opdracht' : (isset($k['waarheid'][$id]) ? 'De bekentenis' : null)));
-        if ($name !== null && !in_array($name, array_column($list, 1), true)) {
-            $list[] = [$id, $name];
+    if (isset($k['plekken'][$id])) {
+        static $on = null;
+        return ($on ??= ronde4()) ? [$id, $k['plekken'][$id]['naam'], $k['plekken'][$id]['teken'], null] : null;
+    }
+    [$text, $drawing, $who] = match (true) {
+        isset($k['plagen']['eerste'][$id]) => [$k['plagen']['eerste'][$id], 'glas', $name['d']],
+        isset($k['plagen']['tweede'][$id]) => [$k['plagen']['tweede'][$id], 'brief', $name['n']],
+        isset($k['waarheid'][$id]) => [$k['waarheid'][$id], 'praat', 'de ander'],
+        isset($k['doen'][$id]) => [$k['doen'][$id][0], 'olie', 'de ander'],
+        isset($k['rand'][$id]) => [$k['rand'][$id][0], 'doen', 'de ander'],
+        default => [null, '', ''],
+    };
+    if ($text === null) {
+        return null;
+    }
+    $text = str_replace('{ander}', $who, $text);
+    $words = explode(' ', $text);
+    return [$id, rtrim(implode(' ', array_slice($words, 0, 4)), '.,?!:;') . (count($words) > 4 ? '…' : ''), $drawing, mb_strtoupper(mb_substr($text, 0, 1)) . mb_substr($text, 1)];
+}
+
+function labels(array $ids, array $name): array
+{
+    return array_values(array_filter(array_map(fn ($id) => card_label($id, $name), $ids)));
+}
+
+/* Hooguit zes kaarten van gisteren, de laatste eerst, zonder wat al in de doos ligt. */
+function morning(array $s): array
+{
+    return array_slice(array_column(labels(array_values(array_diff(array_reverse($s['had']), box_cards($s))), ['n' => '', 'd' => '']), 0), 0, 6);
+}
+
+/* Bij welke vraag ze zijn. Wie met een open doos speelde, hoeft niet nog eens ja te zeggen. */
+function morning_step(array $s): ?string
+{
+    if (time() - $s['eind'] < AVOND_NACHT) {
+        return null;
+    }
+    return $s['stap'] ?? (morning($s) ? (box_of($s) ? 'kies' : 'vraag') : null);
+}
+
+function play_morning(array &$s, string $p, string $do, mixed $x): void
+{
+    $step = morning_step($s);
+    if ($step === 'vraag' && $do === 'ja' && is_string($x) && preg_match('/^[0-9a-f]{64}$/', $x) && !isset($s['ja'][$p]) && ($s['ja'][other($p)] ?? '') !== hashed($x)) {
+        $s['ja'][$p] = hashed($x);
+        if (both($s['ja'])) {
+            $s['stap'] = 'kies';
+            $s['sid']++;
+        }
+    } elseif ($step === 'vraag' && $do === 'nee') {
+        [$s['stap'], $s['ja']] = ['nee', []];
+        $s['sid']++;
+    } elseif ($step === 'kies' && $do === 'bewaar' && is_array($x) && !isset($s['kies'][$p])) {
+        $s['kies'][$p] = array_values(array_intersect(morning($s), array_filter($x, 'is_string')));
+        if (both($s['kies'])) {
+            $match = array_values(array_intersect($s['kies']['n'], $s['kies']['d']));
+            /* Net als bij de plekken: een kaart die ontbreekt, bewijst niets. */
+            if ($match && random_int(1, 100) <= 15) {
+                array_splice($match, random_int(0, count($match) - 1), 1);
+            }
+            [$s['kies'], $s['erin'], $s['stap']] = [[], $match, $match ? 'leg' : 'leeg'];
+            if (!$match) {
+                $s['ja'] = [];
+            }
+            $s['sid']++;
         }
     }
-    return array_slice($list, 0, 4);
+}
+
+function seen_morning(array $s, string $p, array $name): array
+{
+    $step = morning_step($s);
+    return match ($step) {
+        null => ['morgen' => time() - $s['eind'] < AVOND_NACHT && morning($s) !== []],
+        'vraag' => ['stap' => $step, 'ja' => ['n' => isset($s['ja']['n']), 'd' => isset($s['ja']['d'])]],
+        'kies' => ['stap' => $step, 'gekozen' => isset($s['kies'][$p]), 'erbij' => box_of($s) !== null, 'kaarten' => labels(morning($s), $name)],
+        'leg' => ['stap' => $step, 'aantal' => count($s['erin'])],
+        default => ['stap' => $step],
+    };
+}
+
+/* De doos waarmee deze avond wordt gespeeld, als die er nog is. */
+function box_of(array $s, bool $lock = false): ?array
+{
+    return ($s['doos'] ?? null) === null ? null : (run('SELECT * FROM las_dozen WHERE id = ?' . ($lock ? ' FOR UPDATE' : ''), [$s['doos']])->fetch() ?: null);
+}
+
+function box_cards(array $s): array
+{
+    $box = box_of($s);
+    return $box ? json_decode($box['kaarten'], true) : [];
+}
+
+/* Zoekt de doos bij de sleutel van deze telefoon: [rij, kant], of [null, null]. */
+function find_box(array $in, string $field, bool $lock = false): array
+{
+    $key = text($in, $field, 64);
+    if ($key === '') {
+        return [null, null];
+    }
+    $hash = hashed($key);
+    $row = run('SELECT * FROM las_dozen WHERE (token_n = ? OR token_d = ?) AND op > ?' . ($lock ? ' FOR UPDATE' : ''), [$hash, $hash, time() - DOOS_BEWAREN])->fetch();
+    return $row ? [$row, $row['token_n'] === $hash ? 'n' : 'd'] : [null, null];
+}
+
+/* Legt hun eigen kaarten bij de bovenste drie van elke stapel. */
+function shuffle_in(array &$s, array $box): void
+{
+    $s['doos'] = $box['id'];
+    $saved = json_decode($box['kaarten'], true);
+    foreach ($s['stapel'] as &$pile) {
+        $mine = array_values(array_intersect($pile, $saved));
+        $pile = array_values(array_diff($pile, $mine));
+        foreach ($mine as $id) {
+            array_splice($pile, random_int(0, min(2, count($pile))), 0, [$id]);
+        }
+    }
+    unset($pile);
+}
+
+function save_box(array $row, array &$s): void
+{
+    $box = box_of($s, true);
+    if ($box) {
+        run('UPDATE las_dozen SET kaarten = ?, op = ? WHERE id = ?', [json_encode(array_values(array_unique([...json_decode($box['kaarten'], true), ...$s['erin']]))), time(), $box['id']]);
+    } elseif (both($s['ja'])) {
+        $s['doos'] = bin2hex(random_bytes(16));
+        run('INSERT INTO las_dozen (id, token_n, token_d, naam_n, naam_d, kaarten, created_at, op) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [$s['doos'], $s['ja']['n'], $s['ja']['d'], $row['naam_n'], $row['naam_d'], json_encode($s['erin']), time(), time()]);
+    } else {
+        $s['stap'] = 'leeg'; /* net weggegooid terwijl ze kozen */
+    }
+    $s['ja'] = [];
+}
+
+/* Kijken, één kaart eruit halen of alles weggooien. Dat mag elk van de twee, zonder de ander. */
+function open_box(array $in): never
+{
+    db()->beginTransaction();
+    [$row, $p] = find_box($in, 'sleutel', true);
+    if (!$row) {
+        db()->rollBack();
+        throw new Refused(410, 'weg', DOOS_WEG);
+    }
+    $cards = json_decode($row['kaarten'], true);
+    $do = $in['actie'] ?? '';
+    if ($do === 'eruit') {
+        $cards = array_values(array_diff($cards, [text($in, 'x', 16)]));
+    }
+    if ($do === 'wis' || !$cards) {
+        run('DELETE FROM las_dozen WHERE id = ?', [$row['id']]);
+        db()->commit();
+        answer(['ok' => true, 'leeg' => true]);
+    }
+    run('UPDATE las_dozen SET kaarten = ?, op = ? WHERE id = ?', [json_encode($cards), time(), $row['id']]);
+    db()->commit();
+    $name = ['n' => $row['naam_n'], 'd' => $row['naam_d']];
+    answer(['ok' => true, 'ik' => $p, 'namen' => $name, 'kaarten' => labels($cards, $name)]);
 }
 
 /* Wat speler $p nu mag zien. Van de partner alleen of die klaar is, nooit wat die koos. */
@@ -388,8 +543,11 @@ function seen_by(array $row, array $s, string $p): array
         return $v + ['klaar' => isset($s['verder'][$p])];
     }
     $v['klaar'] = isset($s['klaar'][$p]);
+    $saved = box_cards($s);
+    $red = fn (string $id) => in_array($id, $saved, true) ? ['wijn' => true] : [];
     return $v + match ($s['st']) {
-        'plagen' => ['id' => top($s, $p), 'tekst' => $fill($k['plagen'][$p === 'n' ? 'eerste' : 'tweede'][top($s, $p)]), 'geruild' => $s['ruil'][$p], 'klaar' => $v['klaar']],
+        'plagen' => ['id' => top($s, $p), 'tekst' => $fill($k['plagen'][$p === 'n' ? 'eerste' : 'tweede'][top($s, $p)]), 'geruild' => $s['ruil'][$p]] + $red(top($s, $p)),
+        'klopt' => isset($s['doos_n']) ? ['doos' => ($s['doos'] ?? null) !== null] : [],
         'stemmen' => ['klaar_stem' => isset($s['stem'][$p]), 'kaarten' => [
             'n' => str_replace('{ander}', $name['d'], $k['plagen']['eerste'][top($s, 'n')]), 'd' => str_replace('{ander}', $name['n'], $k['plagen']['tweede'][top($s, 'd')])]],
         'winnaar' => ['wint' => $s['wint'], 'munt' => $s['munt']],
@@ -400,14 +558,13 @@ function seen_by(array $row, array $s, string $p): array
             $s['soort'] === 'doen' => ['id' => top($s, 'doen'), 'tekst' => $fill($k['doen'][top($s, 'doen')][$p === $s['beurt'] ? 0 : 1])],
             default => [],
         },
-        'rand' => ['id' => top($s, 'rand'), 'tekst' => $fill($k['rand'][top($s, 'rand')][$p === $s['eerst'] ? 0 : 1]), 'regel' => $k['rand'][top($s, 'rand')][2]],
+        'rand' => ['id' => top($s, 'rand'), 'tekst' => $fill($k['rand'][top($s, 'rand')][$p === $s['eerst'] ? 0 : 1]), 'regel' => $k['rand'][top($s, 'rand')][2]] + $red(top($s, 'rand')),
         'kaars' => ['rest' => max(0, $s['tot'] - time()), 'duur' => AVOND_KAARS],
-        'plekken' => ['plekken' => array_map(fn ($id) => [$id, $k['plekken'][$id]['naam'], $k['plekken'][$id]['teken']],
+        'plekken' => ['plekken' => array_map(fn ($id) => [$id, $k['plekken'][$id]['naam'], $k['plekken'][$id]['teken'], in_array($id, $saved, true)],
             array_values(array_filter(array_map('strval', array_keys($k['plekken'])), fn ($id) => in_array($id, $s['stapel']['plekken'], true))))],
         'half' => ['id' => $s['plek'], 'teken' => $k['plekken'][$s['plek']]['teken'], 'naam' => $k['plekken'][$s['plek']]['naam'], 'tekst' => $fill($k['plekken'][$s['plek']][$p === $s['eerst'] ? 'a' : 'b']),
-            'regel' => $k['plekken'][$s['plek']]['regel'], 'hoe' => $k['plekken'][$s['plek']]['hoe']],
-        'donker' => ['ochtend' => time() - $s['eind'] >= AVOND_NACHT, 'opties' => morning($s), 'gekozen' => isset($s['ochtend'][$p])]
-            + (both($s['ochtend']) ? ['uitslag' => $s['ochtend']['n'] === $s['ochtend']['d'] ? $s['ochtend']['n'] : false] : []),
+            'regel' => $k['plekken'][$s['plek']]['regel'], 'hoe' => $k['plekken'][$s['plek']]['hoe']] + $red($s['plek']),
+        'donker' => seen_morning($s, $p, $name),
         default => [],
     };
 }
@@ -437,8 +594,16 @@ function new_evening(array $in): never
     limit('samen-maak', ip(), 20, 3600);
     $name = samen_naam($in);
     run('DELETE FROM las_avonden WHERE op < ?', [time() - AVOND_BEWAREN]);
+    run('DELETE FROM las_dozen WHERE op < ?', [time() - DOOS_BEWAREN]);
     $words = fn ($v) => is_array($v) ? array_values(array_filter($v, fn ($x) => is_string($x) && preg_match('/^\w{1,16}$/', $x))) : [];
     $s = fresh_evening(array_slice($words($in['gehad'] ?? []), 0, 500), is_string($in['boven'] ?? null) ? $in['boven'] : null);
+    [$box, $side] = find_box($in, 'doos');
+    if (!$box && ($in['doos'] ?? '') !== '') {
+        throw new Refused(410, 'weg', DOOS_WEG);
+    }
+    if ($box) {
+        [$s['doos_n'], $s['doos_kant']] = [$box['id'], $side];
+    }
     [$id, $token, $secret] = [bin2hex(random_bytes(16)), token(), bin2hex(random_bytes(16))];
     for ($i = 0; ; $i++) {
         $code = AVOND_WOORDEN[array_rand(AVOND_WOORDEN)] . ' ' . random_int(1000, 9999);
@@ -473,6 +638,11 @@ function join_evening(array $in): never
     if ($s['st'] !== 'wacht') {
         $db->rollBack();
         throw new Refused(404, 'uitnodiging', 'Je partner is met een nieuwe avond begonnen. Vraag om de nieuwe link.', 'code');
+    }
+    /* De doos gaat alleen open als allebei de telefoons een sleutel van dezelfde doos hebben. */
+    [$box, $side] = find_box($in, 'doos');
+    if ($box && ($s['doos_n'] ?? null) === $box['id'] && ($s['doos_kant'] ?? null) !== $side) {
+        shuffle_in($s, $box);
     }
     go($s, 'klopt');
     $row = ['naam_d' => $name, 'rev' => $row['rev'] + 1] + $row;
@@ -514,6 +684,9 @@ function play_evening(array $in): never
     $do = $in['actie'] ?? '';
     if (is_string($do) && (($in['sid'] ?? null) === $s['sid'] || $do === 'pauze')) {
         play($s, $p, $do, $in['x'] ?? null, (bool) $row['betaald']);
+    }
+    if (($s['stap'] ?? null) === 'leg' && ($before['stap'] ?? null) !== 'leg') {
+        save_box($row, $s);
     }
     if ($s !== $before) {
         $row['rev']++;
@@ -563,6 +736,7 @@ function samen(array $in): never
         'doe' => play_evening($in),
         'open' => open_evening($in, false),
         'cadeau' => open_evening($in, true),
+        'doos' => open_box($in),
         default => throw new Refused(404, 'unknown', 'Dit bestaat niet.'),
     };
 }
