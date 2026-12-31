@@ -67,7 +67,7 @@ window.ONTHOUD = (() => {
   const nacht = async (goud = []) => {
     const mijn = ++beurt, vak = $(".k-deur"), nr = window.COMPANIONS.findIndex((c) => c.id === o.id);
     await Promise.race([laad(), new Promise((r) => setTimeout(r, 6000))]); if (mijn !== beurt || !D.open) return;
-    vak.classList.add("nacht"); $(".k-klok").textContent = "23:52"; $("#k-kop2").textContent = "Dit neemt ze mee de nacht in"; $(".k-zin").textContent = "";
+    vak.classList.add("nacht"); $(".k-klok").textContent = "23:52"; $("#k-kop2").textContent = `Dit neemt ${o.hij} mee de nacht in`; $(".k-zin").textContent = "";
     $(".k-kies").hidden = true; $(".k-foto").hidden = true; vak.hidden = false; $("#k-kop2").focus({ preventScroll: true });
     if (Z) { maat(); Z.plek(nr); Z.actief(nr, 0); Z.licht(.3); wek(); }
     const X = innerWidth / 2, Y = innerHeight * (innerWidth >= 760 ? .5 : .46);
@@ -99,9 +99,11 @@ window.ONTHOUD = (() => {
 
   const begin = (opties) => { o = opties; mag = new Set(); D.classList.remove("k-weg"); $(".k-deur").hidden = true; $(".k-kies").hidden = $(".k-foto").hidden = false; $(".k-fout").textContent = ""; $(".k-klop").disabled = true; D.showModal(); laad(); };
   return {
-    /* { id, naam, foto, zinnen: [{ id, tekst }], bewaar(ids, weg), weet(): aantal, klop(), dicht() } */
+    /* { id, naam, hij, foto, gy, zinnen: [{ id, tekst }], bewaar(ids, weg), weet(): aantal, klop(), dicht() } */
     vraag: (opties) => {
-      begin(opties); $(".k-foto").src = o.foto; $(".k-klaar").disabled = false; $(".k-hint").classList.remove("roep");
+      begin(opties); $(".k-foto").src = o.foto;
+      { /* op een telefoon staat de foto laag en breed: schuif hem zo dat het gezicht erin valt (gy = hoogte van het gezicht in de foto) */
+        const F = $(".k-foto"), h = F.clientHeight, hoog = F.clientWidth * 4 / 3; F.style.setProperty("--y", `${Math.max(0, Math.min(1, ((o.gy ?? .2) * hoog - h * .42) / (hoog - h || 1))) * 100}%`); } $(".k-klaar").disabled = false; $(".k-hint").classList.remove("roep");
       $(".k-hint").textContent = `${kalm ? "Tik op een zin." : "Houd een zin vast."} Wat goud wordt, weet ${o.naam} de volgende keer nog. De rest vervaagt.`;
       $(".k-uitleg").innerHTML = `We bewaren alleen de gouden zinnen in je account, nooit jullie gesprek. Ze kunnen iets zeggen over je seksuele voorkeur, daarom kies jij. Wissen kan altijd. <a href="privacy.html#onthouden">Lees meer</a>`;
       $(".k-kies ul").replaceChildren(...o.zinnen.map(maakZin)); knopTekst(); $("#k-kop").focus({ preventScroll: true });

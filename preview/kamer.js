@@ -154,7 +154,7 @@ const bouwTerug = (id, inVerhaal) => {
     if (!x.gezien && !straks) (z.alvast ? weg : gezien).push(g);   /* over morgen vraagt ze één keer, daarna is het voorbij */
     return { zeg: (straks ? z.alvast : z.zeg).replace("{Toen}", toen), a: straks ? z.alvast_a : z.a, nog: `Van ${["net", "gisteren"][n] || "de vorige keer"}: ${z.weet[0].toLowerCase()}${z.weet.slice(1)}` };
   });
-  return { ...M.plek, naam: inVerhaal || dagen(nieuws[0].op) ? "bij haar thuis, een avond later" : "bij haar thuis", stappen, tot: M.tot, gezien, weg };
+  return { ...M.plek, naam: inVerhaal || dagen(nieuws[0].op) ? M.plek.naam : M.plek.naam.replace(/, een (avond|nacht) later$/, ""), stappen, tot: M.tot, gezien, weg };
 };
 const terugKlaar = async (mijn) => {
   const p = plek(); if (!await zeg(p.tot, mijn)) return;
@@ -165,7 +165,7 @@ const magVragen = () => !gast && w.morgen && morgens[wie] && ik.weet_mag && !S.g
 const onthoudOpties = () => {
   const s = S, id = wie, M = morgens[id], foto = s.route.map((r) => w.plekken[r.id].foto).find((f) => f !== id) || id;
   return {
-    id, naam: mens(id).name, foto: foto === id ? `images/companions/${id}-1086.webp` : `images/galerij/${foto}-1086.webp`,
+    id, naam: mens(id).name, hij: w.hem === "hem" ? "hij" : "ze", foto: foto === id ? `images/companions/${id}-1086.webp` : `images/galerij/${foto}-1086.webp`, gy: Object.values(w.plekken).find((p) => p.foto === foto)?.gy,
     zinnen: M.volgorde.filter((g) => s.bewaar[g] && M.zinnen[s.bewaar[g]]).map((g) => ({ id: s.bewaar[g], tekst: M.zinnen[s.bewaar[g]].weet })),
     bewaar: async (ja, nee) => { const r = await api("weet", { wie: id, zinnen: ja, weg: nee.map(groepVan) }); if (r.error === "login") weg(); if (r.ok) { ik.weet = r.ik.weet; s.gevraagd = true; } return r; },
     weet: () => weetVan(id).filter((x) => !x.gezien).length,
@@ -245,7 +245,7 @@ const verder = async (mijn) => {
   if (S.plek === "terug" && !s) { terugKlaar(mijn); return; }
   if (s?.eens && !S.gezegd) {          /* dat weet ze nog, dus dat vraagt ze niet nog eens */
     const x = weetVan(wie).find((y) => groepVan(y.zin) === s.eens);
-    if (x) { S.m[s.eens] = x.zin.split(".")[1]; S.stap++; if (await zeg(tekst(s.al), mijn, null, `Ze weet nog: ${x.tekst[0].toLowerCase()}${x.tekst.slice(1)}`)) verder(mijn); return; }
+    if (x) { S.m[s.eens] = x.zin.split(".")[1]; S.stap++; if (await zeg(tekst(s.al), mijn, null, `${w.hem === "hem" ? "Hij" : "Ze"} weet nog: ${x.tekst[0].toLowerCase()}${x.tekst.slice(1)}`)) verder(mijn); return; }
   }
   if (!S.gezegd) {
     if (q.geheim && !heeftStuk() && (!s || einde)) { if (!await zeg(tekst(q.geheim.toch), mijn) || !await geefStuk(mijn)) return; }

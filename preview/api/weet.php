@@ -3,7 +3,7 @@
    De bezoeker kiest per zin. Die keuze is de toestemming; consent is de versie van de tekst waar die bij hoorde (onthoud.js). Pas ze samen aan. */
 declare(strict_types=1);
 
-const WEET_TOESTEMMING = '2026-12-31';
+const WEET_TOESTEMMING = '2026-12-31b';
 
 /* De zinnen die dit personage kan onthouden, of niets als het dat nog niet kan. */
 function memory_lines(string $who): array

@@ -183,6 +183,15 @@ $l->post('weet', ['wie' => 'sophie', 'zinnen' => ['drink.wijn']]);
 $ik = $l->post('weet', ['mag' => false])['ik'];
 check('weten: uitzetten wist alles en weigert nieuwe', $ik['weet'] === [] && $ik['weet_mag'] === false && !$pdo->query('SELECT 1 FROM las_weet WHERE at > 1')->fetch() && $l->post('weet', ['wie' => 'sophie', 'zinnen' => ['drink.wijn']])['status'] === 403);
 check('weten: weer aan', $l->post('weet', ['mag' => true])['ik']['weet_mag'] === true && $l->post('weet', ['wie' => 'sophie', 'zinnen' => ['drink.wijn']])['ok']);
+foreach (['sophie', 'romy', 'malik', 'amara', 'ravi', 'yuna', 'mateo', 'samira'] as $who) {
+    $next = json_decode(file_get_contents(__DIR__ . "/../../preview/avond/$who-morgen.json"), true);
+    $ids = array_keys($next['zinnen']); $evening = file_get_contents(__DIR__ . "/../../preview/avond/$who.json");
+    preg_match_all('/"bewaar"\s*:\s*"([^"]+)"/', $evening, $m); $set = array_values(array_unique($m[1])); sort($set); $sorted = $ids; sort($sorted);
+    $one = array_values(array_combine(array_map(fn ($i) => explode('.', $i)[0], $ids), $ids));
+    $l->post('weet', ['wie' => $who, 'zinnen' => $one]);
+    $mine = array_filter($l->post('me')['ik']['weet'], fn ($x) => $x['wie'] === $who);
+    check("weten: $who, avond en volgende avond passen bij elkaar", $set === $sorted && count($next['volgorde']) === 4 && count($mine) === 4);
+}
 check('weten: vergeet alles', $l->post('weet', ['vergeet' => 'alles'])['ik']['weet'] === []);
 
 echo $fails ? "\n$fails FOUT\n" : "\nAlles goed\n";
