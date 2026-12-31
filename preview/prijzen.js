@@ -1,4 +1,4 @@
-/* Prijzen: "Hoe lang wil je blijven?". Eén lijst voor de homepage (#lidmaatschappen) en het profiel (dashboard.html#credits).
+/* Prijzen: "Hoe lang wil je blijven?". Eén lijst voor de homepage (#lidmaatschappen) en Vonken in het account (dashboard.html#vonken).
    Elk pakket heeft een vast gezicht (photo, y en x zijn de uitsnede), want vonken zijn niet aan één personage gebonden. De knop gaat naar de kassa (kassa.html). Zijn er geen sleutels
    van een betaalbedrijf, dan is die een voorbeeld. De server rekent met zijn eigen lijst, PAKKETTEN in api/betalen.php.
    SCENES is voor de kassa: per personage vijf foto's en zinnen, in de volgorde van PACKS. De geheime foto van Romy en de jazzclub
@@ -49,7 +49,7 @@
       const grid = root.querySelector(".kaarten");
       grid.classList.toggle("maand", monthly);
       grid.innerHTML = PACKS.map((p, i) => (!!p.monthly === monthly ? card(p, i) : "")).join("");
-      root.querySelector(".looptijd").textContent = monthly ? "Loopt elke maand door tot je opzegt. Dat kan altijd op je profiel." : "Je betaalt één keer. Er loopt niets door.";
+      root.querySelector(".looptijd").textContent = monthly ? "Loopt elke maand door tot je opzegt. Dat kan altijd in je account." : "Je betaalt één keer. Er loopt niets door.";
       root.querySelectorAll(".schakel button").forEach((b) => b.setAttribute("aria-pressed", !!+b.dataset.m === monthly));
     };
     root.addEventListener("click", (e) => {

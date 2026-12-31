@@ -137,5 +137,35 @@ $k->post('forgot', ['mail' => 'koper@voorbeeld.nl', 'koop' => "p1\nhttps://elder
 $m = mails();
 check('iets anders komt niet in de mail', (bool) preg_match('/#herstel=\w+\s/', end($m)[2]) && !str_contains(end($m)[2], 'elders'));
 
+/* Inloggen met een link per mail */
+$l = new Browser($base);
+$n = count(mails());
+check('inloglink, onbekend adres: zelfde antwoord, geen mail', $l->post('inloglink', ['mail' => 'niemand2@voorbeeld.nl']) === ['status' => 200, 'ok' => true] && count(mails()) === $n);
+check('inloglink aangevraagd', $l->post('inloglink', ['mail' => 'koper@voorbeeld.nl', 'koop' => 'b20']) === ['status' => 200, 'ok' => true]);
+$m = mails(); $link = key_from('inloglink');
+check('aankoop staat in de inloglink', (bool) preg_match('/#inloglink=\w+\.b20\s/', end($m)[2]));
+check('inloglink is geen herstellink', $l->post('reset', ['token' => $link, 'pass' => 'een heel andere zin'])['status'] === 410 && $l->post('confirm', ['token' => $link])['status'] === 410);
+check('inloglink opent het account', $l->post('linklogin', ['token' => $link, 'blijf' => true])['ik']['mail'] === 'koper@voorbeeld.nl' && str_contains($l->set['las_sessie'], 'expires'));
+check('inloglink werkt maar een keer', $l->post('linklogin', ['token' => $link])['status'] === 410);
+$l->post('inloglink', ['mail' => 'koper@voorbeeld.nl']); $m = mails(); $link = key_from('inloglink');
+$pdo->exec("UPDATE las_tokens SET expires_at = 1 WHERE kind = 'login'");
+check('verlopen inloglink', $l->post('linklogin', ['token' => $link])['status'] === 410);
+$pdo->exec('DELETE FROM las_attempts'); $l->post('register', $new('nieuw@voorbeeld.nl')); $l->post('inloglink', ['mail' => 'nieuw@voorbeeld.nl']); $m = mails();
+check('niet bevestigd: gewone bevestigingsmail', key_from('bevestig') !== '' && key_from('inloglink') === '');
+
+/* Berichten per week, alleen met de toestemming daarvoor */
+check('begint uit', ($ik = $l->post('me')['ik'])['weken_aan'] === false && $ik['weken'] === [] && $l->post('seen', ['wie' => 'romy'])['ok']);
+check('aangezet', ($l->post('remember', ['onthoud' => true])['ik']['weken_aan'] ?? null) === true);
+$l->post('seen', ['wie' => 'romy']); $l->post('seen', ['wie' => 'romy']); $l->post('seen', ['wie' => 'sophie']);
+$monday = (new DateTime('monday this week', new DateTimeZone('Europe/Amsterdam')))->format('Y-m-d');
+check('deze week geteld', array_column($w = $l->post('me')['ik']['weken'], 'berichten', 'id') == ['romy' => 2, 'sophie' => 1] && $w[0]['week'] === $monday);
+$pdo->exec('UPDATE las_users SET weken_at = NULL'); $l->post('seen', ['wie' => 'romy']);
+$ik = $l->post('me')['ik'];
+check('alleen de oude toestemming: wel per personage, niet per week', $ik['onthoud'] === true && $ik['weken_aan'] === false && array_column($ik['gesprekken'], 'berichten', 'id')['romy'] === 4 && array_column($ik['weken'], 'berichten', 'id')['romy'] === 2);
+$pdo->exec("INSERT INTO las_weken SELECT user_id, 'yuna', '2020-01-06', 5 FROM las_weken LIMIT 1");
+check('oude weken niet in beeld', !in_array('2020-01-06', array_column($l->post('me')['ik']['weken'], 'week')));
+check('download bevat de weken', count($l->post('export')['gegevens']['berichten_per_week']) === 2);
+check('uitzetten wist ook de weken', $l->post('remember', ['onthoud' => false])['ik']['weken'] === [] && !$pdo->query('SELECT 1 FROM las_weken')->fetch());
+
 echo $fails ? "\n$fails FOUT\n" : "\nAlles goed\n";
 exit($fails ? 1 : 0);

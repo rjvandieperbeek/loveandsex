@@ -7,7 +7,7 @@
   const { PACKS, euro, scene, sparksFor } = window.LAS_PRICES;
   const root = document.getElementById("kassa");
   const people = window.COMPANIONS;
-  const profile = "dashboard.html#profiel";
+  const profile = "dashboard.html#vonken";
 
   const stop = (text) => { document.getElementById("wait-text").textContent = text; document.getElementById("wait-acts").hidden = false; };
   const forget = () => { try { sessionStorage.removeItem("las-kassa"); } catch { /* opslag uit */ } };

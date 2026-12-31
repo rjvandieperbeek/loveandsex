@@ -1,161 +1,53 @@
 <!doctype html>
-<html lang="nl" class="v3" data-pagina="dashboard">
+<html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard: LoveAndSex.nl</title>
-  <meta name="theme-color" content="#160d0c">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mijn wereld: LoveAndSex.nl</title>
+  <meta name="theme-color" content="#0b0304">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="same-origin">
   <!-- Alleen eigen bestanden: op deze pagina's laden we bewust geen Analytics of andere scripts van buiten. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; object-src 'none'">
-  <meta name="description" content="Je eigen dashboard en profiel bij LoveAndSex.nl.">
+  <meta name="description" content="Je eigen gang met acht deuren, je vonken, je ontmoetingen en je gegevens bij LoveAndSex.nl.">
   <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="account.css?v=20261229a">
-  <link rel="stylesheet" href="dashboard.css?v=20261229a">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/dm-sans-latin-wght-normal.woff2" crossorigin>
   <link rel="stylesheet" href="kaart.css?v=20261225a">
-  <link rel="stylesheet" href="prijzen.css?v=20261229a">
-<link rel="stylesheet" href="merk.css?v=20261231a">
+  <link rel="stylesheet" href="gang/gang.css?v=1">
   <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="images/icoon-180.png">
-<link rel="stylesheet" href="diepte/dashboard.css?v=20261226a">
-<link rel="stylesheet" href="v3/v3.css?v=20261229a">
-<link rel="stylesheet" href="menu.css?v=2">
 </head>
-<body data-no-age-gate>
-<svg class="defs" width="0" height="0" aria-hidden="true"><linearGradient id="goud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c6"/><stop offset=".45" stop-color="#dcb06a"/><stop offset="1" stop-color="#8f6230"/></linearGradient></svg>
-<div class="home" id="home" hidden>
-  <header class="bar"><a class="brand" href="index.html"><img src="images/logo.svg" width="261" height="48" alt="LoveAndSex.nl"></a>
-    <nav aria-label="Je account"><button type="button" id="n-dash">Vanavond</button><a href="index.html#companions">Personages</a><a href="voor-stellen.html">Samen</a><button type="button" id="n-prof">Profiel</button></nav><button type="button" class="uit" id="out">Uitloggen</button></header>
+<body data-w="wacht" data-v="wereld" data-no-age-gate>
+<div class="toneel"><canvas id="doek" aria-hidden="true"></canvas><i class="sluier" aria-hidden="true"></i></div>
+<header class="kop">
+  <a class="logo" href="index.html" aria-label="LoveAndSex.nl, naar de homepage"><img src="images/logo.svg" width="261" height="48" alt=""></a>
+  <nav class="nav" id="nav" aria-label="Jouw wereld" hidden></nav>
+  <a class="saldo" id="saldo" href="#vonken" hidden><i></i><b></b> <span>vonken</span></a>
+</header>
 
-  <main id="dash">
-  <section class="top" aria-labelledby="greet">
-    <img class="face" id="face" width="1086" height="1448" alt="">
-    <div class="candle" id="candle" aria-hidden="true"><i class="halo"></i><i class="smoke"></i><i class="wax"><i class="flame"></i><i class="wick"></i><i class="drip"></i></i><i class="dish"></i></div>
-    <div class="me">
-      <h1 id="greet" tabindex="-1"></h1>
-      <div class="key" id="roomkey" aria-hidden="true"></div>
-      <p class="left"><strong id="left"></strong><span id="leftnote"></span></p>
-      <div class="acts"><a class="btn gold" id="talk"></a><button class="btn line" type="button" id="to-credits">Bekijk je vonken</button></div>
-    </div>
-    <div class="last"><p class="bubble" id="last"></p></div>
-  </section>
+<main class="binnen" id="binnen" hidden>
+  <div id="blad"></div>
+  <!-- Onder de gang: wat er vanavond is. kaart.js vult de kaart, de rest komt uit gang/binnen.js. -->
+  <div id="vanavond" hidden>
+    <section class="kv" aria-label="De kaart van vanavond"><div class="kv-in" id="kaart"></div></section>
+    <section class="verhaal" id="verhaal" aria-labelledby="v-titel"><img id="v-foto" width="1086" height="1448" alt="" loading="lazy"><div><p class="wie-is" id="v-wie"></p><h2 id="v-titel"></h2><div id="v-scene" aria-live="polite"></div></div></section>
+    <section class="vlak" aria-labelledby="f-titel"><div class="midden"><h2 id="f-titel">Foto’s voor jou</h2><div class="fotos" id="fotos"></div></div></section>
+    <section class="drie" id="avonden" aria-labelledby="d-titel"><img src="images/galerij/romy-kaart-1086.webp" width="1086" height="1448" alt="" loading="lazy"><div><h2 id="d-titel">Avond voor drie</h2><p id="d-tekst"></p><a class="goud" id="d-knop" href="samen.html"></a></div></section>
+  </div>
+</main>
 
-  <section class="story" id="story" aria-labelledby="s-title">
-    <img id="s-img" width="1086" height="1448" alt="" loading="lazy">
-    <div class="tale"><p class="soft" id="s-who"></p><h2 id="s-title"></h2><div id="s-scene" aria-live="polite"></div></div>
-  </section>
-
-  <section class="kv" aria-label="De kaart van vanavond"><div class="kv-in" id="kaart"></div></section>
-
-  <section class="band" id="deuren">
-    <div class="wide"><h2>Jouw deuren</h2><p class="soft" id="doors-note"></p></div>
-    <div class="doors wide" id="doors"></div>
-  </section>
-
-  <section class="band plum" aria-labelledby="p-title">
-    <div class="wide"><h2 id="p-title">Foto's voor jou</h2><div class="saved" id="photos"></div></div>
-  </section>
-  </main>
-
-  <main id="prof" hidden>
-  <section class="id" aria-labelledby="p-name">
-    <div class="wide">
-            <form id="f-me">
-        <div class="maker">
-          <div class="key" id="profkey" aria-hidden="true"></div>
-          <div>
-            <h1 id="p-name" tabindex="-1">Jouw sleutel</h1>
-            <p class="f"><label for="naam">Naam op het plaatje</label><input id="naam" type="text" maxlength="16" autocomplete="off" required></p>
-            <fieldset class="moods" id="moods"><legend>Waar heb je zin in?</legend></fieldset>
-          </div>
-        </div>
-        <fieldset class="stones" id="stones"><legend>Wie doet er voor je open?</legend></fieldset>
-        <div class="save" id="save"><button class="btn gold" id="keep" disabled>Bewaar mijn sleutel</button><button type="button" class="link" id="undo" hidden>Zet terug</button><p class="soft" id="r-me" role="status"></p></div>
-      </form>
-      <div class="saldo"><p><strong id="n-left"></strong> vonken over</p><button type="button" class="btn line" id="more-sparks">Vonken bijkopen</button><p class="soft" id="n-msg"></p></div>
-    </div>
-  </section>
-
-  <section class="band plum" id="credits">
-    <div class="wide">
-      <div id="prijzen"></div>
-      <div class="two after">
-        <div>
-          <h2>Je vonken</h2>
-          <p class="soft">De avonden zijn vooraf geschreven en gratis, met alle keuzes, spelletjes en het geheim. Vonken zijn om live te praten: je typt zelf, en je krijgt antwoord van AI. Ze horen bij jouw account en zijn niet over te dragen. Rondkijken, foto's en verhalen zijn vrij.</p>
-          <div id="abo" hidden><h3>Je maandpakket</h3><p id="abo-text"></p><button type="button" class="link" id="stop">Zeg op</button><button type="button" class="btn line" id="stop-yes" hidden>Ja, zeg mijn maandpakket op</button></div><p class="soft" id="r-abo" role="status"></p>
-          <h3>Overzicht</h3><ul class="rows" id="log"></ul>
-          <div id="bars-box"><h3>Berichten per gesprek</h3><ul class="bars" id="bars"></ul></div>
-        </div>
-        <div class="buy" id="buy">
-          <h3>Liever zelf kiezen?</h3>
-          <div class="own" id="own">
-            <label for="amount">Jouw bedrag, tussen € 5 en € 75</label>
-            <div class="pick"><button type="button" id="less" aria-label="1 euro minder">−</button><output for="amount" id="own-price"></output><button type="button" id="more" aria-label="1 euro meer">+</button></div>
-            <input type="range" id="amount" min="5" max="75" step="1" value="20">
-          </div>
-          <p class="total" id="total" role="status"></p>
-          <button type="button" class="btn gold" id="own-buy">Kies dit bedrag</button>
-          <fieldset class="chips" id="cap"><legend>Mijn maximum per maand</legend></fieldset>
-          <p class="soft" id="r-cap" role="status"></p>
-          <p class="soft" id="kassa-note"></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="avonden">
-    <div class="wide">
-      <h2>Avond voor drie</h2>
-      <p class="soft" id="av-tekst"></p>
-      <p class="acts"><a class="btn gold" id="av-knop" href="samen.html"></a></p>
-    </div>
-  </section>
-
-  <section class="band" id="gegevens">
-    <div class="wide two">
-      <div>
-        <h2>Je gegevens</h2>
-        <dl class="rows">
-          <div><dt>E-mailadres</dt><dd id="i-mail"></dd></div>
-          <div><dt>Leeftijd</dt><dd>18 jaar of ouder</dd></div>
-          <div><dt>Lid sinds</dt><dd id="i-since"></dd></div>
-        </dl>
-        <details><summary>Wachtwoord wijzigen</summary><form id="f-pass">
-          <input type="text" autocomplete="username" id="u-hidden" hidden>
-          <p class="f"><label for="oud-pass">Huidig wachtwoord</label><input id="oud-pass" type="password" autocomplete="current-password" maxlength="200" required></p>
-          <p class="f"><label for="nieuw-pass">Nieuw wachtwoord</label><input id="nieuw-pass" type="password" autocomplete="new-password" maxlength="200" required aria-describedby="h-nieuw"><span class="hint" id="h-nieuw">Minstens 10 tekens. Op andere apparaten word je uitgelogd.</span></p>
-          <button class="btn gold">Wijzig wachtwoord</button><p class="soft" id="r-pass" role="status"></p></form></details>
-      </div>
-      <div>
-        <h2>In eigen hand</h2>
-        <ul class="rows">
-          <li><label for="onthoud">Onthoud met wie ik praat<small>We tellen alleen hoeveel berichten je stuurt, niet wat erin staat. Dit kan iets zeggen over je voorkeur. Zet je het uit, dan wissen we de telling.</small></label><input type="checkbox" class="switch" id="onthoud"></li>
-          <li><span>Alles wat we van je bewaren</span><button type="button" class="link" id="download">Downloaden</button></li>
-        </ul>
-        <p class="soft" id="r-own" role="status"></p>
-        <details><summary>Account wissen</summary><form id="f-del">
-          <p class="soft">We wissen je account, je vonken en je telling meteen. Dit kan niet ongedaan worden gemaakt.</p>
-          <p class="f"><label for="del-pass">Wachtwoord</label><input id="del-pass" type="password" autocomplete="current-password" maxlength="200" required></p>
-          <button class="btn line">Wis mijn account voorgoed</button><p class="soft" id="r-del" role="status"></p></form></details>
-      </div>
-    </div>
-  </section>
-  </main>
-  <footer class="foot"><p><strong>18+</strong> Alle companions zijn fictieve AI-personages.</p><nav aria-label="Voettekst"><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><a href="mailto:info@loveandsex.nl">Contact</a></nav></footer>
-</div>
-<main class="wait" id="wait"><p id="wait-text" role="status">Even je deur openen...</p><p id="wait-acts" hidden><button type="button" class="btn gold" id="retry">Probeer opnieuw</button></p></main>
+<main class="wachten" id="wacht"><p id="wacht-tekst" role="status">Even je deur openen</p><button type="button" class="goud" id="opnieuw" hidden>Probeer opnieuw</button></main>
+<footer class="voet"><p><strong>18+</strong> Alle companions zijn fictieve AI-personages.</p><nav aria-label="Voettekst"><a href="index.html">Homepage</a><a href="spellen.html">Spellen</a><a href="voor-stellen.html">Samen</a><a href="privacy.html">Privacy</a><a href="voorwaarden.html">Algemene voorwaarden</a><a href="18plus.html">18+</a><a href="mailto:info@loveandsex.nl">Contact</a></nav></footer>
+<div class="lichtflits" id="flits" aria-hidden="true"></div>
+<p class="melding" id="melding" role="status"></p>
 <script src="companions-data.js?v=20261225a"></script>
 <script src="app.js?v=20261231a"></script>
 <script src="verhalen.js?v=20261225a"></script>
 <script src="galerijen.js?v=20261230b"></script>
 <script src="sleutel.js?v=20261225b"></script>
 <script src="kaart.js?v=20261225a"></script>
-<script src="prijzen.js?v=20261231k"></script>
-<script src="dashboard.js?v=20261229a"></script>
-<script src="diepte/diepte.js?v=20261226a"></script>
-<script src="diepte/profiel.js?v=20261226a"></script>
-<script src="v3/v3.js?v=20261229a"></script>
+<script src="prijzen.js?v=20261231m"></script>
+<script src="gang/basis.js?v=1"></script>
+<script src="gang/binnen.js?v=1"></script>
 </body>
 </html>

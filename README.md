@@ -14,10 +14,10 @@ Deep espresso / aubergine / near-black, champagne gold, ivory, editorial typogra
 Run `python3 -m http.server` in the repository root and open `/preview/`. There is no build step. Preview fonts are self-hosted in `preview/fonts/` (Playfair Display and DM Sans, SIL Open Font License).
 
 ## Accounts
-- `preview/account.html` (sign-up, login, reset) and `preview/dashboard.html` (dashboard and profile) use `preview/sleutel.js` and talk to `preview/api/index.php`. Tables are created automatically on first use. Needs PHP 8.1 or newer.
+- `preview/account.html` (sign-up, login, login link, reset, age lock) and `preview/dashboard.html` (Mijn wereld, Companions, Vonken, Ontmoetingen, Gegevens; one page, the part is in the `#`) are one 3D corridor since 31 December 2026. Everything is in `preview/gang/`, see The corridor. They use `preview/sleutel.js` and talk to `preview/api/index.php`. Tables are created automatically on first use. Needs PHP 8.1 or newer.
 - Database settings live on the server in `private/loveandsex-config.php`, next to the public folder and never in this repository. It returns an array with `db_host`, `db_name`, `db_user` and `db_pass`. Optional: `mail_from`, `site_url`, and for tests `mail_file` (writes mail to a file instead of sending it).
 - Sign-up asks for a date of birth; the server checks 18+ and stores only when that was checked, never the date. Older accounts are asked once. This is self-declared, not age verification.
-- New accounts must confirm their e-mail address and start with 0 credits. Credits from earlier free gifts stay visible as `gratis` but cannot be used for the AI. Messages per companion are only counted with the user's consent; message text is never stored.
+- New accounts must confirm their e-mail address and start with 0 credits. Credits from earlier free gifts stay visible as `gratis` but cannot be used for the AI. Messages per companion, and per week for twelve weeks (`las_weken`), are only counted with the user's consent; message text is never stored.
 - `preview/kamer.html#<slug>` (`kamer.js`, `kamer.css`) is the companion's room: one evening that moves through three places. Without an account a visitor plays the first chapter (the first place, up to the fork) after the 18+ notice; no request goes to the AI. Whoever then makes a key or signs in continues at that point (`las-hoofdstuk` in sessionStorage, and in `las-wacht` until the account is confirmed; wiped when read).
 - `preview/kaart.js` and `kaart.css` show "De kaart van vanavond" on the dashboard: a different companion every evening, 32 prewritten cards, the same card for everyone on a day. The line in `mee` is taken along to the room.
   - `preview/avond/<slug>.json` holds everything of an evening: places, lines, sent photos, cards, game and the secret in three pieces. The format is explained at the top of `kamer.js`. Everything in it is prewritten and always free; the secret can never be missed.
@@ -26,8 +26,10 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
   - `spellen.js` holds the games, `leven.js` the depth, weather and sound (generated, no files). `images/avond/<photo>-ruimte.webp` and `-lijf.webp` are the background and the cut-out of a photo; the person is never distorted.
   - Romy's key photo and Samira's jazz photo only appear after the bet or the right guess.
   - When the companion is live, only what a visitor types goes to the AI and costs 1 paid credit. The page sends the place and choices as numbers; `api/avond.php` looks up the lines itself.
-- Whoever picked something at the prices first goes on to the till after making a key, logging in or choosing a new password. The choice travels as a short code in the link of the mail (`purchase()` in `api/index.php`, `koop()` and `pakKoop()` in `account.js`), because mail often opens in another tab or browser. Never put the companion in it.
+- Whoever picked something at the prices first goes on to the till after making a key, logging in or choosing a new password. The choice travels as a short code in the link of the mail (`purchase()` in `api/index.php`, `koop()` and `pakKoop()` in `gang/poort.js`), because mail often opens in another tab or browser. Never put the companion in it.
+- Login link: `do=inloglink` mails a link that works once, for half an hour; the answer is the same for an unknown address. `do=linklogin` uses it.
 - The account pages load no Analytics or other outside scripts; a Content-Security-Policy enforces that.
+- The corridor: `gang/gang.css`, `basis.js` (shared), `poort.js` (login and sign-up), `binnen.js` (dashboard) and `wereld.js` (3D, built from `bron/wereld.js` with three 0.180: `npx esbuild bron/wereld.js --bundle --minify --format=iife --global-name=LAS_WERELD --target=safari15 --outfile=wereld.js --legal-comments=eof`, run in `gang/`). `licht/` holds the model and the light, made in Blender: `GANG_MAP=/some/folder/ python3 bron/gang.py bak 120`, then `bron/pak.py` (needs `bpy`); copy the numbers to `bron/schaal.json` and raise `?v=` in `bron/wereld.js`. Without WebGL the page shows `stil.webp`; with reduced motion nothing moves. After changing a file, raise its `?v=` in both pages (`wereld.js` is loaded by `basis.js`).
 - API tests: start an empty MySQL/MariaDB database (host with port), export `LAS_CONFIG`, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
 
 ## Sign-up for the opening
@@ -97,7 +99,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 
 ## Depth design (diepte)
 
-Live on `/preview` since 26 December 2026: homepage, account, dashboard with profile, rooms and the start of "Avond voor drie". Everything is in `preview/diepte/`: one stylesheet per page that loads last, small scripts and `beeld/` (our own 3D renders). The pages underneath did not change: forms, games, server calls and routes are untouched. The homepage left this layer on 30 December 2026.
+Live on `/preview` since 26 December 2026: homepage, account, dashboard with profile, rooms and the start of "Avond voor drie". Everything is in `preview/diepte/`: one stylesheet per page that loads last, small scripts and `beeld/` (our own 3D renders). The pages underneath did not change: forms, games, server calls and routes are untouched. The homepage left this layer on 30 December 2026, the account and the dashboard on 31 December 2026.
 
 - Going back: revert the pull request, or remove the `diepte/` lines from the page. No settings or environment variables are involved.
 - After changing a file in `diepte/`, raise its `?v=` in the page.
@@ -112,6 +114,7 @@ Live on `/preview` since 27 December 2026, as one layer on top of ten pages (hom
 
 - The scripts of the games, forms, till and server calls did not change.
 - `v3.js` reads the page name from `data-pagina` on `<html>`. It keeps still with reduced motion.
+- The account and the dashboard left this layer on 31 December 2026.
 - After changing a file in `v3/`, raise its `?v=` in the ten pages.
 - Going back: revert the pull request. Or remove `class="v3"`, the `v3.css` line and the `v3.js` line from a page.
 
