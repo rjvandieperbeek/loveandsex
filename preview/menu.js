@@ -32,7 +32,7 @@
       <div class="gm-doek prijs-d">${foto("menu/samira.webp", 840, 1120)}</div>
     </div>
     <nav class="gm-lijst" aria-label="Hoofdmenu">${REGELS.map(([k, h, t, z]) => `<a class="gm-regel r-${k}" data-doek="${k}" href="${link(h)}"><i aria-hidden="true"></i><b>${t}</b><small>${z}</small></a>`).join("")}</nav>
-    <div class="gm-onder">${LAS.signedIn ? '<a class="gm-goud" href="dashboard.html">Naar je avond</a><a class="gm-lijn" href="dashboard.html#profiel">Profiel</a>' : '<a class="gm-goud" href="account.html#registreren">Begin gratis</a><a class="gm-lijn" href="account.html">Inloggen</a>'}<a class="gm-lijn" href="${link(HOE)}">Hoe werkt het?</a></div>`;
+    <div class="gm-onder">${LAS.signedIn ? '<a class="gm-goud" href="dashboard.html">Naar je avond</a><a class="gm-lijn" href="dashboard.html#profiel">Profiel</a>' : '<a class="gm-goud" href="account.html#registreren">Begin gratis</a><a class="gm-lijn" href="account.html">Inloggen</a>'}<a class="gm-lijn" href="${link(HOE)}">Hoe werkt het?</a><a class="gm-lijn" href="waarom.html">Waarom LoveAndSex?</a></div>`;
   document.body.append(gm);
   const $ = (q) => gm.querySelector(q), $$ = (q) => [...gm.querySelectorAll(q)], regels = $$(".gm-regel");
 

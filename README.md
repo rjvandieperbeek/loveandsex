@@ -96,6 +96,12 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - In `uitleg.js`, `T` holds the moments per step (sets `data-b`), scrolling sets `data-s`, and the CSS does the rest. `.podium` must not catch taps: its flat plane lies in front of turned phones.
 - Nothing a visitor taps here is sent or stored, and there is no Analytics on these pages.
 
+## Page "Waarom LoveAndSex" and the footer (31 December 2026)
+- `preview/waarom.html` + `preview/waarom/`: why this is not the same as making your own companion in an AI chat. Linked from the menu (`menu.js`) and the footer. `waarom.js`: the empty box you pull open (`OOG` is the crop on the eyes), the prompt (`STUK`), eight answers (`ACHT`), what we keep and forget, the two halves (`PLEK`). `huis.js`: scrolling drives the same 3D corridor as the account (`gang/wereld.js`, `gang/licht/`); without WebGL `gang/stil.webp` stays.
+- The name typed there stays in the page and is not stored. No Analytics on this page.
+- The text promises only what exists: the account keeps name, door, mood, vonken, purchases and maximum, and message counts only with consent. Change the comparison, "Wij onthouden je naam" and the questions when live chat, remembering or a price changes.
+- Footer: `voet.css` + `voet.js` (everything under `.las-voet`), the HTML is the same `<footer class="las-voet">` in `index`, `companions`, `favorieten`, `privacy`, `voorwaarden`, `18plus`, `spellen`, `voor-stellen`, `waarom` and `dashboard`: change it in all ten. The Cookies button is only on pages that load `cookies.js`. Signed in, `voet.js` replaces "Inloggen" and "Maak je sleutel" (`data-las`, `data-t`). The login page, games, rooms and till keep no big footer on purpose.
+
 ## Private page
 `plan/` is a private page outside `/preview`, not linked anywhere and not for search engines. Its content is encrypted in `inhoud.bin` and opens only in the browser with a code. This repository is public: never commit the readable source, the code or a description of the content. Both are kept in the project's own files, with the script that builds `inhoud.bin`. To withdraw access, build it again with a new code.
 
