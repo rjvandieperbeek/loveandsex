@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .deur .zeg{padding:40px 0 48px;display:grid;gap:22px;justify-items:start}
 h1{font-size:clamp(2.7rem,4.4vw,4.3rem);line-height:1;letter-spacing:-.03em;padding-bottom:.06em}
 .knoppen{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
-@media(max-width:820px){.deur .vak{grid-template-columns:minmax(0,1fr);width:100%;min-height:0}.opening{order:-1;width:100%;-webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent)}.deur .zeg{padding:0 var(--rand) 44px;margin-top:-20px;gap:16px;justify-items:center;text-align:center}.deur .knoppen{justify-content:center}}
+@media(max-width:820px),(max-height:500px){.deur .vak{grid-template-columns:minmax(0,1fr);width:100%;min-height:0}.opening{order:-1;width:100%;-webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent)}.deur .zeg{padding:0 var(--rand) 44px;margin-top:-20px;gap:16px;justify-items:center;text-align:center}.deur .knoppen{justify-content:center}}
 
 /* 2. De film: twee telefoons spelen de avond na. data-s is de stap, data-b het moment daarbinnen (uitleg.js) */
 .film{position:relative;background:var(--diep)}.weglengte{height:calc(8*70svh)}
@@ -106,7 +106,7 @@ h1{font-size:clamp(2.7rem,4.4vw,4.3rem);line-height:1;letter-spacing:-.03em;padd
 .tekstvak{display:grid;gap:26px;padding-right:20px}.arts{display:grid}.arts article{grid-area:1/1;display:grid;gap:14px;align-content:end;justify-items:start;opacity:0;visibility:hidden;translate:0 22px;filter:blur(6px);transition:.5s}.arts .nu{opacity:1;visibility:visible;translate:0;filter:none;transition-delay:.15s}
 .arts h3{font-size:clamp(1.75rem,3.5vw,3.1rem);line-height:1.05}.arts p{font-size:1.1rem;max-width:27em}.arts .stand{color:var(--goud);font-weight:600;font-size:1rem}
 .bediening{display:flex;align-items:center;gap:22px}.bediening nav{display:flex;flex:1;max-width:300px}.bediening nav button{flex:1;height:44px;display:grid;align-items:center;padding:0 2px}.bediening nav button::before{content:"";height:4px;border-radius:4px;background:rgba(248,238,226,.22);transition:.4s}.bediening nav button.was::before{background:var(--goud)}.bediening nav span{display:none}.bediening .lijn{min-height:46px}
-@media(max-width:820px){.vast{--w:min(39vw,250px,calc((100svh - 372px)/2.02));grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:0 var(--rand) 14px;align-items:stretch}.podium{order:0;margin-inline:calc(var(--rand)*-1);perspective:1000px}.tekstvak{gap:8px;padding:0}.arts article{gap:7px;align-content:start}.arts h3{font-size:1.62rem}.arts p{font-size:1rem;line-height:1.45}.arts .stand{font-size:.94rem}.arts .goud{min-height:48px;margin-top:4px}.arts .tekstlink{min-height:44px}.van{top:calc(100% + 6px);font-size:.88rem}.bediening nav{max-width:none}}
+@media(max-width:820px),(max-height:500px){.vast{--w:min(39vw,250px,calc((100svh - 372px)/2.02));grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:0 var(--rand) 14px;align-items:stretch}.podium{order:0;margin-inline:calc(var(--rand)*-1);perspective:1000px}.tekstvak{gap:8px;padding:0}.arts article{gap:7px;align-content:start}.arts h3{font-size:1.62rem}.arts p{font-size:1rem;line-height:1.45}.arts .stand{font-size:.94rem}.arts .goud{min-height:48px;margin-top:4px}.arts .tekstlink{min-height:44px}.van{top:calc(100% + 6px);font-size:.88rem}.bediening nav{max-width:none}}
 
 /* Kaarten */
 .kaart{width:100%;height:78cqw;perspective:900px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 14px 18px rgba(5,2,2,.6))}
@@ -173,7 +173,7 @@ details p{padding:0 30px 20px 0;color:#e2dccd}
 .los .la,.los .lb{font-size:calc(var(--w)*.076)}.los .lf{font-size:calc(var(--w)*.08);width:calc(var(--w)*1.02);padding:calc(var(--w)*.08) calc(var(--w)*.05)}
 .l[data-l="7"]{justify-content:center;padding-bottom:0}
 .film[data-s="3"] .ta,.film[data-s="8"] .ta{--x:-.68}.film[data-s="3"] .tb,.film[data-s="8"] .tb{--x:.68}.film[data-s="3"] .ta{--rz:5deg}.film[data-s="3"] .tb{--rz:-5deg}.film[data-s="8"] .ta{--rz:-8deg}.film[data-s="8"] .tb{--rz:7deg}
-@media(max-width:820px){.film[data-s="3"] .t,.film[data-s="8"] .t{--z:-.75}.film[data-s="3"]:not([data-b="0"]) .la{transform:translate3d(-52%,-24%,40px) rotate(-5deg)}.film[data-s="3"]:not([data-b="0"]) .lb{transform:translate3d(52%,-18%,40px) rotate(5deg)}}
+@media(max-width:820px),(max-height:500px){.film[data-s="3"] .t,.film[data-s="8"] .t{--z:-.75}.film[data-s="3"]:not([data-b="0"]) .la{transform:translate3d(-52%,-24%,40px) rotate(-5deg)}.film[data-s="3"]:not([data-b="0"]) .lb{transform:translate3d(52%,-18%,40px) rotate(5deg)}}
 /* Het vlak van het podium zelf vangt geen tikken, anders ligt het vóór gedraaide telefoons */
 .podium,.podium *{pointer-events:none}.film[data-s="2"] .t,.film[data-s="2"] .t *{pointer-events:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media(prefers-reduced-motion:reduce){.trek>*{stroke-dashoffset:0!important}}
