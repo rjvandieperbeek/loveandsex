@@ -59,6 +59,8 @@
   .draad p{font-size:1.06rem;padding:9px 15px}.draad .uitleg{margin:2px 0 6px;font-size:1rem}
   .antwoord{min-height:166px;padding-top:11px}
   .chatpagina .klein{font-size:.9rem}
+  /* Cookiemelding boven het gesprek. Onderaan lag hij over de antwoorden en het mailformulier. Niet fixed: dan schuift hij weg zodra het toetsenbord opengaat. */
+  .chatpagina .cookies{position:absolute;top:62px;bottom:auto}
 }
 /* Kleine iPhones: alles op het eerste scherm houden */
 @media(max-width:820px) and (max-height:600px){
