@@ -167,5 +167,23 @@ check('oude weken niet in beeld', !in_array('2020-01-06', array_column($l->post(
 check('download bevat de weken', count($l->post('export')['gegevens']['berichten_per_week']) === 2);
 check('uitzetten wist ook de weken', $l->post('remember', ['onthoud' => false])['ik']['weken'] === [] && !$pdo->query('SELECT 1 FROM las_weken')->fetch());
 
+/* Wat een personage de volgende avond nog mag weten (weet.php) */
+check('weten: begint leeg en mag vragen', ($ik = $l->post('me')['ik'])['weet'] === [] && $ik['weet_mag'] === true);
+$w = $l->post('weet', ['wie' => 'sophie', 'zinnen' => ['drink.wijn', 'brug.zoen', 'morgen.werk']])['ik']['weet'] ?? [];
+check('weten: gekozen zinnen bewaard, met onze tekst', count($w) === 3 && in_array('Je drinkt rode wijn.', array_column($w, 'tekst')) && !$w[0]['gezien']);
+check('weten: eigen tekst en onbekende zinnen geweigerd', $l->post('weet', ['wie' => 'sophie', 'zinnen' => ['ik heet Jan']])['status'] === 400 && $l->post('weet', ['wie' => 'romy', 'zinnen' => ['drink.wijn']])['status'] === 400 && $l->post('weet', ['wie' => '../x', 'zinnen' => []])['status'] === 400 && count($l->post('me')['ik']['weet']) === 3);
+check('weten: rare vorm doet niets', ($l->post('weet', ['wie' => 'sophie', 'zinnen' => 'x', 'weg' => [['a']], 'gezien' => 4])['ok'] ?? false) && count($l->post('me')['ik']['weet']) === 3);
+$w = $l->post('weet', ['wie' => 'sophie', 'zinnen' => ['drink.koffie'], 'weg' => ['brug'], 'gezien' => ['morgen']])['ik']['weet'];
+check('weten: nieuwe zin vervangt de oude, de rest vervaagt', array_column($w, 'gezien', 'zin') == ['drink.koffie' => false, 'morgen.werk' => true]);
+check('weten: een zin vergeten', array_column($l->post('weet', ['wie' => 'sophie', 'vergeet' => 'morgen.werk'])['ik']['weet'], 'zin') === ['drink.koffie']);
+check('weten: staat in de download', $l->post('export')['gegevens']['mag_onthouden'][0]['zin'] === 'Je drinkt je koffie zwart, ook ’s avonds.');
+$z = new Browser($base); check('weten: niet zonder inloggen', $z->post('weet', ['wie' => 'sophie', 'zinnen' => ['drink.wijn']])['status'] === 401);
+$pdo->exec('UPDATE las_weet SET at = 1'); check('weten: na een jaar weg', $l->post('me')['ik']['weet'] === []);
+$l->post('weet', ['wie' => 'sophie', 'zinnen' => ['drink.wijn']]);
+$ik = $l->post('weet', ['mag' => false])['ik'];
+check('weten: uitzetten wist alles en weigert nieuwe', $ik['weet'] === [] && $ik['weet_mag'] === false && !$pdo->query('SELECT 1 FROM las_weet WHERE at > 1')->fetch() && $l->post('weet', ['wie' => 'sophie', 'zinnen' => ['drink.wijn']])['status'] === 403);
+check('weten: weer aan', $l->post('weet', ['mag' => true])['ik']['weet_mag'] === true && $l->post('weet', ['wie' => 'sophie', 'zinnen' => ['drink.wijn']])['ok']);
+check('weten: vergeet alles', $l->post('weet', ['vergeet' => 'alles'])['ik']['weet'] === []);
+
 echo $fails ? "\n$fails FOUT\n" : "\nAlles goed\n";
 exit($fails ? 1 : 0);

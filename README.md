@@ -98,10 +98,21 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - In `uitleg.js`, `T` holds the moments per step (sets `data-b`), scrolling sets `data-s`, and the CSS does the rest. `.podium` must not catch taps: its flat plane lies in front of turned phones.
 - Nothing a visitor taps here is sent or stored, and there is no Analytics on these pages.
 
+## Remembering (31 December 2026, only Sophie)
+- After an evening a logged-in customer picks what Sophie may still know next time: hold a sentence until it is gold. Default is nothing. The next visit starts "at her place", where she comes back to it. All prewritten, no AI, no cost.
+- Stored in `las_weet`: account, companion and the id of OUR sentence (`group.sentence`, such as `drink.wijn`), never typed text and never the conversation. One sentence per group. Removed after a year (`WEET_TIJD`), per sentence or all at once in the account, and when the switch there goes off (`las_users.weet_uit`; she then stops asking).
+- A sentence can say something about sexual preference, so choosing it is separate consent; its version is `WEET_TOESTEMMING` in `api/weet.php`. Change that date when the text on the screen (`onthoud.js`) or `privacy.html#onthouden` changes.
+- Texts: `avond/sophie-morgen.json` (`zinnen`: `weet` = what the customer sees, `zeg` = how she comes back to it, `a` = answers, `alvast` = when it is still the same day; `{Toen}` becomes "Van gisteren" and so on). `morgen.*` sentences ("tomorrow you have a talk") are deleted once she has asked. Do not rename an id that customers have; removing one hides it.
+- In `avond/sophie.json` an option gets `bewaar` with the id; `eens` marks a question she skips when she already knows the answer, then saying `al`. The numbers in `standen` are step numbers: shift them when adding a step (`.github/tests/chat.php` uses them too).
+- Another companion: make `<id>-morgen.json`, set `"morgen": true` and `bewaar` in `<id>.json`, and make the words "Sophie" in `gang/binnen.js`, `privacy.html` and `waarom.html` fit.
+- The live AI does not get these sentences. Telling it needs new consent text first.
+- Code: `onthoud.js` + `onthoud.css` (own names with `k-`; `kamer.css` has a global `.weg`), `kamer.js` (place `terug`), `api/weet.php`, account in `gang/binnen.js` (`#weet`).
+
 ## Page "Waarom LoveAndSex" and the footer (31 December 2026)
 - `preview/waarom.html` + `preview/waarom/`: why this is not the same as making your own companion in an AI chat. Linked from the menu (`menu.js`) and the footer. `waarom.js`: the empty box you pull open (`OOG` is the crop on the eyes), the prompt (`STUK`), eight answers (`ACHT`), what we keep and forget, the two halves (`PLEK`). `huis.js`: scrolling drives the same 3D corridor as the account (`gang/wereld.js`, `gang/licht/`); without WebGL `gang/stil.webp` stays.
 - The name typed there stays in the page and is not stored. No Analytics on this page.
-- The text promises only what exists: the account keeps name, door, mood, vonken, purchases and maximum, and message counts only with consent. Change the comparison, "Wij onthouden je naam" and the questions when live chat, remembering or a price changes.
+- Colours: dark wine red like the homepage, on request (31 December 2026). Do not make it white again.
+- The text promises only what exists: the account keeps name, door, mood, vonken, purchases and maximum, and message counts only with consent. Sophie remembers chosen sentences (see "Remembering"). Change the comparison, "Ze onthoudt wat jij wilt" and the questions when live chat, remembering or a price changes.
 - Footer: `voet.css` + `voet.js` (everything under `.las-voet`), the HTML is the same `<footer class="las-voet">` in `index`, `companions`, `favorieten`, `privacy`, `voorwaarden`, `18plus`, `spellen`, `voor-stellen`, `waarom` and `dashboard`: change it in all ten. The Cookies button is only on pages that load `cookies.js`. Signed in, `voet.js` replaces "Inloggen" and "Maak je sleutel" (`data-las`, `data-t`). The login page, games, rooms and till keep no big footer on purpose.
 
 ## Private page

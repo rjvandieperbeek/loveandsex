@@ -7,6 +7,9 @@
    avond/<id>.json   stappen: { concept, foto, zeg, a: [[bezoeker, personage, opties], ...] }   concept = wat er begint te staan en weer wordt gewist
      opties          m = wat het personage onthoudt, weet = hoe dat aan het eind op het lijstje komt, stuk = nu komt het stukje geheim van deze plek,
                      spel = een spel uit spellen.js; win en verlies (of de kaart) zijn dan het antwoord
+     bewaar          deze zin mag de bezoeker na afloop laten onthouden: groep.zin uit avond/<id>-morgen.json. Per groep telt de laatste keuze.
+     eens, al        een vraag die ze niet opnieuw stelt als ze die groep nog weet; dan zegt ze al
+     morgen          true = avond/<id>-morgen.json bestaat. Weet ze nog iets, dan begint de volgende avond daar ("terug"). Zie onthoud.js en api/weet.php.
      geheim          elke plek heeft één stukje. Vraagt de bezoeker er niet naar, dan komt het vanzelf (toch). Je mist het dus nooit.
      afslag          fotos die dan worden gestuurd, en waar je heen kunt; munt = eerst een munt gooien, raad = eerst iets raden
      standen         dezelfde stap in een andere toon: { plagend: { nummer: stap }, ondeugend: {...} }. Zonder eigen versie geldt de gewone stap,
@@ -53,7 +56,7 @@ const tekst = (t) => {
   const rij = t.eerst || t, goed = rij.filter((x) => typeof x === "string" || klopt(x[0], x[1])).map((x) => tekst(typeof x === "string" ? x : x[2]));
   return t.eerst ? goed[0] : goed.join("");
 };
-const onthoud = (o) => { if (!o) return; Object.assign(S.m, o.m); if (o.weet) S.weet.push({ plek: S.plek, tekst: o.weet }); };
+const onthoud = (o) => { if (!o) return; Object.assign(S.m, o.m); if (o.bewaar) S.bewaar[o.bewaar.split(".")[0]] = o.bewaar; if (o.weet) S.weet.push({ plek: S.plek, tekst: o.weet }); };
 
 const naarOnder = (meteen) => { $("rol").scrollTo({ top: 1e6, behavior: meteen || KORT.matches ? "auto" : "smooth" }); };
 const toon = (n) => { n.classList.add("nieuw"); $("lijst").append(n); naarOnder(); return n; };
@@ -74,9 +77,10 @@ const typt = async (lengte, mijn, concept) => {
   await wacht(Math.min(2000, 700 + lengte * 8)); d.remove();
   return mijn === beurt;
 };
-const zeg = async (t, mijn, concept) => {
+/* nog: de zin van de vorige keer waar ze nu op terugkomt. */
+const zeg = async (t, mijn, concept, nog) => {
   if (!await typt(t.length, mijn, concept)) return false;
-  toon(el("p", "zij", t)); await wacht(300);
+  const n = el("p", nog ? "zij nog" : "zij", t); if (nog) n.append(el("small", "", nog)); toon(n); await wacht(300);
   return mijn === beurt;
 };
 
@@ -136,6 +140,40 @@ const meeKnop = (k, samen) => {
   b.onclick = (e) => { if (!klaar && (e.detail === 0 || KORT.matches)) { klaar = true; cancelAnimationFrame(raf); loop(k); } };
 };
 
+/* ---------- wat ze nog weet van de vorige keer ---------- */
+const morgens = {};                    /* avond/<id>-morgen.json per personage */
+const groepVan = (zin) => zin.split(".")[0];
+const weetVan = (id) => (ik.weet || []).filter((x) => x.wie === id && morgens[id]?.zinnen[x.zin]);
+const dagen = (op) => { const d = (t) => { const x = new Date(t - 5 * 36e5); return Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5; }; return d(Date.now()) - d(op * 1000); };   /* een avond loopt door tot vijf uur */
+/* De volgende avond, gebouwd uit wat ze weet. inVerhaal: de bezoeker klopte meteen aan, dan is het in het verhaal een dag later. */
+const bouwTerug = (id, inVerhaal) => {
+  const M = morgens[id], weet = weetVan(id), nieuws = weet.filter((x) => !x.gezien && (inVerhaal || dagen(x.op) || !M.zinnen[x.zin].alvast)); if (!nieuws.length) return null;
+  const rij = M.volgorde.map((g) => weet.find((x) => groepVan(x.zin) === g)).filter((x) => x && (!x.gezien || groepVan(x.zin) === M.volgorde[0]));
+  const gezien = [], weg = [], stappen = rij.map((x) => {
+    const z = M.zinnen[x.zin], n = inVerhaal ? 1 : dagen(x.op), g = groepVan(x.zin), straks = !n && z.alvast, toen = ["Net", "Gisteren"][n] || "De vorige keer";
+    if (!x.gezien && !straks) (z.alvast ? weg : gezien).push(g);   /* over morgen vraagt ze één keer, daarna is het voorbij */
+    return { zeg: (straks ? z.alvast : z.zeg).replace("{Toen}", toen), a: straks ? z.alvast_a : z.a, nog: `Van ${["net", "gisteren"][n] || "de vorige keer"}: ${z.weet[0].toLowerCase()}${z.weet.slice(1)}` };
+  });
+  return { ...M.plek, naam: inVerhaal || dagen(nieuws[0].op) ? "bij haar thuis, een avond later" : "bij haar thuis", stappen, tot: M.tot, gezien, weg };
+};
+const terugKlaar = async (mijn) => {
+  const p = plek(); if (!await zeg(p.tot, mijn)) return;
+  S.gezegd = true; const id = wie, r = await api("weet", { wie: id, gezien: p.gezien, weg: p.weg }); if (r.ok) ik.weet = r.ik.weet;
+  if (mijn === beurt) klaarMetPraten();
+};
+const magVragen = () => !gast && w.morgen && morgens[wie] && ik.weet_mag && !S.gevraagd && Object.keys(S.bewaar).length > 0;
+const onthoudOpties = () => {
+  const s = S, id = wie, M = morgens[id], foto = s.route.map((r) => w.plekken[r.id].foto).find((f) => f !== id) || id;
+  return {
+    id, naam: mens(id).name, foto: foto === id ? `images/companions/${id}-1086.webp` : `images/galerij/${foto}-1086.webp`,
+    zinnen: M.volgorde.filter((g) => s.bewaar[g] && M.zinnen[s.bewaar[g]]).map((g) => ({ id: s.bewaar[g], tekst: M.zinnen[s.bewaar[g]].weet })),
+    bewaar: async (ja, nee) => { const r = await api("weet", { wie: id, zinnen: ja, weg: nee.map(groepVan) }); if (r.error === "login") weg(); if (r.ok) { ik.weet = r.ik.weet; s.gevraagd = true; } return r; },
+    weet: () => weetVan(id).filter((x) => !x.gezien).length,
+    klop: () => { if (wie === id) { staat[id] = null; ga(id, false, true); } },
+    dicht: () => { if (s === S && !bezig) knoppen(); }
+  };
+};
+
 /* Zonder account eindigt het eerste hoofdstuk bij de afslag. */
 const hoofdstukUit = () => {
   const naar = plek().afslag.keuzes[0].naar, d = el("div", "hoofdstuk");
@@ -164,6 +202,10 @@ const knoppen = () => {
   leeg(); if (bezig || S.bezig) return;
   const s = stapNu();
   if (S.klaar) eindKnoppen();
+  else if (S.plek === "terug" && !s) {
+    $("zinnen").classList.add("schuif"); knop("Neem me weer mee uit", () => { staat[wie] = null; ga(wie); }, "gooi"); knop("Bij iemand anders aankloppen", gang);
+    const a = el("a", "link-knop", `Bekijk wat ${mens(wie).name} van je weet`); a.href = "dashboard.html#weet"; $("zinnen").append(a);
+  }
   else if (s) { $("zinnen").classList.add("schuif"); s.a.forEach(([ikzelf, zij, o], i) => knop(ikzelf, () => kies(ikzelf, zij, o, i))); }
   else afslagKnoppen();
   naarOnder(true);
@@ -199,12 +241,17 @@ const verder = async (mijn) => {
   bezig = true; leeg();
   if (!S.gezegd) S.nu = stand;
   const q = plek(), s = stapNu(), a = q.afslag, einde = !a && S.stap === q.stappen.length - 1;
-  if (S.klaar) { klaarMetPraten(); return; }
+  if (S.klaar || S.plek === "terug" && !s && S.gezegd) { klaarMetPraten(); return; }
+  if (S.plek === "terug" && !s) { terugKlaar(mijn); return; }
+  if (s?.eens && !S.gezegd) {          /* dat weet ze nog, dus dat vraagt ze niet nog eens */
+    const x = weetVan(wie).find((y) => groepVan(y.zin) === s.eens);
+    if (x) { S.m[s.eens] = x.zin.split(".")[1]; S.stap++; if (await zeg(tekst(s.al), mijn, null, `Ze weet nog: ${x.tekst[0].toLowerCase()}${x.tekst.slice(1)}`)) verder(mijn); return; }
+  }
   if (!S.gezegd) {
-    if (!heeftStuk() && (!s || einde)) { if (!await zeg(tekst(q.geheim.toch), mijn) || !await geefStuk(mijn)) return; }
+    if (q.geheim && !heeftStuk() && (!s || einde)) { if (!await zeg(tekst(q.geheim.toch), mijn) || !await geefStuk(mijn)) return; }
     if (!s && !a) { slot(); return; }
     const nu = s || (a.raad && !S.geraden ? { zeg: a.raad.zeg, fotos: [[null, a.raad.dicht]] } : a);
-    if (!await stuurFotos(nu.fotos || (nu.foto ? [nu.foto] : []), mijn) || !await zeg(tekst(nu.zeg), mijn, nu.concept)) return;
+    if (!await stuurFotos(nu.fotos || (nu.foto ? [nu.foto] : []), mijn) || !await zeg(tekst(nu.zeg), mijn, nu.concept, nu.nog)) return;
     S.gezegd = true;
   }
   klaarMetPraten();
@@ -285,7 +332,7 @@ const splitsing = () => Object.keys(w.plekken).find((id) => { const k = w.plekke
 const slot = () => {
   const d = el("div", "avond"), ol = el("ol"), g = el("div", "brief"), u = el("ul");
   g.append(el("small", "", `${w.haar} geheim`), ...S.stukken.map((s) => el("p", "", s.tekst)));
-  S.weet.filter((x, i) => S.weet.findIndex((y) => y.tekst === x.tekst) === i).slice(-4).forEach((x) => u.append(el("li", "", x.tekst)));
+  if (!w.morgen) S.weet.filter((x, i) => S.weet.findIndex((y) => y.tekst === x.tekst) === i).slice(-4).forEach((x) => u.append(el("li", "", x.tekst)));
   d.append(el("h2", "", "Jullie avond"), ol, g); if (u.children.length) d.append(el("h3", "", `Wat ${mens(wie).name} vanavond onthield`), u);
   for (const r of S.route) {
     const li = el("li"), f = el("div", "pol"), foto = w.plekken[r.id].foto;
@@ -298,7 +345,9 @@ const slot = () => {
 };
 const eindKnoppen = () => {
   $("zinnen").classList.add("schuif");
-  const s = splitsing(), kaartje = briefKan();
+  const s = splitsing(), kaartje = briefKan(), naam = mens(wie).name;
+  if (magVragen()) knop(`Wat mag ${naam} onthouden?`, () => ONTHOUD.vraag(onthoudOpties()), "gooi");
+  else if (S.gevraagd && weetVan(wie).some((x) => !x.gezien)) knop("Naar de volgende avond", () => ONTHOUD.nacht(onthoudOpties()), "gooi");
   if (kaartje) knop(S.zin ? "Pak je brief er weer bij" : `Pak ${w.haar.toLowerCase()} kaartje aan`, () => brief(), "gooi");
   if (kaartje && S.zin) knop("Schrijf een andere zin", () => { S.zin = ""; brief(); });
   if (s && w.plekken[s].afslag.keuzes.some((k) => !S.route.some((r) => r.id === k.naar))) knop("Neem de andere afslag", () => andereAfslag(s), kaartje ? "" : "gooi");
@@ -308,7 +357,7 @@ const eindKnoppen = () => {
 const andereAfslag = (id) => {
   const tot = S.route.findIndex((r) => r.id === id), hier = S.route.slice(0, tot + 1).map((r) => r.id), t = tot + 1, gehad = S.route[t].id;
   const s = nieuw(w), m = { ...S.m }; delete m.zelf;
-  Object.assign(s, { m, draad: S.draad, weet: S.weet.filter((x) => hier.includes(x.plek) && !x.tekst.includes("koos zelf")), stukken: S.stukken.filter((x) => hier.includes(x.plek)), route: S.route.slice(0, tot), pad: S.pad.filter((x) => hier.includes(x[0]) && !(x[0] === id && x[1] === "loop")), hitte: .3, gehad: [gehad] });
+  Object.assign(s, { m, bewaar: { ...S.bewaar }, draad: S.draad, weet: S.weet.filter((x) => hier.includes(x.plek) && !x.tekst.includes("koos zelf")), stukken: S.stukken.filter((x) => hier.includes(x.plek)), route: S.route.slice(0, tot), pad: S.pad.filter((x) => hier.includes(x[0]) && !(x[0] === id && x[1] === "loop")), hitte: .3, gehad: [gehad] });
   s.vanaf = s.pad.length; staat[wie] = S = s; const mijn = ++beurt;
   $("lijst").replaceChildren(); naarPlek(id); S.stap = plek().stappen.length; S.gebleven = true; warm(.3); teken(); tekenGeheim(); verder(mijn);
 };
@@ -352,7 +401,7 @@ const praat = async (bericht, soort = "") => {
   s.bezig = true; s.route.at(-1).zin = bericht; kijkOp(); knoppen();
   const nr = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""), tot = s.pad.length;
   const r = await api("chat", { wie: id, tekst: bericht, nr, draad: s.draad, ai: ik.ai.aanbieders[ai].id,
-    avond: { plek: s.plek, pad: s.pad, vanaf: s.vanaf, open: s.gezegd && !s.klaar ? s.stap : -1, nu: s.nu, toon: stand, stuk: s.stukken.map((x) => x.plek) } });
+    avond: s.plek === "terug" ? undefined : { plek: s.plek, pad: s.pad, vanaf: s.vanaf, open: s.gezegd && !s.klaar ? s.stap : -1, nu: s.nu, toon: stand, stuk: s.stukken.map((x) => x.plek) } });
   weghalen(n); s.bezig = false;
   if (r.error === "login") { weg(); return; }
   if (r.ok) {
@@ -454,10 +503,10 @@ const vraagFoto = async () => {
   if (await stuurFotos([[f.file, f.say]], mijn)) klaarMetPraten();
 };
 
-const nieuw = () => ({ plek: "", stap: 0, gezegd: false, gebleven: false, geraden: false, klaar: false, m: {}, weet: [], stukken: [], zin: "", beantwoord: false, route: [], fotos: [], gehad: [], pad: [], vanaf: 0, draad: "", tijd: 0, hitte: .05, bezig: false, antw: null, lijst: null });
+const nieuw = () => ({ plek: "", stap: 0, gezegd: false, gebleven: false, geraden: false, klaar: false, m: {}, bewaar: {}, gevraagd: false, weet: [], stukken: [], zin: "", beantwoord: false, route: [], fotos: [], gehad: [], pad: [], vanaf: 0, draad: "", tijd: 0, hitte: .05, bezig: false, antw: null, lijst: null });
 
 /* Naar een personage: een nieuwe avond, of verder waar je was. */
-const ga = async (id, zwaai) => {
+const ga = async (id, zwaai, inVerhaal) => {
   const m = mens(id), mijn = ++beurt;
   BRIEF.sluit();
   if (S && wie !== id) {               /* de avond van wie je achterlaat, blijft staan */
@@ -472,6 +521,8 @@ const ga = async (id, zwaai) => {
   }
   try { avonden[id] ??= await (async () => { const r = await fetch(`avond/${id}.json?${VERSIE}`); if (!r.ok) throw 0; return r.json(); })(); }
   catch { if (mijn === beurt) { deur.hidden = true; $("kamer").hidden = true; $("wacht").hidden = false; $("wacht-tekst").textContent = "De deur klemt. Kijk of je internet hebt en probeer het nog eens."; $("opnieuw").hidden = false; history.replaceState(null, "", `#${id}`); } return; }
+  /* Lukt dit bestand niet, dan is het een gewone avond. */
+  if (avonden[id].morgen && !gast) try { morgens[id] ??= await (async () => { const r = await fetch(`avond/${id}-morgen.json?${VERSIE}`); if (!r.ok) throw 0; return r.json(); })(); } catch { /* niets onthouden */ }
   if (mijn !== beurt) return;
   wie = id; w = avonden[id]; S = staat[id] ||= nieuw();
   /* Verder na het eerste hoofdstuk: de avond van voor het inloggen terugzetten. De foto's en de vraag bij de afslag komen dan nog eens. */
@@ -494,7 +545,9 @@ const ga = async (id, zwaai) => {
   document.title = `${m.name}: LoveAndSex.nl`;
   teken(); leeg();
   terug?.forEach((n) => n.classList.remove("nieuw")); $("lijst").replaceChildren(...(terug || []));
-  if (eerste) naarPlek(w.begin); else zetRuimte();
+  const terugzien = eerste && bouwTerug(id, inVerhaal);
+  if (terugzien) w.plekken.terug = terugzien;
+  if (eerste) naarPlek(terugzien ? "terug" : w.begin); else zetRuimte();
   warm(S.hitte); tekenGeheim(); $("rol").scrollTo(0, 1e6);
   if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
   if (!deur.hidden) deur.classList.add("open");
@@ -505,7 +558,7 @@ const ga = async (id, zwaai) => {
     return;
   }
   if (verdergaan) toon(el("p", "regel", `${$("klok").textContent}, ${plek().naam}. Jullie gaan verder waar je was.`));
-  if (eerste && kiesbaar) {
+  if (eerste && kiesbaar && !terugzien) {
     toon(el("p", "regel", `De toon is ${TONEN[stand][0]}. Veranderen kan bij het plusje.`));
     if (geweest.has(id) && w.groet[stand]) S.antw = { t: w.groet[stand] };
   }

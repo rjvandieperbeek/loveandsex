@@ -87,10 +87,16 @@
       ${zet("onthoud", "Onthoud met wie ik praat", "We tellen alleen hoeveel berichten je stuurt, per personage en per week, nooit wat erin staat. Dit kan iets zeggen over je voorkeur, daarom kies jij. Zet je het uit, dan wissen we de telling.")}</div></section>`;
     },
 
-    gegevens: () => `<section class="eigen"><form id="f-ik"><h1 id="kop" tabindex="-1">Jouw sleutel</h1><p class="veld"><label for="n2">Naam op het plaatje</label><input id="n2" maxlength="16" autocomplete="nickname" value="${esc(ik.naam)}"></p><fieldset><legend>Wie doet er voor je open?</legend><div class="rij">${W.map((w, i) => `<label><input type="radio" name="d2" value="${w.id}"${w.id === ik.deur ? " checked" : ""}><img src="${w.klein}" alt="" width="640" height="853"><span>${w.naam}</span></label>`).join("")}</div></fieldset><fieldset class="chips"><legend>Waar heb je zin in?</legend>${MOODS.map((m) => `<label><input type="radio" name="stem" value="${m.id}"${m.id === ik.avond ? " checked" : ""}><span>${m.name}</span></label>`).join("")}</fieldset><button class="goud" id="bewaar" disabled>Bewaar mijn sleutel</button><p class="fout" id="f-sleutel" role="alert"></p></form></section>
+    gegevens: () => `<section class="eigen"><form id="f-ik"><h1 id="kop" tabindex="-1">Jouw sleutel</h1><p class="veld"><label for="n2">Naam op het plaatje</label><input id="n2" maxlength="16" autocomplete="nickname" value="${esc(ik.naam)}"></p><fieldset><legend>Wie doet er voor je open?</legend><div class="rij">${W.map((w, i) => `<label><input type="radio" name="d2" value="${w.id}"${w.id === ik.deur ? " checked" : ""}><img src="${w.klein}" alt="" width="640" height="853"><span>${w.naam}</span></label>`).join("")}</div></fieldset><fieldset class="chips"><legend>Waar heb je zin in?</legend>${MOODS.map((m) => `<label><input type="radio" name="stem" value="${m.id}"${m.id === ik.avond ? " checked" : ""}><span>${m.name}</span></label>`).join("")}</fieldset><button class="goud" id="bewaar" disabled>Bewaar mijn sleutel</button><p class="fout" id="f-sleutel" role="alert"></p></form></section>${weetBlok()}
       <section class="vlak"><div class="midden tweeluik gelijk"><div><h2>Je gegevens</h2><dl class="lijst"><div><dt>E-mailadres</dt><dd>${esc(ik.mail)}</dd></div><div><dt>Leeftijd</dt><dd>18 jaar of ouder</dd></div><div><dt>Lid sinds</dt><dd>${datum(ik.sinds, 1)}</dd></div></dl><details><summary>Wachtwoord wijzigen</summary><form id="f-pass"><input type="text" autocomplete="username" value="${esc(ik.mail)}" hidden><p class="veld"><label for="w1">Huidig wachtwoord</label><input id="w1" type="password" autocomplete="current-password" maxlength="200" required></p><p class="veld"><label for="w2">Nieuw wachtwoord</label><input id="w2" type="password" autocomplete="new-password" maxlength="200" required aria-describedby="h2"><span class="hulp" id="h2">Minstens 10 tekens. Op andere apparaten word je uitgelogd.</span></p><button class="goud">Wijzig wachtwoord</button><p class="fout" role="alert"></p></form></details></div>
-      <div><h2>In eigen hand</h2><div class="hand">${zet("onthoud", "Onthoud met wie ik praat", "Alleen hoeveel berichten, per personage en per week. Nooit de tekst. Uitzetten wist de telling.")}<div class="zet"><span>Alles wat we van je bewaren</span><button type="button" class="tekstknop" id="download">Downloaden</button></div><details><summary>Account wissen</summary><form id="f-wis"><p class="uitleg">We wissen je account, je vonken en je telling meteen. Dit kan niet ongedaan worden gemaakt.</p><p class="veld"><label for="w3">Wachtwoord</label><input id="w3" type="password" autocomplete="current-password" maxlength="200" required></p><button class="lijnknop">Wis mijn account voorgoed</button><p class="fout" role="alert"></p></form></details></div><button type="button" class="lijnknop" id="uit">Uitloggen</button></div></div></section>`
+      <div><h2>In eigen hand</h2><div class="hand">${zet("onthoud", "Onthoud met wie ik praat", "Alleen hoeveel berichten, per personage en per week. Nooit de tekst. Uitzetten wist de telling.")}<div class="zet"><span>Alles wat we van je bewaren</span><button type="button" class="tekstknop" id="download">Downloaden</button></div><details><summary>Account wissen</summary><form id="f-wis"><p class="uitleg">We wissen je account, je vonken, je telling en wat Sophie van je weet meteen. Dit kan niet ongedaan worden gemaakt.</p><p class="veld"><label for="w3">Wachtwoord</label><input id="w3" type="password" autocomplete="current-password" maxlength="200" required></p><button class="lijnknop">Wis mijn account voorgoed</button><p class="fout" role="alert"></p></form></details></div><button type="button" class="lijnknop" id="uit">Uitloggen</button></div></div></section>`
   };
+
+  /* Wat iemand van je mag weten: vaste zinnen die je na een avond zelf koos (api/weet.php). Nu kan alleen Sophie dit. */
+  const weetVan = (id) => ik.weet.filter((x) => x.wie === id);
+  const weetBlok = () => `<section class="vlak" id="weet"><div class="midden smaller"><h2>Wat Sophie van je weet</h2><p class="uitleg">${!ik.weet_mag ? "Sophie onthoudt niets. Elke avond begint opnieuw." : ik.weet.length ? "Dit is alles. Tik op Vergeet en het is meteen weg." : "Nog niets. Na een avond kies je zelf wat ze mag onthouden."}</p>${ik.weet.length ? `<ul class="weetlijst">${ik.weet.map((x) => `<li><span>${esc(x.tekst)}</span><button type="button" class="lijnknop" data-vergeet="${esc(x.zin)}" data-wie="${esc(x.wie)}" aria-label="Vergeet: ${esc(x.tekst)}">Vergeet</button></li>`).join("")}</ul>` : ""}
+    <label class="zet"><span>Sophie mag dingen onthouden<small>Alleen zinnen die jij na een avond zelf kiest. Wat ze je morgen nog wilde vragen, vergeet ze daarna vanzelf. De andere zeven weten er niets van. Zet je dit uit, dan wissen we alles meteen.</small></span><input type="checkbox" role="switch" id="weet-mag"${ik.weet_mag ? " checked" : ""}></label></div></section>`;
+  const weetOpnieuw = (focus) => { $("#weet").outerHTML = weetBlok(); (focus && $(focus) || $("#weet-mag")).focus({ preventScroll: true }); };
 
   /* De weken waarin geteld is, van de eerste met berichten tot nu. Weken ertussen zonder berichten zijn echt nul. */
   const maandag = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
@@ -109,9 +115,9 @@
   /* ---------- de gang ---------- */
   let wijd = false;
   const naarDeur = () => {
-    const i = mod(plek), w = W[i], n = aantal(i), d = $("#wieis");
+    const i = mod(plek), w = W[i], n = aantal(i), k = weetVan(w.id).length, d = $("#wieis");
     wijd = false; Z?.plek(plek); Z?.actief(i, .36); B.style.setProperty("--licht", w.warm);
-    if (d) d.innerHTML = `<h2>${w.naam}</h2><p class="zin">${n ? w.last : w.knock}</p><p class="hoeveel">${n ? `${berichten(n)}, laatst ${geleden(gesprek(i).laatst)}` : ik.onthoud ? "Jullie hebben elkaar nog niet gesproken" : `${w.leeftijd} jaar. ${window.COMPANIONS[i].role}`}</p><div class="doen"><a class="goud" href="${kamer(i)}" data-in="${i}">${n ? `Ga verder met ${w.naam}` : `Klop aan bij ${w.naam}`}</a>${hart(i)}</div>`;
+    if (d) d.innerHTML = `<h2>${w.naam}</h2><p class="zin">${n ? w.last : w.knock}</p><p class="hoeveel">${n ? `${berichten(n)}, laatst ${geleden(gesprek(i).laatst)}` : ik.onthoud ? "Jullie hebben elkaar nog niet gesproken" : `${w.leeftijd} jaar. ${window.COMPANIONS[i].role}`}${k ? `. ${k === 1 ? "Weet nog één ding" : `Weet nog ${["", "", "twee", "drie", "vier"][k] || k} dingen`} van je` : ""}</p><div class="doen"><a class="goud" href="${kamer(i)}" data-in="${i}">${n ? `Ga verder met ${w.naam}` : `Klop aan bij ${w.naam}`}</a>${hart(i)}</div>`;
   };
   const loop = (d) => { plek = Math.round(plek + d); naarDeur(); };
   const stapIn = async (i) => {
@@ -224,8 +230,8 @@
   };
   const opnieuw = () => { const y = scrollY; blad(B.dataset.v, false); scrollTo(0, y); };
   /* Oude adressen blijven werken: #profiel en #credits staan in mails, het menu en de kamers. */
-  const OUD = { profiel: "gegevens", credits: "vonken", avonden: "wereld" };
-  const route = (focus = true) => { const h = location.hash.slice(1), n = OUD[h] || h; blad(P[n] ? n : "wereld", focus); if (h === "avonden") $("#avonden").scrollIntoView(); };
+  const OUD = { profiel: "gegevens", credits: "vonken", avonden: "wereld", weet: "gegevens" };
+  const route = (focus = true) => { const h = location.hash.slice(1), n = OUD[h] || h; blad(P[n] ? n : "wereld", focus); if (h === "avonden" || h === "weet") $(`#${h}`).scrollIntoView(); };
 
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-in],[data-loop],[data-hart],[data-week]"); if (!t) return;
@@ -236,6 +242,17 @@
     else if (d.in && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.button) { e.preventDefault(); stapIn(+d.in); }
   });
   document.addEventListener("click", async (e) => { if (e.target.id !== "weken-aan") return; e.target.disabled = true; if ((await vraag("remember", { onthoud: true })).ok) { opnieuw(); meld("Aan. We tellen vanaf nu per week."); } else e.target.disabled = false; });
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-vergeet]"); if (!t) return;
+    t.disabled = true; const r = await vraag("weet", { wie: t.dataset.wie, vergeet: t.dataset.vergeet });
+    if (r.ok) { weetOpnieuw("[data-vergeet]"); meld("Vergeten."); } else t.disabled = false;
+  });
+  document.addEventListener("change", async (e) => {
+    if (e.target.id !== "weet-mag") return;
+    const aan = e.target.checked, r = await vraag("weet", { mag: aan });
+    if (!r.ok) { e.target.checked = !aan; return; }
+    weetOpnieuw(); meld(aan ? "Aan. Na een avond vraagt Sophie wat ze mag onthouden." : "Uitgezet. Sophie is alles vergeten.");
+  });
   document.addEventListener("change", async (e) => {
     if (e.target.id !== "onthoud") return;
     const aan = e.target.checked, r = await vraag("remember", { onthoud: aan });
