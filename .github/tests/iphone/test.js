@@ -14,6 +14,18 @@ const delen = {
     for (const [q, n] of [['#companions', '6-acht'], ['.samen', '7-samen']]) { await p.js(zoek, q); await slaap(3000); await p.foto(n); await p.keur(n); }
     await p.js(() => scrollTo({ top: 0, behavior: 'instant' })); await slaap(1500); await p.tik(B + '.keus a.goud'); await slaap(5000); const u = await p.js(() => location.href); console.log('verder in', u); await p.foto('8-kamer'); if (!/kamer\.html#\w+/.test(u)) fout('verkeerde kamer', u);
   },
+  async theater(p) {
+    const S = '.stappen ', naam = () => p.js(() => document.querySelector('.stappen .wie b').textContent), staat = () => p.js(() => { const s = document.querySelector('.stappen'); return [s.dataset.stap, s.className, document.activeElement.id].join(' '); });
+    const naar = async n => { await p.js(n => { const s = document.querySelector('.stappen'), r = s.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (n - .6) / 4, behavior: 'instant' }); }, n); await slaap(6000); if ((await staat())[0] !== String(n)) fout('stap', n, 'staat op', await staat()); };
+    await p.naar('index.html'); await slaap(6000); if (await p.vak('.cookies button', 'Weigeren')) await p.tik('.cookies button', 'Weigeren'); await naar(1);
+    for (let i = 0; i < 40 && !/klaar|zonder/.test(await staat()); i++) await slaap(1500); await slaap(7000); console.log('staat', await staat()); if (!/klaar/.test(await staat())) fout('theater start niet', await staat()); await p.foto('1-zaal'); await p.keur('zaal');
+    const v = await p.vak(S + '.raak'), a = await naam(); await p.sleep(v.vw * .8, v.vh * .3, v.vw * .25, v.vh * .31, { snel: 700, na: 5000 }); const b = await naam(); console.log('draai', a, 'wordt', b); await p.foto('2-gedraaid'); if (a === b) fout('de zaal draait niet');
+    const y = await p.js(() => scrollY); await p.sleep(v.vw * .5, v.vh * .6, v.vw * .5, v.vh * .3, { snel: 700, na: 1500 }); if (await p.js(() => scrollY) <= y) fout('over de zaal vegen schuift de pagina niet');
+    await naar(2); await p.tik(S + '.antwoorden button'); await slaap(2500); await p.foto('3-antwoord'); if (!await p.js(() => !!document.querySelector('.stappen .gekozen svg'))) fout('antwoord tikken werkt niet'); await p.keur('antwoord');
+    await naar(3); await p.tik('#jouwnaam'); await slaap(2500); console.log('toetsenbord', await staat()); await p.typ(await p.elem('#jouwnaam'), 'Sam'); await slaap(3000); await p.foto('4-naam'); if (await staat() !== '3 stappen klaar jouwnaam') fout('naam typen', await staat()); await p.js(() => document.activeElement.blur()); await slaap(1500);
+    await naar(4); await p.tik(S + '.nogeen'); await slaap(5000); await p.foto('5-morgen'); if (await p.js(() => document.querySelector('.stappen .avond').textContent) !== 'Morgenavond') fout('volgende avond werkt niet'); await p.keur('avond');
+    await p.draai(true); await naar(2); await p.foto('6-liggend'); await p.keur('liggend'); const k = await p.vak(S + '.antwoorden button', '', 1); if (!k || k.o > k.vh) fout('liggend: antwoord buiten beeld', JSON.stringify(k)); await p.draai(false);
+  },
   async rits(p) {
     await p.naar('voor-stellen.html'); await slaap(4000); await p.foto('1-dicht'); const v = await p.vak('.trekker'), y = await p.js(() => scrollY);
     await p.sleep(v.x, v.y, v.x, v.y + 170, { snel: 300, na: 3500 }); await p.foto('2-open');

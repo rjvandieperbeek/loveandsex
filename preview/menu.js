@@ -1,7 +1,7 @@
 /* Het grote menu met foto's, hetzelfde op elke pagina met een .burger in de kop. De stijl staat in menu.css, de beelden in menu/.
    Op de computer hoort bij elke regel een doek dat het scherm vult, op de telefoon zijn het vijf fotostroken. */
 (() => {
-  const HOE = "spellen.html#hoe-werkt-het"; /* Staat het blok op de homepage? Dan: index.html#hoe-werkt-het */
+  const HOE = "index.html#hoe-werkt-het";
   const REGELS = [
     ["acht", "index.html#companions", "De acht", "Vier vrouwen, vier mannen. Wie laat jij het eerst binnen?"],
     ["spel", "spellen.html", "Spellen", "Trek een kaart, raad een geur, verlies een weddenschap."],
