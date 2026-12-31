@@ -34,7 +34,9 @@ const lus=n=>{raf=requestAnimationFrame(lus);if(n-was<24)return;const dt=Math.mi
 addEventListener('resize',maat);maat();new IntersectionObserver(e=>{cancelAnimationFrame(raf);if(e[0].isIntersecting&&!zacht)raf=requestAnimationFrame(lus)},{threshold:.15}).observe(vak);
 vak.addEventListener('pointermove',e=>{const r=stof.getBoundingClientRect();dx=(e.clientX-r.left)/r.width;dy=(e.clientY-r.top)/r.height},{passive:true});
 let af=null;const ga=()=>{open=1;hand=null;if(zacht){const k=klaar;klaar=null;k&&k()}};
-const api={open(k){klaar=k;ga()},dicht(){open=0;hand=null;s=zacht?kier():Math.min(s,1.2)},opTrek:null};
+const api={open(k){klaar=k;ga()},dicht(){open=0;hand=null;s=zacht?kier():Math.min(s,1.2)},opTrek:null,
+/* Voor het menu: telkens opnieuw opengaan, met een wijdere hals */
+vers(){open=0;hand=null;s=zacht?kier():.02;maat();K=1.1;if(zacht)beeld(0)}};
 trek.addEventListener('pointerdown',e=>{const r=stof.getBoundingClientRect();hand=s;af={d:e.clientY-r.top-s*r.height,v:0,y:e.clientY};trek.setPointerCapture(e.pointerId)});
 trek.addEventListener('pointermove',e=>{if(!af)return;const r=stof.getBoundingClientRect();hand=klem((e.clientY-r.top-af.d)/r.height,.05,1.42);af.v=Math.max(af.v,Math.abs(e.clientY-af.y))});
 const los=()=>{if(!af)return;const v=af.v,h=hand;af=null;hand=null;if(v<6||h>kier()+.1){laatst=performance.now();api.opTrek&&api.opTrek()}};trek.addEventListener('pointerup',los);trek.addEventListener('pointercancel',()=>{af=null;hand=null});

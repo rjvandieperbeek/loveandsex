@@ -2,10 +2,6 @@
 {
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],zacht=matchMedia('(prefers-reduced-motion:reduce)').matches,klem=(x,a,b)=>Math.max(a,Math.min(b,x)),wacht=ms=>new Promise(r=>setTimeout(r,zacht?0:ms));
 const LAS=window.LAS;
-/* Menu */
-const burger=$('.burger'),menu=$('#menu'),zetMenu=o=>{document.body.classList.toggle('menuopen',o);burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Menu sluiten':'Menu openen');document.documentElement.style.overflow=o?'hidden':''};
-burger.onclick=()=>zetMenu(!document.body.classList.contains('menuopen'));menu.addEventListener('click',e=>{if(e.target.closest('a'))zetMenu(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menuopen')){zetMenu(false);burger.focus()}});
-
 /* 1. De banner met de draaiende telefoon staat in thuis/telefoon.js */
 
 /* 2. De acht */
