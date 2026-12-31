@@ -127,7 +127,7 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
-        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 9) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 10) {
             upgrade($db);
         }
         return;
@@ -224,7 +224,10 @@ function upgrade(PDO $db): void
     $db->exec('CREATE TABLE IF NOT EXISTS las_weken (
         user_id INT UNSIGNED NOT NULL, companion VARCHAR(16) NOT NULL, week DATE NOT NULL, messages INT UNSIGNED NOT NULL,
         PRIMARY KEY (user_id, companion, week), INDEX (week), FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)' . TABLE);
-    $db->exec('INSERT INTO las_meta (version) VALUES (9)');
+    $db->exec('CREATE TABLE IF NOT EXISTS las_dozen (
+        id CHAR(32) PRIMARY KEY, token_n CHAR(64) NOT NULL UNIQUE, token_d CHAR(64) NOT NULL UNIQUE, naam_n VARCHAR(16) NOT NULL, naam_d VARCHAR(16) NOT NULL,
+        kaarten TEXT NOT NULL, created_at BIGINT NOT NULL, op BIGINT NOT NULL, INDEX (op))' . TABLE);
+    $db->exec('INSERT INTO las_meta (version) VALUES (10)');
 }
 
 function run(string $sql, array $values = []): PDOStatement
@@ -383,6 +386,7 @@ function clean_up(): void
     run("DELETE FROM las_orders WHERE state IN ('open', 'mislukt') AND created_at < ?", [$now - 30 * 86400]);
     run('DELETE FROM las_users WHERE confirmed_at IS NULL AND created_at < ?', [$now - 2 * 86400]);
     run('DELETE FROM las_avonden WHERE op < ?', [$now - 2 * 86400]);
+    run('DELETE FROM las_dozen WHERE op < ?', [$now - 365 * 86400]);
     run('DELETE FROM las_weken WHERE week < ?', [monday(WEKEN - 1)]);
     run('DELETE FROM las_opening WHERE confirmed_at IS NULL AND asked_at < ?', [$now - OPENING_WACHT]);
 }

@@ -17,16 +17,17 @@ const VS=`uniform vec2 maat;uniform float bx,by;varying vec2 u;varying vec3 n,w;
  if(abs(bx)>1e-5){float a=p.x*bx;q=vec3(-sin(a),0.,cos(a));p.z+=(1.-cos(a))/bx;p.x=sin(a)/bx;}
  if(abs(by)>1e-5){float a=p.y*by;q=normalize(q+vec3(0.,-sin(a),cos(a)-1.));p.z+=(1.-cos(a))/by;p.y=sin(a)/by;}
  n=normalize(mat3(modelMatrix)*q);vec4 m=modelMatrix*vec4(p,1.);w=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}`;
-const FS=`uniform sampler2D voor,rug;uniform vec2 maat;uniform float straal,glans,dim,dek;uniform vec3 oog;varying vec2 u;varying vec3 n,w;
+const FS=`uniform sampler2D voor,rug;uniform vec2 maat;uniform float straal,glans,dim,dek,papier,wijn;uniform vec3 oog;varying vec2 u;varying vec3 n,w;
 float rb(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 vec3 lucht(vec3 r){float a=pow(max(0.,dot(r,normalize(vec3(-.35,.75,.55)))),26.)*1.7+pow(max(0.,dot(r,normalize(vec3(.8,.25,.55)))),14.)*.5;float s=smoothstep(.06,.0,abs(r.x*.8+r.y*.6-.22))*.55;return vec3(1.,.86,.62)*(a+s)+vec3(.16,.2,.15)*(r.y*.5+.5);}
-void main(){vec2 p=(u-.5)*maat;float d=rb(p,maat*.5,straal),aa=fwidth(d);float al=1.-smoothstep(-aa,aa*.2,d);if(al<.02)discard;bool v=gl_FrontFacing;vec3 N=normalize(v?n:-n);vec2 t=v?u:vec2(1.-u.x,u.y);vec2 m=texture2D(rug,t).rg;if(v)m=texture2D(voor,t).rg;
+void main(){vec2 p=(u-.5)*maat;float d=rb(p,maat*.5,straal),aa=max(fwidth(d),.001);float al=1.-smoothstep(-aa,aa*.2,d);if(al<.02)discard;bool v=gl_FrontFacing;vec3 N=normalize(v?n:-n);vec2 t=v?u:vec2(1.-u.x,u.y);vec2 m=texture2D(rug,t).rg;if(v)m=texture2D(voor,t).rg;
 vec3 V=normalize(oog-w),R=reflect(-V,N);vec3 l=lucht(R);float f=.04+.55*pow(1.-max(0.,dot(N,V)),4.);
 /* zelfde groen als de knop in de pagina */
 vec2 e=vec2((u.x-.5)*maat.x/maat.x,(1.-u.y)/.9);float g=length(e);vec3 lak=mix(vec3(.149,.361,.275),vec3(.059,.165,.118),clamp(g/.78,0.,1.));if(!v)lak=mix(vec3(.17,.42,.31),vec3(.04,.13,.09),clamp(length((u-vec2(.35,.9)))*.95,0.,1.));
+lak=mix(lak,v?mix(vec3(.47,.13,.18),vec3(.2,.045,.075),clamp(g/.78,0.,1.)):mix(vec3(.5,.13,.19),vec3(.16,.03,.055),clamp(length((u-vec2(.35,.9)))*.95,0.,1.)),wijn);float pap=v?papier:0.;lak=mix(lak,mix(vec3(.984,.953,.902),vec3(.953,.898,.812),u.x*.8+.2*(1.-u.y)),pap);
 float licht=mix(1.,.52+.62*max(0.,dot(N,normalize(vec3(-.3,.55,.8)))),glans);vec3 c=lak*licht+l*f*glans;
-vec3 goud=mix(vec3(.937,.788,.514),vec3(.86,.62,.30)*(.55+.5*licht)+l*vec3(1.,.8,.48)*.95,glans);c=mix(c,goud,m.r*(v?.86+.14*glans:1.));c=mix(c,vec3(.973,.933,.886),m.g);
-float rand=smoothstep(-1.1-aa,-1.1,d);c=mix(c,goud*(v?mix(.62,1.,glans):1.),rand*(v?mix(.45,1.,glans):1.));
+vec3 goud=mix(vec3(.937,.788,.514),vec3(.86,.62,.30)*(.55+.5*licht)+l*vec3(1.,.8,.48)*.95,glans);c=mix(c,goud,m.r*(v?.86+.14*glans:1.));c=mix(c,mix(vec3(.973,.933,.886),vec3(.239,.067,.094),pap),m.g);
+float rand=smoothstep(-1.1-aa,-1.1,d);c=mix(c,goud*(v?mix(.62,1.,glans):1.),rand*(1.-pap)*(v?mix(.45,1.,glans):1.));
 gl_FragColor=vec4(c*dim,al*dek);}`;
 const SF=`uniform vec2 maat;uniform float zacht,dek;varying vec2 u;void main(){vec2 p=(u-.5)*maat,b=maat*.5-zacht*2.;vec2 q=abs(p)-b+8.;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-8.;gl_FragColor=vec4(0.,.02,.01,dek*(1.-smoothstep(-zacht,zacht*1.6,d)));}`;
 export function maakKaarten(doek){
@@ -34,24 +35,25 @@ export function maakKaarten(doek){
  const s=new T.Scene(),cam=new T.PerspectiveCamera(32,1,50,6000),oog=new T.Vector3,geo=new T.PlaneGeometry(1,1,18,18);let B=0,H=0,D=0,kaarten=[],los=[],raf=0,bezig=null;
  const schoon=()=>{for(const k of kaarten){s.remove(k.o,k.sch);k.m.dispose();k.sm.dispose();if(k.vt)k.vt.dispose()}kaarten=[];los.forEach(t=>t.dispose());los=[]};
  const maat=()=>{B=doek.clientWidth;H=doek.clientHeight;r.setSize(B,H,false);cam.aspect=B/H;D=H/2/Math.tan(cam.fov*PI/360);cam.position.set(0,0,D);cam.updateProjectionMatrix();oog.copy(cam.position)};
- const nieuw=(b,h,voorT,rugT,straal)=>{const m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,transparent:true,depthTest:false,depthWrite:false,uniforms:{maat:{value:new T.Vector2(b,h)},bx:{value:0},by:{value:0},voor:{value:voorT||rugT},rug:{value:rugT},straal:{value:straal},glans:{value:1},dim:{value:1},dek:{value:1},oog:{value:oog}}});const o=new T.Mesh(geo,m);o.frustumCulled=false;
+ const nieuw=(b,h,voorT,rugT,straal)=>{const m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,transparent:true,depthTest:false,depthWrite:false,uniforms:{maat:{value:new T.Vector2(b,h)},bx:{value:0},by:{value:0},voor:{value:voorT||rugT},rug:{value:rugT},straal:{value:straal},glans:{value:1},dim:{value:1},dek:{value:1},papier:{value:0},wijn:{value:0},oog:{value:oog}}});const o=new T.Mesh(geo,m);o.frustumCulled=false;
   const sm=new T.ShaderMaterial({vertexShader:`varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:SF,transparent:true,depthTest:false,depthWrite:false,uniforms:{maat:{value:new T.Vector2(1,1)},zacht:{value:10},dek:{value:0}}}),sch=new T.Mesh(geo,sm);sch.frustumCulled=false;s.add(o,sch);const k={o,m,sch,sm,u:m.uniforms,b,h,vt:voorT};kaarten.push(k);return k};
  /* het stapeltje ligt schuin op tafel */
  const TAFEL=-.92,KN=22,plekOp=(x,y,z,uitV)=>{/* tafelvlak naar beeld */const c=cos(TAFEL),q=sin(TAFEL);return uitV.set(TX+x,TY+y*c-z*q,y*q+z*c)};let TX=0,TY=0;const v3=new T.Vector3;
  const teken=()=>r.render(s,cam);
  const zetOp=(k,x,y,z,rz,flip,schaal,rx)=>{plekOp(x,y,z,k.o.position);k.o.rotation.set(rx??TAFEL,0,0);k.o.rotateZ(rz);k.o.rotateY(flip);k.o.scale.setScalar(schaal)};
  const schaduw=(k,kr,hoog)=>{const u=k.sm.uniforms,z=8+hoog*.16;u.zacht.value=z;const b=k.b*k.o.scale.x+z*4,h=k.h*k.o.scale.x+z*4;u.maat.value.set(b,h);k.sch.scale.set(b,h,1);u.dek.value=kr};
- const speel=(duur,f)=>new Promise(klaar=>{cancelAnimationFrame(raf);let t0=0;const eind=()=>{cancelAnimationFrame(raf);bezig=null;f(duur);teken();klaar()};bezig=eind;const lus=q=>{t0||=q;const t=(q-t0)/1000;if(t>=duur)return eind();f(t);teken();raf=requestAnimationFrame(lus)};raf=requestAnimationFrame(lus)});
+ const speel=(duur,f)=>new Promise(klaar=>{cancelAnimationFrame(raf);let t0=0;const st=stap;duur+=st?extra:0;const F=st?t=>st(t,f):f;const eind=()=>{cancelAnimationFrame(raf);bezig=null;F(duur);teken();klaar()};bezig=eind;const lus=q=>{t0||=q;const t=(q-t0)/1000;if(t>=duur)return eind();F(t);teken();raf=requestAnimationFrame(lus)};raf=requestAnimationFrame(lus)});
  /* de baan van één kaart tussen stapel (0) en zijn plek in de pagina (1), met bocht en draai */
  const reis=(k,i,p,open,doel,van)=>{const e=inuit(p),a=plekOp(van.x,van.y,van.z,v3).clone(),b=k.doel;const boog=sin(e*PI);k.o.position.set(mix(a.x,b.x,e)+boog*(i%2?1:-1)*B*.05,mix(a.y,b.y,e)+boog*H*.03,mix(a.z,0,e)+boog*190+sin(open*PI)*70);
   k.o.rotation.set(mix(TAFEL,0,uit(p*1.15)),0,0);k.o.rotateZ(mix(van.rz||0,0,e)+(1-e)*e*4*(.5+.12*(i%3))*(i%2?1:-1));k.o.rotateY(PI*(1-inuit(open))+boog*.25);k.o.rotateX(-sin(open*PI)*.22);
   k.o.scale.setScalar(mix(STK/k.b,1,e));k.u.bx.value=(boog*.0042+sin(open*PI)*.0035)*(100/k.b);k.u.by.value=boog*.0016;
   k.sch.position.set(k.o.position.x+4+k.o.position.z*.05,k.o.position.y-8-k.o.position.z*.12,-60);k.sch.rotation.set(0,0,k.o.rotation.z);schaduw(k,.5*e*(1-.55*klem(k.o.position.z/220)),k.o.position.z);k.o.renderOrder=10+i;k.sch.renderOrder=0;k.u.glans.value=1-klem((open-.55)/.45)*klem((p-.9)*10)};
- let STK=100,dikte=1.5,vast=null;
+ let STK=100,dikte=1.5,vast=null,stap=null,extra=0;
+ const wegVlucht=(k,p,a,s0,rx,kant,open)=>{const e=p*p*(3-2*p),q=inuit(p/.5);k.o.position.set(mix(a.x,kant*B*.42,e),mix(a.y,H/2+k.h,e*e),a.z+sin(p*PI)*170);k.o.rotation.set(rx*(1-e),0,-kant*1.5*e);k.o.rotateY(open?PI*q:PI*(1+2*e));k.o.scale.setScalar(mix(s0,.7,e));k.u.bx.value=sin(p*PI)*.004*(100/k.b);k.u.glans.value=open?q:1;k.o.renderOrder=110;k.u.dek.value=1;k.sm.uniforms.dek.value=0};
  return{maat,teken,sla(){bezig?.()},weg(){cancelAnimationFrame(raf);bezig=null;vast=0;schoon();r.clear()},
   /* doelen: [{x,y,b,h,svg,naam}] in beeldpunten van de pagina */
-  leg(doelen,{ty=.5,tx=.5}={}){maat();schoon();const s2=min(3,r.getPixelRatio()*1.5),d0=doelen[0],rt=rug(d0.b,d0.h,s2);los.push(rt);TX=B*(tx-.5);TY=H/2-H*ty;STK=min(d0.b*1.34,B*.42);vast=doelen.length;
-   doelen.forEach(d=>{const k=nieuw(d.b,d.h,d.svg?voor(d.b,d.h,s2,d.svg,d.naam):null,rt,d.straal||16);k.doel={x:d.x+d.b/2-B/2,y:H/2-d.y-d.h/2}});for(let i=vast;i<KN;i++){const k=nieuw(d0.b,d0.h,null,rt,d0.straal||16);k.vul=true}this.rust();teken()},
+  leg(doelen,{ty=.5,tx=.5,wijn=false}={}){maat();schoon();const s2=min(3,r.getPixelRatio()*1.5),d0=doelen[0],rt=rug(d0.b,d0.h,s2);los.push(rt);TX=B*(tx-.5);TY=H/2-H*ty;STK=min(d0.b*1.34,B*.42);vast=doelen.length;
+   doelen.forEach(d=>{const k=nieuw(d.b,d.h,d.svg?voor(d.b,d.h,s2,d.svg,d.naam):null,rt,d.straal||16);k.doel={x:d.x+d.b/2-B/2,y:H/2-d.y-d.h/2};k.u.papier.value=d.papier?1:0;k.u.wijn.value=d.wijn?1:0});for(let i=vast;i<KN;i++){const k=nieuw(d0.b,d0.h,null,rt,d0.straal||16);k.vul=true}if(wijn)kaarten.forEach((k,i)=>{if(!(i<vast))k.u.wijn.value=i%7===3?1:0});this.rust();teken()},
   /* volgorde in de stapel: te delen kaarten bovenop */
   rust(af=0){kaarten.forEach((k,i)=>{const h=KN-1-i,q=STK/k.b;zetOp(k,sin(h*7.3)*.9,cos(h*4.1)*.9,h*dikte,sin(h*3.7)*.012,PI,q);k.o.renderOrder=1+h;k.u.bx.value=k.u.by.value=0;k.u.glans.value=1;k.u.dek.value=1;k.sch.position.copy(k.o.position);k.sch.position.y-=7;k.sch.rotation.set(TAFEL,0,0);k.sch.position.z-=h*dikte;schaduw(k,h===0?.62:0,30);k.sch.renderOrder=0})},
   binnen(){return speel(.75,t=>{this.rust();const e=uit(t/.7);kaarten.forEach((k,i)=>{const h=KN-1-i,p=uit((t-h*.012)/.5);k.o.position.y+=(1-p)*90;k.o.position.z+=(1-p)*220;k.u.dek.value=klem(p*1.8)});kaarten[KN-1].sm.uniforms.dek.value*=e})},
@@ -74,4 +76,18 @@ export function maakKaarten(doek){
     const b=mix(STK,d.b,e),h=mix(STK*oudH/oudB,d.h,e);k.u.maat.value.set(b,h);k.o.scale.setScalar(1);k.u.rug.value=e>.35?rt:los[0];k.u.straal.value=mix(16,d.straal||16,e);
     k.o.position.set(mix(a.x,X,e),mix(a.y,Y,e)+boog*H*.05,mix(a.z,0,e)+boog*160);k.o.rotation.set(mix(TAFEL,0,uit(p)),0,0);k.o.rotateZ(boog*-.32);k.o.rotateY(PI*(1+2*e));k.u.bx.value=boog*.0022;k.o.renderOrder=99;
     k.sch.position.set(k.o.position.x+4,k.o.position.y-14,-60);k.sch.rotation.set(0,0,0);k.o.scale.setScalar(1);const z=22;k.sm.uniforms.zacht.value=z;k.sm.uniforms.maat.value.set(b+z*4,h+z*4);k.sch.scale.set(b+z*4,h+z*4,1);k.sm.uniforms.dek.value=.5*e;
-    const w=inuit((t-.3)/.5);for(let i=1;i<KN;i++){const q=kaarten[i];q.o.position.y-=w*H*.5;q.u.dek.value=1-w;q.sm.uniforms.dek.value*=1-w}}).then(()=>{})}}}
+    const w=inuit((t-.3)/.5);for(let i=1;i<KN;i++){const q=kaarten[i];q.o.position.y-=w*H*.5;q.u.dek.value=1-w;q.sm.uniforms.dek.value*=1-w}}).then(()=>{})},
+  /* de eerste kaart gaat over de rand naar de telefoon van de ander, de tweede is voor jou */
+  geefTwee(d,kant=1,wijn=false){const wegK=kaarten[0];kaarten[0]=kaarten[1];kaarten[1]=wegK;kaarten[0].u.wijn.value=wijn?1:0;extra=.45;
+   stap=(t,f)=>{f(max(0,t-.45));wegVlucht(wegK,klem(t/.8),plekOp(0,0,KN*dikte,v3).clone(),STK/wegK.b,TAFEL,kant)};const p=this.geef(d);stap=null;return p},
+  /* kaarten zonder stapel: ze komen van een rand en draaien op hun plek open */
+  komen(doelen){maat();schoon();const s2=min(3,r.getPixelRatio()*1.5);vast=doelen.length;doelen.forEach(d=>{const rt=rug(d.b,d.h,s2);los.push(rt);const k=nieuw(d.b,d.h,voor(d.b,d.h,s2,d.svg,d.naam),rt,d.straal||16);k.doel={x:d.x+d.b/2-B/2,y:H/2-d.y-d.h/2};k.van=d.van;k.u.papier.value=d.papier?1:0;k.u.wijn.value=d.wijn?1:0});
+   return speel(1.05+(vast-1)*.16,t=>kaarten.forEach((k,i)=>{const p=klem((t-i*.16)/.78),open=inuit((t-i*.16-.46)/.55),e=uit(p),boog=sin(p*PI),kant=k.van==='onder'?-1:1;
+    k.o.position.set(mix(kant*B*.34,k.doel.x,e),mix(kant*(H/2+k.h*.8),k.doel.y,e),(1-e)*160+sin(open*PI)*80);k.o.rotation.set((1-e)*-.7*kant,0,(1-e)*kant*1.9);k.o.rotateY(PI*(1-open));k.o.scale.setScalar(mix(.62,1,e));k.u.bx.value=(boog*.0035+sin(open*PI)*.0035)*(100/k.b)*1.6;k.u.glans.value=1-klem((open-.55)/.45);k.o.renderOrder=20+i;
+    k.sch.position.set(k.o.position.x+4,k.o.position.y-12-k.o.position.z*.1,-60);k.sch.rotation.set(0,0,k.o.rotation.z);schaduw(k,.5*e,k.o.position.z);k.sch.renderOrder=0}))},
+  /* de gekozen kaart gaat dicht en vliegt weg, de andere zakt terug */
+  keur(i,kant=1){return speel(.86,t=>kaarten.forEach((k,j)=>{if(k.vul){k.u.dek.value=0;k.sm.uniforms.dek.value=0;return}
+    if(j===i)return wegVlucht(k,klem(t/.86),new T.Vector3(k.doel.x,k.doel.y,0),1,0,kant,true);
+    const e=inuit(t/.45);k.o.position.set(k.doel.x,k.doel.y-e*70,-e*120);k.o.rotation.set(e*.5,PI*e*.5,0);k.u.dek.value=1-e;k.sm.uniforms.dek.value=0;k.u.glans.value=1}))}}
+ }
+
