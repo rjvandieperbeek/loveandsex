@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../cookies/cookies.css?v=2">
 <link rel="stylesheet" href="menu.css?v=2">
 <link rel="stylesheet" href="home.css?v=20261231b">
+<link rel="stylesheet" href="thuis/theater/stappen.css?v=20261231a">
 <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/icoon-180.png">
 </head>
@@ -27,6 +28,23 @@
   <p class="leef" aria-live="polite"></p>
   <div class="tekst"><h1 id="kop">Wie appt jou vanavond?</h1><p class="sub">Acht verzonnen AI‑personages. Geef de telefoon een zwieper en er verschijnt iemand anders.</p><div class="doen"><a class="goud" href="kamer.html#sophie">Chat met Sophie</a><div class="stuur"><button class="rond vorige" type="button" aria-label="Vorige persoon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="tol" type="button">Verras me</button><button class="rond volgende" type="button" aria-label="Volgende persoon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div><p class="gratis">Begin gratis, zonder account</p></div></div>
   <div class="chat" inert><p class="wie"><button class="terug" type="button" aria-label="Terug naar de telefoon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span><b></b><small>AI, voorbeeldgesprek</small></span></p><div class="log" role="log" aria-live="polite"></div><div class="keus"></div></div>
+</section>
+
+<section class="stappen" id="hoe-werkt-het" data-stap="1" aria-labelledby="stapkop">
+  <div class="podium">
+    <canvas aria-hidden="true"></canvas>
+    <div class="raak" tabindex="0" role="group" aria-label="Theater met acht loges. Draai met de pijltjes naar iemand toe."></div>
+    <h2 id="stapkop">Hoe werkt het?</h2>
+    <div class="onder">
+      <div class="woorden">
+        <div data-n="1"><p class="wie"><button class="links" type="button" aria-label="Vorige loge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><b aria-live="polite">Sophie</b><button class="rechts" type="button" aria-label="Volgende loge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></p><h3>Kies wie je wilt</h3><p>Of laat de eerste ontmoeting voor je kiezen.</p><button class="kiesmij" type="button">Kies voor mij</button></div>
+        <div data-n="2"><h3>Speel het eerste hoofdstuk</h3><p>Dat kan zonder account.</p><p class="vraag" aria-live="polite"></p><div class="antwoorden"></div></div>
+        <div data-n="3"><h3>Maak je account</h3><p>Met alleen de gegevens die echt nodig zijn.</p><label for="jouwnaam">Hoe heet je? Kijk naar het bordje.</label><input id="jouwnaam" type="text" maxlength="18" autocomplete="off" spellcheck="false" placeholder="Jouw naam"></div>
+        <div data-n="4"><h3>Kom elke avond terug</h3><p>Er ligt elke dag een nieuwe kaart, met een verhaal en foto’s.</p><p class="kaartje"><span class="avond">Vanavond</span><span class="zin"></span></p><div class="twee"><a class="goud" href="kamer.html#sophie">Begin met Sophie</a><button class="nogeen" type="button">Volgende avond</button></div></div>
+      </div>
+      <div class="tellen" role="group" aria-label="Ga naar een stap"><button type="button" aria-label="Stap 1">1</button><button type="button" aria-label="Stap 2">2</button><button type="button" aria-label="Stap 3">3</button><button type="button" aria-label="Stap 4">4</button><a href="#companions">Sla over</a></div>
+    </div>
+  </div>
 </section>
 
 <section class="acht" id="companions" aria-label="De acht personages">
@@ -62,10 +80,11 @@
 <script src="../cookies/cookies.js?v=2"></script>
 <script src="companions-data.js?v=20261225a"></script>
 <script src="app.js?v=20261231a"></script>
-<script src="menu.js?v=1"></script>
+<script src="menu.js?v=2"></script>
 <script src="prijzen.js?v=20261231k"></script>
 <script src="thuis/telefoon.js?v=20261231a"></script>
 <script src="thuis/rits.js?v=20261231a"></script>
+<script type="module" src="thuis/theater/stappen.js?v=20261231a"></script>
 <script src="home.js?v=20261231b"></script>
 </body>
 </html>

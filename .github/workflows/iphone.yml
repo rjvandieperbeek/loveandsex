@@ -26,6 +26,8 @@ jobs:
         include:
           - { deel: thuis, toestel: iPhone-17, mac: macos-26 }
           - { deel: thuis, toestel: iPhone-SE-3rd-generation, mac: macos-26 }
+          - { deel: theater, toestel: iPhone-17, mac: macos-26 }
+          - { deel: theater, toestel: iPhone-SE-3rd-generation, mac: macos-26 }
           - { deel: rits, toestel: iPhone-17-Pro-Max, mac: macos-26 }
           - { deel: vegen, toestel: iPhone-17, mac: macos-26 }
           - { deel: ring, toestel: iPhone-SE-3rd-generation, mac: macos-26 }
