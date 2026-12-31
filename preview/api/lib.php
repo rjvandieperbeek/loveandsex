@@ -10,6 +10,7 @@ const COOKIE_PATH = '/preview/';
 const TERMS = '2026-12-24';
 const OPENING_WACHT = 7 * 86400; /* zo lang kun je een inschrijving bevestigen */
 const TABLE = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+const WEET_TIJD = 365 * 86400; /* wat een personage van je weet, wissen we na een jaar vanzelf */
 const WEKEN = 12; /* zo veel weken laten we zien; wat ouder is, verdwijnt */
 const COMPANIONS = ['sophie', 'romy', 'malik', 'amara', 'ravi', 'yuna', 'mateo', 'samira'];
 const MOODS = ['verras', 'rust', 'spanning', 'lachen'];
@@ -127,7 +128,7 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
-        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 10) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 11) {
             upgrade($db);
         }
         return;
@@ -167,6 +168,7 @@ function schema(PDO $db): void
    Versie 6: de lijst voor de opening, van de openbare pagina. Staat los van de accounts.
    Versie 7: Avond voor drie (samen.php): de lopende avonden, welke avond iemand heeft gekocht, en de knop voor ronde 4.
    Versie 8: de kaarten die de eigenaar zelf maakt (kaartenbeheer.php).
+   Versie 11: wat een personage de volgende avond nog mag weten (weet.php). weet_uit: vraag er niet meer naar.
    Versie 9: berichten per week, voor de balkjes bij Ontmoetingen. weken_at is de toestemming daarvoor; wie alleen de oude telling aanzette, wordt niet per week geteld. */
 function upgrade(PDO $db): void
 {
@@ -227,7 +229,12 @@ function upgrade(PDO $db): void
     $db->exec('CREATE TABLE IF NOT EXISTS las_dozen (
         id CHAR(32) PRIMARY KEY, token_n CHAR(64) NOT NULL UNIQUE, token_d CHAR(64) NOT NULL UNIQUE, naam_n VARCHAR(16) NOT NULL, naam_d VARCHAR(16) NOT NULL,
         kaarten TEXT NOT NULL, created_at BIGINT NOT NULL, op BIGINT NOT NULL, INDEX (op))' . TABLE);
-    $db->exec('INSERT INTO las_meta (version) VALUES (10)');
+    $columns('las_users', ['weet_uit BIGINT NULL']);
+    $db->exec('CREATE TABLE IF NOT EXISTS las_weet (
+        user_id INT UNSIGNED NOT NULL, companion VARCHAR(16) NOT NULL, groep VARCHAR(16) NOT NULL, zin VARCHAR(32) NOT NULL, consent VARCHAR(16) NOT NULL,
+        at BIGINT NOT NULL, gezien TINYINT NOT NULL DEFAULT 0, PRIMARY KEY (user_id, companion, groep), INDEX (at),
+        FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)' . TABLE);
+    $db->exec('INSERT INTO las_meta (version) VALUES (11)');
 }
 
 function run(string $sql, array $values = []): PDOStatement
@@ -388,6 +395,7 @@ function clean_up(): void
     run('DELETE FROM las_avonden WHERE op < ?', [$now - 2 * 86400]);
     run('DELETE FROM las_dozen WHERE op < ?', [$now - 365 * 86400]);
     run('DELETE FROM las_weken WHERE week < ?', [monday(WEKEN - 1)]);
+    run('DELETE FROM las_weet WHERE at < ?', [$now - WEET_TIJD]);
     run('DELETE FROM las_opening WHERE confirmed_at IS NULL AND asked_at < ?', [$now - OPENING_WACHT]);
 }
 

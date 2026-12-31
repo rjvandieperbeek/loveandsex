@@ -85,7 +85,7 @@ check('tekst staat nergens in de database', (function () use ($pdo) {
 })());
 
 echo "\nDe avond\n";
-$av = ['plek' => 'gracht', 'pad' => [['raam', 0, 0], ['raam', 1, 0, 'win'], ['raam', 'loop', 0]], 'vanaf' => 0, 'open' => 2, 'stuk' => ['raam']];
+$av = ['plek' => 'gracht', 'pad' => [['raam', 0, 0], ['raam', 2, 0, 'win'], ['raam', 'loop', 0]], 'vanaf' => 0, 'open' => 3, 'stuk' => ['raam']];
 $calm(); $r3 = $a->say('Aan pizza', ['avond' => $av]);
 $last = array_values(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord')); $in = end($last)['in']['input'];
 check('de avond: AI kent plek, keuzes en de open vraag', ($r3['ok'] ?? false) && str_contains($in[0]['content'], 'langs de gracht') && str_contains($in[0]['content'], 'tien tellen aan') && $in[2]['content'] === 'Druk. Ik ben blij dat ik zit.' && str_starts_with($in[count($in) - 2]['content'], 'Je zei dat je dag druk was'), $in);
@@ -97,7 +97,7 @@ $tone = function (array $more) use ($a, $av, $calm, $setCredits) {
     $last = array_values(array_filter(sent(), fn ($l) => $l['pad'] === '/antwoord'));
     return ($r['ok'] ?? false) ? end($last)['in']['input'] : [['content' => json_encode($r)]];
 };
-$in5 = $tone(['toon' => 'ondeugend', 'nu' => 'ondeugend', 'open' => 0, 'pad' => [['raam', 2, 0, 1, 'ondeugend'], ['raam', 'loop', 0]]]);
+$in5 = $tone(['toon' => 'ondeugend', 'nu' => 'ondeugend', 'open' => 0, 'pad' => [['raam', 3, 0, 1, 'ondeugend'], ['raam', 'loop', 0]]]);
 $all = json_encode($in5, JSON_UNESCAPED_UNICODE);
 check('de toon: Ondeugend met de juiste zinnen, en een nee gaat voor', str_contains($in5[0]['content'], 'Ondeugend. Brutaler') && str_contains($in5[0]['content'], 'gaat altijd voor de toon') && str_contains($all, 'na mijn tweede glas') && str_contains($all, '‘Fluister.’') && str_contains($all, 'drie bruggen achter me'), $in5);
 $in6 = $tone([]); $in7 = $tone(['toon' => 'expliciet', 'nu' => ['x'], 'pad' => [['raam', 0, 0, null, 'expliciet']]]);

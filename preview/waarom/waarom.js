@@ -152,7 +152,7 @@ const knal = () => {
       const o = c.getBoundingClientRect(), D = [];
       for (const b of $$(".bel", weg)) { const r = b.getBoundingClientRect(), k = getComputedStyle(b).backgroundColor, n = 6; for (let y = 0; y < r.height; y += n) for (let x = 0; x < r.width; x += n) D.push({ x: r.left - o.left + x, y: r.top - o.top + y, k, w: (x + r.left - o.left) / o.width * .34 + Math.random() * .16, vx: 30 + Math.random() * 130, vy: -20 - Math.random() * 120, n }); }
       vlieg(c, () => D, (g, d, s) => { const u = klem((s - d.w) / .5); if (u >= 1) return; g.globalAlpha = 1 - u; g.fillStyle = d.k; const n = d.n * (1 - u * .7); g.fillRect(d.x + d.vx * u * u, d.y + d.vy * u * u + Math.sin(u * 6 + d.x) * 5 * u, n, n); }, 2000);
-      kop.textContent = "Weg. Elk woord."; zin.textContent = `Alleen je sleutel hangt er nog${wie() ? `, ${wie()}` : ""}. Zo kun je hier alles zeggen, en morgen weer schoon beginnen.`; knop.textContent = "Nog een keer";
+      kop.textContent = "Weg. Jullie hele gesprek."; zin.textContent = `Je sleutel hangt er nog${wie() ? `, ${wie()}` : ""}. En wat Sophie van jou mocht onthouden, als je iets aanwees. Verder niets.`; knop.textContent = "Nog een keer";
     } else [kop.textContent, zin.textContent, knop.textContent] = oud;
   });
 }

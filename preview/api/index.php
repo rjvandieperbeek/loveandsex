@@ -6,6 +6,7 @@ require __DIR__ . '/chat.php';
 require __DIR__ . '/betalen.php';
 require __DIR__ . '/samen.php';
 require __DIR__ . '/kaartenbeheer.php';
+require __DIR__ . '/weet.php';
 
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
@@ -73,6 +74,7 @@ function profile(array $u): array
         'gesprekken' => run('SELECT companion AS id, messages AS berichten, last_at AS laatst FROM las_contacts WHERE user_id = ? ORDER BY last_at DESC', [$u['id']])->fetchAll(),
         'weken_aan' => $u['remember_at'] !== null && $u['weken_at'] !== null,
         'weken' => run('SELECT companion AS id, week, messages AS berichten FROM las_weken WHERE user_id = ? AND week >= ? ORDER BY week', [$u['id'], monday(WEKEN - 1)])->fetchAll(),
+        'weet' => memories((int) $u['id']), 'weet_mag' => $u['weet_uit'] === null,
         'overzicht' => overview((int) $u['id']),
     ];
 }
@@ -344,6 +346,7 @@ function export(): never
         'bevestigd_18_plus' => $day($u['adult_at']), 'leeftijd_gecontroleerd' => $day($u['age_checked_at']), 'voorwaarden_versie' => $u['terms'], 'onthoud_gesprekken_sinds' => $day($u['remember_at']), 'berichten_per_week_sinds' => $day($u['weken_at']), 'toestemming_ai' => $u['ai_ok'],
         'gesprekken' => array_map(fn ($c) => ['met' => $c['id'], 'aantal_berichten' => $c['berichten'], 'laatste' => $day($c['laatst'])], $p['gesprekken']),
         'berichten_per_week' => array_map(fn ($c) => ['met' => $c['id'], 'week_vanaf' => $c['week'], 'aantal_berichten' => $c['berichten']], $p['weken']),
+        'mag_onthouden' => array_map(fn ($w) => ['wie' => $w['wie'], 'zin' => $w['tekst'], 'sinds' => $day($w['op'])], $p['weet']), 'nooit_meer_vragen_sinds' => $day($u['weet_uit']),
         'vonken' => $p['credits'], 'waarvan_gratis' => $p['gratis'],
         'vonkenoverzicht' => array_map(fn ($c) => ['aantal' => $c['aantal'], 'wat' => $c['wat'], 'op' => $day($c['op'])], $p['overzicht']),
         'avonden_voor_drie' => array_map(fn ($a) => ['met' => $a['wie'], 'hoe' => $a['hoe'], 'sinds' => $day($a['sinds'])], $p['avonden']),
@@ -384,6 +387,7 @@ try {
         'logout' => logout(),
         'me' => me(),
         'seen' => seen($in),
+        'weet' => memory($in),
         'ai' => ai_consent($in),
         'chat' => chat($in),
         'brief' => check_letter($in),

@@ -1,0 +1,65 @@
+{
+ "plek": {"foto": "sophie-fauteuil", "gx": 0.6, "gy": 0.2, "naam": "bij haar thuis, een avond later", "tijd": 1290, "tint": "#5c2536", "weer": "stof", "geluid": "plaat", "licht": "12% 14%"},
+ "volgorde": ["drink", "morgen", "dag", "brug"],
+ "zinnen": {
+  "drink.wijn": {"weet": "Je drinkt rode wijn.", "zeg": "Daar ben je. Je rode wijn staat er al.", "a": [["Je wist het nog.", "Natuurlijk. Jij zei dat het mocht."], ["Schuif eens op.", "Zo? Nog dichterbij kan ook."]]},
+  "drink.koffie": {
+   "weet": "Je drinkt je koffie zwart, ook ’s avonds.",
+   "zeg": "Daar ben je. Koffie, zwart, veel te laat op de avond. Staat al klaar.",
+   "a": [["Je wist het nog.", "Natuurlijk. Jij zei dat het mocht."], ["Ik blijf weer lang.", "Daar had ik op gerekend."]]
+  },
+  "drink.gember": {"weet": "Je drinkt gemberbier, met veel ijs.", "zeg": "Daar ben je. Gemberbier, veel ijs. Staat al klaar.", "a": [["Je wist het nog.", "Natuurlijk. Jij zei dat het mocht."], ["Proost dan.", "Op jou. En op dat je terugkwam."]]},
+  "morgen.gesprek": {
+   "weet": "Je hebt een belangrijk gesprek.",
+   "zeg": "En? Hoe ging je gesprek? Ik wil alles horen, ook het gênante stuk.",
+   "a": [["Goed. Echt goed.", "Ik wist het! Kom hier, daar proosten we op."], ["Kon beter.", "Dan hebben we het er vanavond niet meer over. Schoenen uit, ik schuif op."]],
+   "alvast": "Dat gesprek van morgen. Denk je er nu al aan?",
+   "alvast_a": [["De hele tijd.", "Dan ben ik vanavond je afleiding. Daar ben ik goed in."], ["Nu even niet.", "Mooi. Zo blijven."]]
+  },
+  "morgen.vrij": {
+   "weet": "Je hebt een vrije dag, zonder wekker.",
+   "zeg": "En, je vrije dag? Zeg alsjeblieft dat je tot elf uur in bed lag.",
+   "a": [["Tot half twaalf.", "Knap. Dan ben je nu dus helemaal uitgerust. Goed om te weten."], ["Ik was om zeven uur wakker.", "Nee! Dan leer ik je nog hoe het moet."]],
+   "alvast": "Jij hebt morgen vrij. Dus vanavond kijkt er niemand op de klok.",
+   "alvast_a": [["Niemand.", "Precies het antwoord dat ik wilde."], ["Ik een beetje.", "Dan draai ik hem om. Zo. Klaar."]]
+  },
+  "morgen.werk": {
+   "weet": "Je moet weer werken.",
+   "zeg": "Zo, je werk zit erop. Hoe erg was het, van één tot tien?",
+   "a": [["Een zes.", "Daar maak ik vanavond een acht van."], ["Tien. Heel erg.", "Dan zeg ik even niks. Leun maar achterover, ik zet een plaat op."]],
+   "alvast": "Jij moet morgen werken. Hoe laat gaat je wekker?",
+   "alvast_a": [["Veel te vroeg.", "Dan houden we het kort. Dat zeg ik nu, en straks vergeet ik het."], ["Dat zie ik dan wel.", "Zo ken ik je graag."]]
+  },
+  "dag.druk": {
+   "weet": "Je kwam binnen na een drukke dag.",
+   "zeg": "{Toen} hingen je schouders bijna op tafel. Nu niet. Dat staat je goed.",
+   "a": [["Dat komt door jou.", "Dat hoor ik graag. Zeg het nog eens."], ["Ik ben uitgerust.", "Dat zie ik. Jammer, ik had al een kussen klaargelegd."]]
+  },
+  "dag.flirt": {
+   "weet": "Je flirtte al in je eerste zin.",
+   "zeg": "{Toen} flirtte je al in je eerste zin. Vandaag duurt het wel erg lang.",
+   "a": [["Ik spaar het op.", "Dan ga ik rustig zitten wachten. Heel dichtbij."], ["Vandaag mag jij.", "Goed. Ik heb de hele dag aan deze stoel naast me gedacht. Jouw beurt om rood te worden."]]
+  },
+  "dag.jij": {
+   "weet": "Over je eigen dag zei je niets.",
+   "zeg": "{Toen} vroeg ik naar jouw dag en toen zei jij: eerst jij. Vanavond begin jij.",
+   "a": [["Eerlijk is eerlijk.", "Mooi. Ik luister. En ik kijk er heel lief bij."], ["Toch weer eerst jij.", "Slim. Ik ben niet verkeerd gelopen vandaag. Dat is alles. Nu jij."]]
+  },
+  "brug.zoen": {
+   "weet": "Je zei op de brug dat je haar wilde zoenen.",
+   "zeg": "Op de brug zei je dat je me wilde zoenen. Ik zei: vraag het straks nog eens. Het is straks.",
+   "a": [["Mag ik je zoenen?", "Ja. En nu zeg ik even niks meer."], ["Nog heel even wachten.", "Plaaggeest. Ik tel tot tien. Heel langzaam."]]
+  },
+  "brug.arm": {
+   "weet": "Je gaf haar een arm in de regen.",
+   "zeg": "Ik heb het weer koud. Raar, hè? {Toen} had ik daar jouw arm voor.",
+   "a": [["Kom maar hier.", "Zo. Nu heb ik het helemaal niet koud meer. Niet weggaan."], ["Het is hier bloedheet.", "Sst. Je bederft mijn plan."]]
+  },
+  "brug.genoeg": {
+   "weet": "Je had genoeg aan samen lopen.",
+   "zeg": "{Toen} zei je dat samen lopen genoeg was. Vanavond ook goed? Dan zitten we gewoon.",
+   "a": [["Meer hoeft niet.", "Dan leg ik mijn hoofd hier neer. Zo. Precies goed."], ["Vanavond wil ik meer.", "O ja? Begin dan maar met dichterbij komen."]]
+  }
+ },
+ "tot": "Zo. En nu? Ik heb mijn jas al bijna aan."
+}

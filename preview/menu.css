@@ -11,7 +11,7 @@
 :is(.top,.site-header) :is(.fav-link){margin:0 10px 0 auto}
 .site-header,.top .vak{gap:0!important}.site-header .brand,.top .vak>a:first-child{margin-right:auto}
 .top .merk+.gm-boven~.fav-link,.site-header .fav-link,.vak .fav-link{margin-left:12px}
-.top .vak .fav-link{position:relative;display:grid;place-items:center;flex:none;width:46px;height:46px}.vak .fav-link svg{width:26px;stroke:#fbeee0;stroke-width:1.6}.vak .fav-link.has-favorites svg{fill:#efc983;stroke:#efc983}.vak .fav-link span{position:absolute;right:0;top:1px;min-width:20px;padding:0 5px;border-radius:99px;background:#fbeee0;color:#23150f;font:700 .82rem/20px "DM Sans",sans-serif;text-align:center}.vak .fav-link span:empty{display:none}
+:is(.top .vak,.wmenu) .fav-link{position:relative;display:grid;place-items:center;flex:none;width:46px;height:46px}:is(.vak,.wmenu) .fav-link svg{width:26px;fill:none;stroke:#fbeee0;stroke-width:1.6}:is(.vak,.wmenu) .fav-link.has-favorites svg{fill:#efc983;stroke:#efc983}:is(.vak,.wmenu) .fav-link span{position:absolute;right:0;top:1px;min-width:20px;padding:0 5px;border-radius:99px;background:#fbeee0;color:#23150f;font:700 .82rem/20px "DM Sans",sans-serif;text-align:center}:is(.vak,.wmenu) .fav-link span:empty{display:none}
 .vak .gm-deur{display:flex}.vak .gm-deur a:not(.gm-samen){display:none}
 @media(min-width:821px){.gm-deur,.vak .gm-deur a:not(.gm-samen){display:flex}.gm-deur{align-items:center;gap:20px;margin-left:20px}.vak .gm-deur .gm-goud{display:inline-flex}.las-vier .gm-boven{display:flex;gap:clamp(18px,2.4vw,34px);margin:0 auto}}
 @media(min-width:1080px){.gm-boven{display:flex;gap:clamp(18px,2.2vw,34px);margin:0 auto 0 clamp(24px,4vw,64px)}:is(.top,.site-header) .merk,.site-header .brand,.top .vak>a:first-child{margin-right:0}}
