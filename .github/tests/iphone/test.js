@@ -32,7 +32,7 @@ const delen = {
     await p.sleep(v.vw * .5 + 60, v.y, v.vw * .5 - 80, v.y, { snel: 500, na: 3000 }); const b = await voor(); console.log('ring', a, 'wordt', b); await p.foto('2-gedraaid'); if (a === b) fout('ring draait niet');
     const y = await p.js(() => scrollY); await p.sleep(v.vw * .5, v.y + 60, v.vw * .5, v.y - 60, { snel: 700 }); if (await p.js(() => scrollY) <= y) fout('over de ring vegen schuift de pagina niet');
     await p.js(zoek, '.plekken'); await slaap(800); await p.tik('.plekken .voor'); await slaap(1500); await p.foto('3-gekozen'); if (!await p.js(() => !!document.querySelector('.plekken [aria-pressed=true]'))) fout('kaart kiezen werkt niet');
-    await p.js(zoek, '[data-klaar]'); await slaap(500); await p.tik('[data-klaar]'); await slaap(4000); await p.foto('4-klaar'); await p.keur('ring');
+    await p.js(zoek, '[data-klaar]'); await slaap(500); await p.tik('[data-klaar]'); await slaap(4000); await p.foto('4-klaar'); const kop = await p.vak('#speel .zegt'); if (kop.y - kop.h / 2 < 66) fout('uitslag staat onder de balk', kop.y); await p.keur('ring');
   },
   async toetsenbord(p) {
     for (const l of [false, true]) { const k = l ? 'lig' : 'sta'; if (l) await p.draai(true); await p.naar('samen.html'); await slaap(1500); await p.foto(k + '-1-start'); await p.keur(k + ' start');
