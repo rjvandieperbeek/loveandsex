@@ -317,10 +317,10 @@ function play(array &$s, string $p, string $do, mixed $x, bool $paid): void
             break;
         case 'plekken':
             if ($do === 'mag' && is_array($x) && !isset($s['klaar'][$p])) {
-                $s['mag'][$p] = array_values(array_intersect($s['stapel']['plekken'], $x));
+                $s['mag'][$p] = whole_places($s['stapel']['plekken'], $x);
                 $s['klaar'][$p] = 1;
                 if (both($s['klaar'])) {
-                    $match = array_values(array_intersect($s['stapel']['plekken'], $s['mag']['n'], $s['mag']['d']));
+                    $match = places_in_turn(array_values(array_intersect($s['stapel']['plekken'], $s['mag']['n'], $s['mag']['d'])));
                     /* Af en toe houdt Romy er een achter. Daardoor bewijst een plek die niet komt nooit dat de ander nee zei. */
                     if ($match && random_int(1, 100) <= 15) {
                         array_splice($match, random_int(0, count($match) - 1), 1);
@@ -367,6 +367,44 @@ function play(array &$s, string $p, string $do, mixed $x, bool $paid): void
    De ochtend erna vraagt Romy het aan ieder apart. Pas na twee keer ja mag ieder kaarten kiezen, en alleen wat ze allebei kozen gaat erin.
    Elke telefoon maakt zelf zijn sleutel; hier staat alleen de onomkeerbare code ervan. Eén sleutel is genoeg om er een kaart uit te halen of alles weg te gooien. */
 
+/* Een plek kan meer dan één kaart hebben. Kaarten met dezelfde naam horen bij dezelfde plek; een andere kaart is haar eigen plek. */
+function place(string $id): string
+{
+    $name = samen_kaarten()['plekken'][$id]['naam'] ?? null;
+    return $name === null ? "#$id" : mb_strtolower($name);
+}
+
+/* Eén tegel per plek, anders tikken ze allebei de bank aan en toch elk een andere kaart: [code, naam, tekening, rood]. */
+function place_tiles(array $pile, array $saved): array
+{
+    $tiles = [];
+    foreach (samen_kaarten()['plekken'] as $id => $c) {
+        $id = (string) $id;
+        if (in_array($id, $pile, true)) {
+            $tiles[place($id)] ??= [$id, $c['naam'], $c['teken'], false];
+            $tiles[place($id)][3] = $tiles[place($id)][3] || in_array($id, $saved, true);
+        }
+    }
+    return array_values($tiles);
+}
+
+/* Wie een plek aantikt, kiest alle kaarten ervan. */
+function whole_places(array $pile, array $chosen): array
+{
+    $places = array_map(place(...), array_values(array_intersect($pile, array_filter($chosen, 'is_string'))));
+    return array_values(array_filter($pile, fn ($id) => in_array(place($id), $places, true)));
+}
+
+/* Eerst van elke plek één kaart, daarna pas de tweede. */
+function places_in_turn(array $ids): array
+{
+    [$first, $again] = [[], []];
+    foreach ($ids as $id) {
+        isset($first[place($id)]) ? $again[] = $id : $first[place($id)] = $id;
+    }
+    return [...array_values($first), ...$again];
+}
+
 /* Hoe een kaart op een tegel heet: [code, naam, tekening, tekst]. De tekst van een plek blijft geheim, die is in twee helften. */
 function card_label(string $id, array $name): ?array
 {
@@ -396,10 +434,12 @@ function labels(array $ids, array $name): array
     return array_values(array_filter(array_map(fn ($id) => card_label($id, $name), $ids)));
 }
 
-/* Hooguit zes kaarten van gisteren, de laatste eerst, zonder wat al in de doos ligt. */
+/* Hooguit zes kaarten van gisteren, de laatste eerst, zonder wat al in de doos ligt. Van elke plek één, anders tikken ze elk een andere kaart van dezelfde plek aan. */
 function morning(array $s): array
 {
-    return array_slice(array_column(labels(array_values(array_diff(array_reverse($s['had']), box_cards($s))), ['n' => '', 'd' => '']), 0), 0, 6);
+    $left = array_values(array_diff(array_reverse($s['had']), box_cards($s)));
+    $left = array_values(array_filter($left, fn ($id, $i) => array_search(place($id), array_map(place(...), $left), true) === $i, ARRAY_FILTER_USE_BOTH));
+    return array_slice(array_column(labels($left, ['n' => '', 'd' => '']), 0), 0, 6);
 }
 
 /* Bij welke vraag ze zijn. Wie met een open doos speelde, hoeft niet nog eens ja te zeggen. */
@@ -560,8 +600,7 @@ function seen_by(array $row, array $s, string $p): array
         },
         'rand' => ['id' => top($s, 'rand'), 'tekst' => $fill($k['rand'][top($s, 'rand')][$p === $s['eerst'] ? 0 : 1]), 'regel' => $k['rand'][top($s, 'rand')][2]] + $red(top($s, 'rand')),
         'kaars' => ['rest' => max(0, $s['tot'] - time()), 'duur' => AVOND_KAARS],
-        'plekken' => ['plekken' => array_map(fn ($id) => [$id, $k['plekken'][$id]['naam'], $k['plekken'][$id]['teken'], in_array($id, $saved, true)],
-            array_values(array_filter(array_map('strval', array_keys($k['plekken'])), fn ($id) => in_array($id, $s['stapel']['plekken'], true))))],
+        'plekken' => ['plekken' => place_tiles($s['stapel']['plekken'], $saved)],
         'half' => ['id' => $s['plek'], 'teken' => $k['plekken'][$s['plek']]['teken'], 'naam' => $k['plekken'][$s['plek']]['naam'], 'tekst' => $fill($k['plekken'][$s['plek']][$p === $s['eerst'] ? 'a' : 'b']),
             'regel' => $k['plekken'][$s['plek']]['regel'], 'hoe' => $k['plekken'][$s['plek']]['hoe']] + $red($s['plek']),
         'donker' => seen_morning($s, $p, $name),

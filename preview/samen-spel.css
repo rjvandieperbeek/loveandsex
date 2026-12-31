@@ -156,3 +156,7 @@
 @media(max-height:500px) and (min-width:500px) and (orientation:landscape){.doos{height:min(38cqh,150px);margin-top:26px!important}.doos canvas{inset:-24% -18px -4%;height:128%}
  .nw .tel[data-st=doos] .foto:not(#x){height:100%}.nw .tel[data-st=doos] .vloer:not(#x){padding:9px 20px;background:linear-gradient(90deg,transparent,rgba(7,19,13,.9) 14%,var(--nacht) 30%)}
  .nw .plekken.groot-twee button{min-height:112px}.nw .plekken.groot-twee svg{height:56px}.lees-kaart{min-height:96px}.nw.v3 main.tel .lees-kaart .papier{min-height:56px}}
+
+/* Tien plekken of meer: kleinere tegels, zodat je ziet dat er nog een rij onder zit */
+@media(min-height:501px){.nw .plekken:has(button:nth-child(10)) button{min-height:clamp(84px,12cqh,108px);padding:7px 4px}}
+@media(max-height:500px) and (min-width:500px) and (orientation:landscape){.nw .plekken:has(button:nth-child(10)){grid-template-columns:repeat(5,1fr)}.nw .plekken:has(button:nth-child(10)) button{min-height:84px}}

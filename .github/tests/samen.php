@@ -62,7 +62,7 @@ $cards = require __DIR__ . '/../../preview/api/kaarten/romy.php';
 
 echo "De kaarten\n";
 $places = file_get_contents(__DIR__ . '/../../preview/plek.js');
-foreach ($cards['plekken'] as $id => $c) check("plek $id is compleet en heeft een tekening", isset($c['naam'], $c['a'], $c['b'], $c['regel'], $c['hoe']) && preg_match("/\\b$id: ?['\"`]/", $places) === 1);
+foreach ($cards['plekken'] as $id => $c) check("plek $id is compleet en heeft een tekening", isset($c['naam'], $c['a'], $c['b'], $c['regel'], $c['hoe']) && preg_match('/\b' . ($c['teken'] ?? $id) . ': ?[\'"`]/', $places) === 1);
 $codes = array_merge(...array_map(fn ($p) => array_map('strval', array_keys($p)), [...array_values($cards['plagen']), $cards['waarheid'], $cards['doen'], $cards['rand'], $cards['plekken']]));
 check('elke code komt één keer voor', count($codes) === count(array_unique($codes)), $codes);
 
@@ -156,6 +156,20 @@ $first = $n->zie['tekst']; $n->tap('ruil');
 check('helften ruilen', $d->look()['tekst'] === $first || str_replace('Noor', 'Daan', $d->zie['tekst']) === $first, [$first, $d->zie['tekst']]);
 $n->tap('anders'); $n->look();
 $n->tap('genoeg');
+echo "Twee kaarten voor één plek\n";
+$state($n, function (&$s) { $s['st'] = 'plekken'; $s['klaar'] = []; $s['mag'] = ['n' => [], 'd' => []]; });
+$names = array_column($n->look()['plekken'], 1);
+check('één tegel per plek', $names === array_values(array_unique(array_column($cards['plekken'], 'naam'))) && in_array('De bank', $names, true), $names);
+$got = [];
+for ($i = 0; $i < 12; $i++) {
+    $state($n, function (&$s) { $s['st'] = 'plekken'; $s['klaar'] = []; $s['mag'] = ['n' => [], 'd' => []]; });
+    $n->tap('mag', ['bank', 'raam']); $d->tap('mag', ['raam', 'bank']); $s = $state($n);
+    $got[] = [$s['plek'], ...$s['over']];
+}
+$four = array_values(array_filter($got, fn ($g) => count($g) === 4));
+check('allebei de bank en het raam: vier kaarten, eerst van elke plek één', $four && !array_filter($four, fn ($g) => rtrim($g[0], '2') === rtrim($g[1], '2')), $got);
+check('wie dezelfde plek kiest, krijgt altijd een kaart', !array_filter($got, fn ($g) => $g[0] === null));
+$n->look(); $n->tap('genoeg');
 $held = 0;
 for ($i = 0; $i < 60; $i++) { $state($n, function (&$s) use ($all) { $s['st'] = 'plekken'; $s['klaar'] = ['n' => 1]; $s['mag'] = ['n' => [$all[0]], 'd' => []]; }); if ($d->tap('mag', [$all[0]])['st'] === 'op') $held++; }
 check('Romy houdt af en toe een kaart achter', $held > 0 && $held < 30, $held);
@@ -216,6 +230,8 @@ check('niets bewaard voor de vraag', (int) $one('SELECT COUNT(*) FROM las_dozen'
 echo "De kaartendoos\n";
 /* Romy houdt af en toe een kaart achter. Deze proef kiest net zo lang tot er iets in ligt. */
 $ready = function () use ($state, $n) { $state($n, function (&$s) { [$s['eind'], $s['stap'], $s['ja'], $s['kies'], $s['doos']] = [time() - 7 * 3600, null, [], [], null]; $s['had'] = ['pa3', 'w1', 'd4', 'r3', 'stoel', 'trap']; }); };
+$state($n, function (&$s) { $s['had'] = ['bank', 'stoel', 'bank2']; $s['eind'] = time() - 7 * 3600; $s['stap'] = 'kies'; });
+check('ook de ochtend erna één tegel per plek', array_column($n->look()['kaarten'], 0) === ['bank2', 'stoel'], $n->zie);
 $box = fn (Phone $p, string $key, array $more = []) => $p->b->post('samen', ['wat' => 'doos', 'sleutel' => $key] + $more);
 [$kn, $kd] = [bin2hex(random_bytes(32)), bin2hex(random_bytes(32))];
 $ready();
