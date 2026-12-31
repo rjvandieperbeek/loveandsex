@@ -34,7 +34,7 @@ function fixed_cards(): array
         }
     }
     foreach ($k['plekken'] as $code => $c) {
-        $all[$code] = ['ronde' => 'plekken', 'stapel' => '', 'velden' => [$c['naam'], $c['a'], $c['b'], $c['regel'], $c['hoe']], 'teken' => $code];
+        $all[$code] = ['ronde' => 'plekken', 'stapel' => '', 'velden' => [$c['naam'], $c['a'], $c['b'], $c['regel'], $c['hoe']], 'teken' => $c['teken'] ?? $code];
     }
     return $all;
 }
