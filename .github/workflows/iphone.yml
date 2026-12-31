@@ -17,13 +17,15 @@ concurrency:
 
 jobs:
   test:
-    name: ${{ matrix.deel }}
+    name: ${{ matrix.deel }} ${{ matrix.toestel }}
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         include:
+          - { deel: thuis, toestel: iPhone-17, mac: macos-26 }
+          - { deel: thuis, toestel: iPhone-SE-3rd-generation, mac: macos-26 }
           - { deel: rits, toestel: iPhone-17-Pro-Max, mac: macos-26 }
           - { deel: vegen, toestel: iPhone-17, mac: macos-26 }
           - { deel: ring, toestel: iPhone-SE-3rd-generation, mac: macos-26 }
