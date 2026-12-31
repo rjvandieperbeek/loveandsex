@@ -1,5 +1,5 @@
 /* Prijzen: "Hoe lang wil je blijven?". Eén lijst voor de homepage (#lidmaatschappen) en het profiel (dashboard.html#credits).
-   Elk pakket heeft een vast gezicht (photo, y en x zijn de uitsnede), want vonken gelden bij alle acht. De knop gaat naar de kassa (kassa.html). Zijn er geen sleutels
+   Elk pakket heeft een vast gezicht (photo, y en x zijn de uitsnede), want vonken zijn niet aan één personage gebonden. De knop gaat naar de kassa (kassa.html). Zijn er geen sleutels
    van een betaalbedrijf, dan is die een voorbeeld. De server rekent met zijn eigen lijst, PAKKETTEN in api/betalen.php.
    SCENES is voor de kassa: per personage vijf foto's en zinnen, in de volgorde van PACKS. De geheime foto van Romy en de jazzclub
    van Samira staan hier bewust niet bij, want die moet je op hun profiel zelf verdienen. */
@@ -35,14 +35,14 @@
   };
 
   const card = (p, i) => `<article class="kaart"><div class="vak${p.key ? " slot" : ""}" style="--y:${p.y || 0};--x:${p.x || "50%"}">${p.key ? "<div>" : ""}<img src="${photo(p.photo, 640)}" srcset="${photo(p.photo, 640)} 640w, ${photo(p.photo, 1086)} 1086w" sizes="(max-width:820px) 34vw, ${p.monthly ? 610 : 400}px" alt="" loading="lazy">${p.key ? `${PLATE}</div>` : ""}${p.tip ? '<span class="tip">Onze tip</span>' : ""}</div>
-      <div class="tekst"><h3>${p.name}</h3><p class="krijg"><b>${p.n} berichten${p.monthly ? " per maand" : ""}</b> met wie je wilt</p><p>${p.text}</p><div class="bedrag"><div><strong>${euro(p.price)}</strong><span>${p.monthly ? "per maand" : "één keer"}</span></div></div>
+      <div class="tekst"><h3>${p.name}</h3><p class="krijg"><b>${p.n} berichten${p.monthly ? " per maand" : ""}</b> die je zelf typt</p><p>${p.text}</p><div class="bedrag"><div><strong>${euro(p.price)}</strong><span>${p.monthly ? "per maand" : "één keer"}</span></div></div>
       <button type="button" class="btn ${p.tip || p.key ? "gold" : "line"}" data-i="${i}" aria-label="Koop ${p.n} vonken${p.monthly ? " per maand" : ""}, ${p.name}">Koop ${p.n} vonken</button></div></article>`;
 
   /* Zet de kaarten in root. onBuy krijgt { who, pack }. who is met wie iemand praat; onbekend mag, dan neemt de kassa de deur uit het account. */
   window.LAS_PRICES = { PACKS, euro, sparksFor, toTill, scene: (id, i) => photo(SCENES[id][i][0], 1086).replace("-1086.webp", ""), mount(root, { onBuy }) {
     let who;
     root.classList.add("prijs");
-    root.innerHTML = `<h2>Hoe lang wil je blijven?</h2><p class="uitleg-vonk">1 vonk is 1 bericht dat jij stuurt. Je vonken gelden bij alle acht.</p>
+    root.innerHTML = `<h2>Hoe lang wil je blijven?</h2><p class="uitleg-vonk">Met vonken praat je live: jij typt, AI antwoordt. 1 vonk is 1 bericht dat jij stuurt. Live praten staat nog uit. Sophie wordt de eerste, de andere zeven volgen.</p>
       <div class="schakel" role="group" aria-label="Hoe wil je betalen?"><button type="button" data-m="0">Eén keer</button><button type="button" data-m="1">Elke maand</button></div>
       <div class="kaarten"></div><p class="looptijd" aria-live="polite"></p>`;
     const show = (monthly) => {

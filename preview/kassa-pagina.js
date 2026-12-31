@@ -56,6 +56,13 @@
     return rest >= PACKS[0].price * 100 ? `Van je eigen maximum van ${euro(b.maximum)} per maand blijft ${euro(rest / 100)} over.` : `Daarmee zit je deze maand aan je eigen maximum van ${euro(b.maximum)}.`;
   };
 
+  /* Eerlijk vóór het betalen: met wie je nu live kunt praten. Het lijstje komt van de server. */
+  const liveLine = (ids) => {
+    const names = people.filter((x) => ids.includes(x.id)).map((x) => x.name);
+    if (!names.length) return "Live praten met AI staat nog uit. Sophie wordt de eerste.";
+    return names.length === people.length ? "" : `Live praten met AI kan nu met ${names.length > 1 ? `${names.slice(0, -1).join(", ")} en ` : ""}${names.at(-1)}. Bij de anderen is de avond vooraf geschreven.`;
+  };
+
   const start = async () => {
     const nr = new URLSearchParams(location.search).get("bestelling");
     let note = "", back = null;
@@ -90,7 +97,7 @@
     const letter = pick.brief === true, room = evening ? "samen.html" : window.LAS.talkLink(c.id), done = () => { forget(); if (letter) unseal(); };
     if (paid) done();
     window.LAS_KASSA.open(root, {
-      ...p, who: { id: c.id, name: c.name }, photo: scene(c.id, own || evening ? 1 : pick.pakket), have: r.ik.credits, paid, note, proef: !!r.voorbeeld, test: !!r.test, rest: restLine(r.ik.betalen, cents),
+      ...p, who: { id: c.id, name: c.name }, photo: scene(c.id, own || evening ? 1 : pick.pakket), have: r.ik.credits, paid, note, proef: !!r.voorbeeld, test: !!r.test, live: liveLine(r.ik.ai.wie), rest: restLine(r.ik.betalen, cents),
       pay: paid ? null : r.voorbeeld ? window.LAS_PROEF({ euro, price: p.price, monthly: p.monthly }) : stripePay(r.venster, cents),
       before: async () => {
         if (r.voorbeeld) return { ok: true };

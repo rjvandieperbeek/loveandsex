@@ -76,9 +76,17 @@ function check_pass(array $u, array $in): void
     forget($bucket);
 }
 
-function mail_confirm(string $email, string $token): void
+/* Wat iemand wilde kopen reist mee in de link van de mail, want die gaat vaak open in een ander tabblad of in de browser van de mailapp.
+   p0 t/m p4 is een pakket, b5 t/m b75 een eigen bedrag, a een Avond voor drie. Alleen een geheugensteun: de kassa rekent zelf. Nooit met wie iemand praat. */
+function purchase(array $in): string
 {
-    send_mail($email, 'Je sleutel ligt klaar', "Hoi,\n\nJe sleutel is klaar. Open deze link om je e-mailadres te bevestigen:\n\n" . link_to("bevestig=$token")
+    $what = $in['koop'] ?? '';
+    return is_string($what) && preg_match('/^(?:p[0-4]|b[1-7]?\d|a)$/D', $what) ? ".$what" : '';
+}
+
+function mail_confirm(string $email, string $token, string $purchase): void
+{
+    send_mail($email, 'Je sleutel ligt klaar', "Hoi,\n\nJe sleutel is klaar. Open deze link om je e-mailadres te bevestigen:\n\n" . link_to("bevestig=$token$purchase")
         . "\n\nDe link werkt 24 uur. Heb jij dit niet aangevraagd? Dan hoef je niets te doen en verdwijnt de aanvraag vanzelf.\n");
 }
 
@@ -97,6 +105,7 @@ function register(array $in): never
     limit('mail', $email, 5, 3600);
     clean_up();
 
+    $purchase = purchase($in);
     $hash = pass_hash($pass);
     $pending = token();
     $confirm = null;
@@ -116,8 +125,8 @@ function register(array $in): never
     cookie(COOKIE_PENDING, $pending, time() + 86400);
     /* Zelfde antwoord bij een bestaand account: alleen de eigenaar van het adres hoort dat, per mail. */
     answer(['ok' => true], 200, fn () => $confirm
-        ? mail_confirm($email, $confirm)
-        : send_mail($email, 'Je hebt al een sleutel', "Hoi,\n\nMet dit e-mailadres is net geprobeerd een account te maken, maar je hebt er al een. Inloggen doe je hier:\n\n" . link_to('inloggen')
+        ? mail_confirm($email, $confirm, $purchase)
+        : send_mail($email, 'Je hebt al een sleutel', "Hoi,\n\nMet dit e-mailadres is net geprobeerd een account te maken, maar je hebt er al een. Inloggen doe je hier:\n\n" . link_to("inloggen$purchase")
             . "\n\nWachtwoord vergeten? Dat kun je daar opnieuw instellen. Was jij dit niet? Dan hoef je niets te doen.\n"));
 }
 
@@ -159,7 +168,7 @@ function login(array $in): never
     if (!$u['confirmed_at']) {
         limit('mail', $email, 5, 3600);
         $token = make_token((int) $u['id'], 'confirm', 86400);
-        answer(['ok' => false, 'error' => 'confirm', 'message' => 'Je e-mailadres is nog niet bevestigd. We hebben je een nieuwe mail gestuurd.'], 403, fn () => mail_confirm($email, $token));
+        answer(['ok' => false, 'error' => 'confirm', 'message' => 'Je e-mailadres is nog niet bevestigd. We hebben je een nieuwe mail gestuurd.'], 403, fn () => mail_confirm($email, $token, purchase($in)));
     }
     clean_up();
     start_session((int) $u['id'], ($in['blijf'] ?? false) === true);
@@ -190,7 +199,7 @@ function forgot(array $in): never
     $u = find_user($email);
     $token = $u ? make_token((int) $u['id'], 'reset', 3600) : null;
     answer(['ok' => true], 200, $token ? fn () => send_mail($email, 'Een nieuwe sleutel',
-        "Hoi,\n\nMet deze link kies je een nieuw wachtwoord:\n\n" . link_to("herstel=$token") . "\n\nDe link werkt een uur. Heb jij dit niet aangevraagd? Dan verandert er niets.\n") : null);
+        "Hoi,\n\nMet deze link kies je een nieuw wachtwoord:\n\n" . link_to("herstel=$token" . purchase($in)) . "\n\nDe link werkt een uur. Heb jij dit niet aangevraagd? Dan verandert er niets.\n") : null);
 }
 
 function reset_pass(array $in): never

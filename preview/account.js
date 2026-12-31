@@ -23,9 +23,17 @@
   let view = "in";
   /* Kwam je uit een kamer, waar je zonder account het eerste hoofdstuk speelde? Dan staat die deur al klaar en ga je na het inloggen daar verder. */
   const hoofdstuk = () => { try { const h = JSON.parse(sessionStorage.getItem("las-hoofdstuk")); return DOORS.some((d) => d.id === h?.wie) ? h : null; } catch { return null; } };
-  const straks = () => { const h = hoofdstuk(); return h ? `kamer.html#${h.wie}` : kassa() ? "kassa.html" : "dashboard.html"; };
+  const straks = () => { const h = hoofdstuk(); return kassa() ? "kassa.html" : h ? `kamer.html#${h.wie}` : "dashboard.html"; };
   /* Wie bij de prijzen iets koos, gaat na het inloggen door naar de kassa. */
   const kassa = () => { try { return !!sessionStorage.getItem("las-kassa"); } catch { return false; } };
+  /* De aankoop als korte code voor in de link van de mail: p1 is een pakket, b20 een eigen bedrag, a een Avond voor drie. */
+  const koop = () => { try { const k = JSON.parse(sessionStorage.getItem("las-kassa")); return !k ? "" : k.avond ? "a" : Number.isInteger(k.bedrag) ? `b${k.bedrag}` : `p${k.pakket}`; } catch { return ""; } };
+  /* En terug. In het tabblad waar de keuze al staat, blijft die gewoon staan. */
+  const pakKoop = (code) => {
+    if (!code || kassa()) return;
+    const n = Number(code.slice(1));
+    try { sessionStorage.setItem("las-kassa", JSON.stringify(code === "a" ? { wie: "romy", avond: true } : code[0] === "b" ? { bedrag: n } : { pakket: n })); } catch { /* opslag uit */ }
+  };
   let door = DOORS.find((d) => d.id === hoofdstuk()?.wie) || DOORS[0];
   let mood = "verras";
   let token = "";
@@ -216,7 +224,7 @@
     await wait(600);
     $("hi").textContent = withKey ? `Deze sleutel is van jou, ${ik.naam}. ${door.name} doet open.` : `Daar ben je weer, ${ik.naam}. ${door.name} doet open.`;
     $("hello").textContent = door.hello;
-    $("verder").href = straks(); if (hoofdstuk()) $("verder").textContent = `Ga verder met ${door.name}`; else if (kassa()) $("verder").textContent = "Ga naar de kassa";
+    $("verder").href = straks(); if (kassa()) $("verder").textContent = "Ga naar de kassa"; else if (hoofdstuk()) $("verder").textContent = `Ga verder met ${door.name}`;
     $("inside").hidden = false; $("main").inert = true; $("knock").disabled = true;
     $("hello").focus({ preventScroll: true }); scrollTo(0, 0);
     /* Na het inloggen gaat het vanzelf verder; een nieuwe sleutel mag je eerst rustig bekijken. */
@@ -249,7 +257,7 @@
       const bad = document.querySelector("#form [aria-invalid=true]");
       if (bad) return bad.focus();
       const data = { naam: name(), avond: mood, deur: door.id };
-      const r = await send("register", { ...data, mail: $("mail").value.trim(), pass: $("pass").value, geboren: born(), akkoord: true, onthoud: $("onthoud").checked });
+      const r = await send("register", { ...data, mail: $("mail").value.trim(), pass: $("pass").value, geboren: born(), akkoord: true, onthoud: $("onthoud").checked, koop: koop() });
       if (!r.ok) return;
       /* Tot de bevestiging onthoudt alleen deze browser hoe de sleutel eruitziet. */
       try { localStorage.setItem("las-wacht", JSON.stringify({ ...data, hoofdstuk: hoofdstuk() })); } catch { /* opslag uit */ }
@@ -264,13 +272,13 @@
       if (!mailOk()) error("mail", "Vul een geldig e-mailadres in, zoals naam@voorbeeld.nl.");
       const bad = document.querySelector("#form [aria-invalid=true]");
       if (bad) return bad.focus();
-      const r = await send("login", { mail: $("mail").value.trim(), pass: $("pass").value, blijf: $("blijf").checked });
+      const r = await send("login", { mail: $("mail").value.trim(), pass: $("pass").value, blijf: $("blijf").checked, koop: koop() });
       if (r.ok) enter(r.ik, false);
     },
     confirm: async () => { const r = await send("confirm", { token, pass: $("f-pass").hidden ? "" : $("pass").value }); if (r.ok) enter(r.ik, true); },
     forgot: async () => {
       if (!mailOk()) return refuse("mail", "Vul het e-mailadres van je account in.");
-      const r = await send("forgot", { mail: $("mail").value.trim() });
+      const r = await send("forgot", { mail: $("mail").value.trim(), koop: koop() });
       if (!r.ok) return;
       show("forgotten");
       $("lead").textContent = `Hoort er een account bij ${$("mail").value.trim()}, dan krijg je zo een mail. De link werkt een uur.`;
@@ -281,7 +289,8 @@
 
   /* Beginscherm. Een code uit een mail halen we meteen uit de adresbalk. */
   const route = () => {
-    const [, what, code] = location.hash.match(/^#(bevestig|herstel)=(\w+)$/) || [];
+    const [, what, code, wil] = location.hash.match(/^#(?:(bevestig|herstel)=(\w+)|inloggen)(?:\.(p[0-4]|b\d\d?|a))?$/) || [];
+    pakKoop(wil);
     if (what) {
       token = code;
       history.replaceState(null, "", location.pathname);

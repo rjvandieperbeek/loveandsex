@@ -26,6 +26,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
   - `spellen.js` holds the games, `leven.js` the depth, weather and sound (generated, no files). `images/avond/<photo>-ruimte.webp` and `-lijf.webp` are the background and the cut-out of a photo; the person is never distorted.
   - Romy's key photo and Samira's jazz photo only appear after the bet or the right guess.
   - When the companion is live, only what a visitor types goes to the AI and costs 1 paid credit. The page sends the place and choices as numbers; `api/avond.php` looks up the lines itself.
+- Whoever picked something at the prices first goes on to the till after making a key, logging in or choosing a new password. The choice travels as a short code in the link of the mail (`purchase()` in `api/index.php`, `koop()` and `pakKoop()` in `account.js`), because mail often opens in another tab or browser. Never put the companion in it.
 - The account pages load no Analytics or other outside scripts; a Content-Security-Policy enforces that.
 - API tests: start an empty MySQL/MariaDB database (host with port), export `LAS_CONFIG`, run `LAS_CONFIG=/path/config.php PHP_CLI_SERVER_WORKERS=4 php -S localhost:8099` in the repository root and then `php .github/tests/accounts.php http://localhost:8099/preview/ /path/mail_file`.
 
@@ -58,6 +59,7 @@ Run `python3 -m http.server` in the repository root and open `/preview/`. There 
 - Tests: `NEP_AI=/path/mode php -S 127.0.0.1:8098 .github/tests/nep-ai.php` (with `PHP_CLI_SERVER_WORKERS=8`), then with the setup above but `PHP_CLI_SERVER_WORKERS=60` (with fewer, simultaneous requests share a worker and those checks fail at random), an empty MariaDB database and the same `NEP_AI`: `php .github/tests/chat.php http://localhost:8099/preview/ /path/mail_file`. The test rewrites the config file, so use a copy.
 
 ## Payments
+- Say honestly what vonken do: the line under "Hoe lang wil je blijven?" (`index.html` and `prijzen.js`) says live chat is still off. Change it when the AI goes live. The till builds its own line from the companions that are live (`liveLine()` in `kassa-pagina.js`).
 - Flow: `prijzen.js` stores the choice in sessionStorage (`las-kassa`), `kassa.html` shows the till. `kassa.js` and `kassa.css` are the design ("Steek het licht aan": every bought vonk flies to the candle), `kassa-pagina.js` talks to the server and Stripe, `kassa-proef.js` is the pretend till that shows while no provider is connected.
 - Server: `api/betalen.php` (orders, monthly maximum, subscriptions; knows no provider) and `api/stripe.php` (everything specific to Stripe, without a library). Another provider gets its own file with the same functions and its own pay object with `mount()` and `confirm()`.
 - Settings in `private/loveandsex-config.php`: `stripe_secret_key` and `stripe_public_key`. Without them the till is only an example. With test keys (`sk_test_`, `pk_test_`) no real money moves and the vonken count as free ones, so they put nothing in the AI pot. Live keys are ignored unless `'pay_live' => true` is set too. `'pay_stop' => true` closes the till.
