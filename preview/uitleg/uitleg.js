@@ -84,9 +84,11 @@ if(speel){
   const kies=()=>{mijn.clear();speel.innerHTML=`<p class="zegt">Waar mag het vanavond? Tik aan wat jij wilt.</p><div class="plekken">${Object.keys(NAAM).map(i=>`<button type="button" data-plek="${i}" aria-pressed="false">${teken(i)}<span>${NAAM[i]}</span></button>`).join('')}</div><button type="button" class="goud" data-klaar disabled>Klaar</button><p class="stil">Je partner is hier een voorbeeld en heeft al gekozen.</p>`};
   const toon=()=>{const m=PARTNER.find(i=>mijn.has(i));
     speel.innerHTML=(m?`<p class="zegt">Kijk eens aan. Allebei.</p><div class="foelie uitkomst">${teken(m,true)}${NAAM[m]}</div><p>Over je andere keuzes hoort je partner van Romy niets.</p>`:`<p class="zegt">“De rest van mijn kaarten hou ik vanavond zelf.”</p><p>Er lag niets wat jullie allebei kozen. Meer zegt Romy er niet over, ook niet tegen je partner.</p>`)+'<button type="button" class="lijn" data-opnieuw>Kies opnieuw</button>'};
+  /* De uitslag is korter of langer dan de ring: schuif de kop in beeld als hij onder de balk verdwijnt */
+  const inBeeld=()=>{const y=$('.zegt',speel).getBoundingClientRect().top-96;if(y<0)scrollBy({top:y,behavior:stil?'instant':'smooth'})};
   speel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.plek){const i=b.dataset.plek;mijn.delete(i)||mijn.add(i);b.setAttribute('aria-pressed',mijn.has(i));$('[data-klaar]',speel).disabled=!mijn.size}
-    else if('klaar' in b.dataset){toon();$('[data-opnieuw]',speel).focus({preventScroll:true})}else{kies();$('[data-plek]',speel).focus({preventScroll:true})}});
+    else if('klaar' in b.dataset){toon();$('[data-opnieuw]',speel).focus({preventScroll:true});inBeeld()}else{kies();$('[data-plek]',speel).focus({preventScroll:true});inBeeld()}});
   kies();
 }
 if(matchMedia('(hover:hover)').matches&&!stil)addEventListener('pointermove',e=>{const k=e.target.closest?.('.goud');if(!k)return;const r=k.getBoundingClientRect();k.style.setProperty('--gx',(e.clientX-r.left)/r.width*100+'%');k.style.setProperty('--gy',(e.clientY-r.top)/r.height*100+'%')},{passive:true});
