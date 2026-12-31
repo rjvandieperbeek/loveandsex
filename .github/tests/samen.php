@@ -129,10 +129,26 @@ check('pauze voor allebei', $d->look()['pauze'] === true && $d->tap('door')['pau
 $n->tap('verder');
 check('verder pas als beiden willen', $n->look()['pauze'] === true && $d->tap('verder')['pauze'] === false && $d->zie['rest'] > 100);
 $d->tap('door'); $n->tap('kies', 4); $d->tap('kies', 4);
+echo "Samen vasthouden\n";
+/* Houdt een paar keer vast, met een halve seconde ertussen, zoals de telefoon doet. */
+$hold = function (int $times, Phone ...$who) { for ($i = 0; $i < $times; $i++) { foreach ($who as $p) $p->tap('houd', true); usleep(450000); } };
+check('ronde 4 begint met vasthouden', $n->look()['st'] === 'houd' && $d->look()['st'] === 'houd' && $n->zie['ander'] === false);
+$hold(7, $n);
+check('alleen vasthouden is niet genoeg', $n->look()['st'] === 'houd' && $d->look()['ander'] === true);
+$d->tap('houd', true); $d->tap('houd', false);
+check('loslaten ziet de ander', $n->look()['ander'] === false && $n->zie['st'] === 'houd');
+$n->tap('houd', false); $n->tap('houd', true); sleep(3);
+check('een telefoon die stilvalt telt als losgelaten', $d->look()['ander'] === false);
+$n->tap('rustig');
+check('liever iets rustigers: allebei terug naar kiezen', $d->look()['st'] === 'kies' && $d->zie['rustig'] === true && $d->zie['gekozen'] === false, $d->zie);
+$n->tap('kies', 4); $d->tap('kies', 4);
+$sure = function () use ($hold, $n, $d) { if ($n->look()['st'] === 'houd') $hold(6, $n, $d); };
+$sure();
+check('samen vasthouden opent ronde 4', $n->look()['st'] === 'plekken' && $d->look()['st'] === 'plekken', $n->zie);
 $n->tap('mag', array_slice(array_keys($cards['plekken']), 0, 1)); $all = array_keys($cards['plekken']); $d->tap('mag', array_slice($all, 1));
 check('geen dubbele keuze: geen kaart, geen uitleg', $n->look()['st'] === 'op' && $d->look()['st'] === 'op');
 check('de keuzes zijn gewist', $state($n)['mag'] === ['n' => [], 'd' => []]);
-$n->tap('door'); $n->tap('kies', 4); $d->tap('kies', 4);
+$n->tap('door'); $n->tap('kies', 4); $d->tap('kies', 4); $sure();
 $n->tap('mag', [...$all, 'verzonnen']); $d->tap('mag', $all);
 check('ieder een helft van dezelfde kaart', $n->look()['st'] === 'half' && $n->zie['id'] === $d->look()['id'] && $n->zie['tekst'] !== $d->zie['tekst'], $n->zie);
 check('nergens staat hoeveel er nog zijn', array_diff(array_keys($n->zie), ['rev', 'sid', 'st', 'ik', 'namen', 'pauze', 'betaald', 'klaar', 'id', 'teken', 'naam', 'tekst', 'regel', 'hoe', 'ok']) === [], array_keys($n->zie));

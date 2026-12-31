@@ -6,13 +6,14 @@
 const PLEK = window.LAS_PLEK;
 
 const RONDES = { 2: ["Doen of de waarheid", "Bekennen of bewijzen"], 3: ["Op het randje", "Langer, dichterbij, minder aan"], 4: ["De standjeskaarten", "Ieder de helft van de kaart"], 0: ["Genoeg voor vanavond", "Ook een goed einde"] };
-const FOTO = { start: "romy", kom: "romy", wacht: "romy", klopt: "romy", rand: "romy-sleutel", kaars: "romy-sleutel", plekken: "romy-sleutel", half: "romy-sleutel", op: "romy-sleutel", afscheid: "romy-sleutel", donker: "romy-sleutel" };
+const FOTO = { start: "romy", kom: "romy", wacht: "romy", klopt: "romy", rand: "romy-sleutel", kaars: "romy-sleutel", houd: "romy-sleutel", plekken: "romy-sleutel", half: "romy-sleutel", op: "romy-sleutel", afscheid: "romy-sleutel", donker: "romy-sleutel" };
 
 const $ = (q) => document.querySelector(q), vloer = $("#vloer"), tel = $("#tel");
 const lees = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const zet = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch { /* opslag uit */ } };
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+const voorbeeld = location.hash === "#voorbeeld" && parent !== window;
 let tafel = lees("las-samen-tafel"), V = null, scherm = "start", fout = "", aanbod = null, bezig = false, hoe = false, mag = new Set(), html = "", kaarsTot = 0;
 const uitnodiging = () => location.hash.match(/^#kom=([0-9a-f]{32})$/)?.[1];
 
@@ -56,7 +57,7 @@ const inhoud = () => {
     case "winnaar": return zeg(V.munt ? `Jullie zijn het niet eens. Dan beslist mijn munt. ${naam(V.wint)} dus. Nee, je mag hem niet zien.` : `${naam(V.wint)} dus. Die mag straks beginnen.`) + knop("door", "Verder", "goud");
     case "kassa": return V.ik === "d" ? zeg("Ik schenk nog iets in. Praten jullie even.") : !aanbod ? zeg("Zal ik nog even blijven?")
       : `<h2>Zal ik nog even blijven?</h2><div class="bon"><div class="ja"><span><b>Eén avond met Romy</b><small>Alle rondes, voor jullie samen. Je betaalt één keer en speelt zo vaak je wilt.</small></span><strong>${aanbod.cadeau ? "cadeau" : "€ 7,99"}</strong></div>${aanbod.cadeau ? "" : '<div><span><b>Alle acht</b><small>Te koop zodra ze alle acht klaar zijn.</small></span><strong>€ 24,99</strong></div>'}</div>${aanbod.cadeau ? stil("Hoort bij De gouden sleutel: elke maand één avond.") + knop("cadeau", "Neem hem aan", "goud") : knop("betaal", "Romy mag blijven", "goud")}<p class="fout" role="alert">${esc(fout)}</p>${links(link("stop", "Hier stoppen is ook goed"))}${aanbod.ingelogd || aanbod.cadeau ? "" : '<p class="klein">Alleen wie koopt, heeft een account nodig. Daar blijft de avond staan.</p>'}`;
-    case "kies": return V.gekozen ? wacht("Genoteerd. Ik begin bij de rustigste van jullie twee.") : zeg(V.opnieuw ? "En nu? Zeg het alleen tegen mij." : "Licht aan, deur op slot. Waar heb je zin in?") + `<div class="lijst">${V.rondes.map((r) => knop("kies:" + r, `<b>${RONDES[r][0]}</b><small>${RONDES[r][1]}</small>`)).join("")}</div>`;
+    case "kies": return V.gekozen ? wacht("Genoteerd. Ik begin bij de rustigste van jullie twee.") : zeg(V.rustig ? "Goed. Dan wordt het iets anders. Waar heb je zin in?" : V.opnieuw ? "En nu? Zeg het alleen tegen mij." : "Licht aan, deur op slot. Waar heb je zin in?") + `<div class="lijst">${V.rondes.map((r) => knop("kies:" + r, `<b>${RONDES[r][0]}</b><small>${RONDES[r][1]}</small>`)).join("")}</div>`;
     case "tod": {
       const ik = V.beurt === V.ik;
       if (!V.soort) return ik ? zeg(`${naam(V.ik)}, jij bent. Durf je te praten of durf je te doen?`) + rij(knop("soort:waarheid", "De waarheid"), knop("soort:doen", "Doen")) : zeg(`${o} kiest. Kijk maar alvast streng.`);
@@ -65,6 +66,7 @@ const inhoud = () => {
     }
     case "rand": return V.klaar ? wacht("Ik houd de tijd bij.") : zeg(esc(V.regel)) + kaart(V.tekst) + rij(knop("anders", "Andere kaart"), gelezen("Start de tijd"));
     case "kaars": return Date.now() >= kaarsTot ? kaars("uit") + zeg("De tijd is om. Dat betekent niet dat jullie moeten ophouden.") + knop("door", "Verder", "goud") : kaars("brandt") + zeg("Tot de cirkel rond is.") + rij(knop("terug", "Lees opnieuw"), knop("door", "Verder"));
+    case "houd": return zeg(HOUDT) + `<button type="button" class="samenkaart" aria-label="Houd vast, tegelijk met ${o}"><canvas aria-hidden="true"></canvas><span class="wie" aria-hidden="true">${["n", "d"].map((p) => `<i>${p === V.ik ? "Jij" : naam(p)}</i>`).join("")}</span></button>` + links(link("rustig", "Liever iets rustigers"));
     case "plekken": return V.klaar ? wacht("Ik zoek de goede kaart erbij. Spreek intussen een stopwoord af.") : zeg("Waar mag het vanavond? Tik aan wat jij wilt.") + `<div class="plekken">${V.plekken.map(([id, n, t]) => `<button type="button" data-plek="${id}" aria-pressed="${mag.has(id)}">${teken(t)}<span>${esc(n)}</span></button>`).join("")}</div>${stil("Wat je overslaat, blijft tussen jou en mij.")}${knop("mag", "Klaar")}`;
     case "half":
       if (hoe) return `<div class="hoe"><h2>${esc(V.naam)}</h2><p>${esc(V.hoe)}</p><p>Doet iets pijn of voelt het niet goed? Dan stop je, zonder uitleg.</p></div>` + knop("hoe", "Terug naar de kaart", "goud") + links(link("genoeg", "Klaar met deze ronde"));
@@ -80,7 +82,98 @@ const inhoud = () => {
   return "";
 };
 
+/* ---------- De kaarten in 3D (samen3d/) ----------
+   Alleen hoe het eruitziet: de knoppen staan er al, de 3D-kaarten landen er precies op. Zonder WebGL, met minder beweging of als het laden mislukt, verschijnen ze gewoon. */
+const HOUDT = "Leg allebei je vinger op de kaart. Dan pas deel ik.", VERSIE = "20261231a";
+const kalm = matchMedia("(prefers-reduced-motion: reduce)"), vloei = (el) => el.animate?.([{ opacity: .1 }, { opacity: 1 }], 280);
+let tafel3d = null, laadt = null, vorig = null, show = 0, dek = false;
+const haal = () => laadt ??= import(`./samen3d/tafel.js?v=${VERSIE}`).then((m) => { tafel3d = m.maakTafel(tel, vloer); addEventListener("resize", stopShow); }).catch(() => { /* geen 3D */ });
+const stopShow = () => { if (!vorig?.show) return; show++; vorig.show = false; dek = false; tafel3d.stop(); vloer.classList.remove("deelt", "geeft"); tel.classList.remove("schudt"); };
+/* Speelt één stuk af. Verandert het scherm intussen, dan stopt het en staat alles er meteen. */
+const speelAf = async (klas, f) => {
+  const s = ++show; vorig.show = true; vloer.classList.add(klas);
+  await new Promise((k) => requestAnimationFrame(() => requestAnimationFrame(k)));
+  if (s === show) try { await f(() => s === show); } catch { /* dan zonder */ }
+  if (s !== show) return;
+  vorig.show = false; vloer.classList.add("ligt"); vloer.classList.remove(klas); tel.classList.remove("schudt");
+  setTimeout(() => s === show && tafel3d.stop(), 260);
+};
+const deelt = () => speelAf("deelt", async (nog) => {
+  tel.classList.add("schudt");
+  const z = vloer.querySelector(".zeg"), t = z.textContent, zegt = (x) => { if (nog()) { z.textContent = x; vloei(z); } };
+  const k = [setTimeout(zegt, 900, "Niet meekijken."), setTimeout(zegt, 2250, "Deze zijn voor jullie.")];
+  z.textContent = "Eerst even schudden.";
+  try { await tafel3d.deel(); } finally { k.forEach(clearTimeout); if (z.isConnected) z.textContent = t; }
+});
+const geeft = () => speelAf("geeft", () => tafel3d.geef());
+/* Na Klaar gaan de kaarten eerst terug op de stapel; pas daarna komt het volgende scherm. */
+const raapt = async () => {
+  dek = true; const s = ++show; vorig.show = true;
+  vloer.classList.remove("ligt"); vloer.classList.add("deelt"); vloer.querySelector(".zeg").textContent = "Ik zoek de goede kaart erbij.";
+  try { await tafel3d.raap(); } catch { /* dan zonder */ }
+  if (s !== show) return;
+  dek = false; vorig.show = false; teken_alles();
+  if (V?.st !== "half") tafel3d.stop();
+};
+tel.addEventListener("pointerdown", () => { if (tel.classList.contains("schudt")) tafel3d?.sla(); });
+
+/* ---------- Samen vasthouden, voor ronde 4 ----------
+   Elke telefoon meldt een paar keer per seconde dat er een vinger op de kaart ligt. De server beslist wanneer ze het samen lang genoeg deden. */
+const VOL = 2.1;
+let H = null;
+const houdStart = () => {
+  if (H) return;
+  const k = vloer.querySelector(".samenkaart"), z = vloer.querySelector(".zeg"), mij = V.ik === "n" ? 0 : 1, S = { vol: [0, 0], golf: [0, 0], druk: [0, 0], klaar: 0, open: 0, t: 0 };
+  const h = H = { k, ik: false, ander: V.ander, los: false, af: 0, sinds: Date.now(), raf: 0, klok: 0, gl: null };
+  import(`./samen3d/houd.js?v=${VERSIE}`).then((m) => { if (H !== h) return; h.gl = m.maakHoud(k.querySelector("canvas"), 34); h.gl?.maat(); if (!h.gl) k.classList.add("plat"); }).catch(() => k.classList.add("plat"));
+  const woord = () => h.af ? "Goed. Dan deel ik." : h.ik && h.ander ? "Niet loslaten." : h.ik ? `Nu ${V.namen[mij ? "n" : "d"]} nog.` : h.ander ? `${V.namen[mij ? "n" : "d"]} is er al.` : S.vol[0] + S.vol[1] > .25 ? "Samen, anders telt het niet." : HOUDT;
+  let v = 0, w = HOUDT;
+  const lus = (q) => {
+    if (H !== h) return;
+    const d = Math.min(.05, (q - v) / 1000 || 0); v = q; S.t += d * (kalm.matches ? .1 : 1);
+    [0, 1].forEach((i) => {
+      const aan = h.af || (i === mij ? h.ik : h.ander), was = S.vol[i];
+      S.vol[i] = Math.min(1, Math.max(0, was + (aan ? d / (h.af ? .5 : VOL) : -d / 1.1)));
+      S.druk[i] += ((aan ? 1 : 0) - S.druk[i]) * Math.min(1, d * 9);
+      S.golf[i] += ((was === S.vol[i] ? .12 : aan ? .45 : 1) - S.golf[i]) * Math.min(1, d * 4);
+    });
+    if (h.af) { const e = (q - h.af) / 1000; S.klaar = Math.min(1, e / .4); S.open = e < .35 ? 0 : 1 - (1 - Math.min(1, (e - .35) / .9)) ** 3; }
+    k.style.setProperty("--l", `${S.vol[0] * 100}%`); k.style.setProperty("--r", `${S.vol[1] * 100}%`);
+    h.gl?.teken(S);
+    if (woord() !== w) { w = woord(); z.textContent = w; vloei(z); }
+    h.raf = requestAnimationFrame(lus);
+  };
+  h.raf = requestAnimationFrame(lus);
+  houdMeld();
+};
+const houdStop = () => { if (!H) return; cancelAnimationFrame(H.raf); clearTimeout(H.klok); H.gl?.weg(); H = null; };
+/* Eén verzoek tegelijk. Een vinger die net neerkomt of loslaat, gaat zodra het vorige antwoord er is. */
+const houdMeld = async () => {
+  const h = H; if (!h || h.af || h.bezig || document.hidden) return;
+  clearTimeout(h.klok); h.bezig = true;
+  const ik = h.ik, id = tafel.id, sleutel = { id, token: tafel.token }, r = await api(ik || h.los ? "doe" : "kijk", ik || h.los ? { ...sleutel, sid: V.sid, actie: "houd", x: ik } : sleutel);
+  h.bezig = false;
+  if (H !== h || tafel?.id !== id) return;
+  if (r.ok) h.los = false;
+  if (!bezig) klaar(r);
+  if (H !== h || h.af) return;
+  if (V.st === "houd") h.ander = !!V.ander && r.ok;
+  if (ik || h.ander) h.sinds = Date.now();
+  const stilte = Date.now() - h.sinds;
+  h.klok = setTimeout(houdMeld, h.ik !== ik || h.los ? 0 : h.ik || h.ander ? 400 : stilte < 9e4 ? 900 : 4000);
+};
+const houd = (aan) => { if (!H || H.af || H.ik === aan) return; H.ik = aan; if (!aan) H.los = true; else navigator.vibrate?.(8); H.sinds = Date.now(); houdMeld(); };
+/* Vol: het slot draait open, het licht komt eruit, en dan pas de kaarten. */
+const gaatOpen = () => {
+  const h = H; h.af = performance.now(); h.k.classList.add("af"); navigator.vibrate?.([18, 60, 30]);
+  setTimeout(() => { if (H === h) h.k.classList.add("weg"); }, kalm.matches ? 500 : 1650);
+  setTimeout(() => { if (H !== h) return; houdStop(); teken_alles(); }, kalm.matches ? 600 : 2050);
+};
+
 const teken_alles = () => {
+  /* Een stuk dat nog loopt, mag uitspelen; pauze en stoppen gaan altijd voor. */
+  if (H && scherm === "spel" && V?.st === "plekken" && !V.pauze && !V.klaar) { if (!H.af) gaatOpen(); return; }
+  if (dek && scherm === "spel" && V && !V.pauze && (V.st === "plekken" && V.klaar || V.st === "half" || V.st === "op")) return;
   const st = scherm === "spel" ? V?.st : scherm, donker = !!V && !V.pauze && scherm === "spel" && (st === "gestopt" || st === "donker" && !(V.ochtend && V.opties.length > 1)), foto = st === "donker" && V.ochtend ? "romy" : FOTO[st] || "romy-kaart";
   if (tel.dataset.foto !== foto) { tel.dataset.foto = foto; $(".ruimte").src = `images/avond/${foto}-ruimte.webp`; $(".lijf").src = `images/avond/${foto}-lijf.webp`; }
   tel.classList.toggle("donker", donker); tel.dataset.st = V?.pauze ? "pauze" : st || ""; tel.dataset.ik = V?.ik || ""; tel.dataset.hoe = hoe ? 1 : "";
@@ -88,11 +181,23 @@ const teken_alles = () => {
   $("#pauze").hidden = !speelt || V.pauze; $(".merk").hidden = speelt;
   const nieuw = inhoud();
   if (nieuw === html) return;
+  const was = vorig, nu = scherm === "spel" && V && !V.pauze ? V : null;
+  if (nu && ["houd", "plekken", "half"].includes(nu.st) && !kalm.matches && !voorbeeld) haal();
+  const mag3d = tafel3d && was && nu && !kalm.matches && !voorbeeld && !document.hidden;
+  if (mag3d && was.st === "plekken" && !was.klaar && nu.st === "plekken" && nu.klaar && !was.show) { vorig = { ...was, klaar: true }; raapt(); return; }
+  const zelfdeStap = was && nu && was.sid === nu.sid && was.st === nu.st && was.klaar === nu.klaar;
+  if (!zelfdeStap) stopShow();
+  houdStop();
   const zelfde = html.includes('class="plekken"') && nieuw.includes('class="plekken"');
   html = nieuw; vloer.classList.toggle("rustig", zelfde);
   const hoog = vloer.querySelector(".plekken")?.scrollTop || 0;
   vloer.innerHTML = html;
   if (zelfde) vloer.querySelector(".plekken").scrollTop = hoog;
+  if (!zelfdeStap) vloer.classList.remove("ligt", "deelt", "geeft");
+  vorig = nu && { st: nu.st, sid: nu.sid, klaar: nu.klaar, id: nu.id, show: zelfdeStap && was.show };
+  if (nu?.st === "houd") houdStart();
+  if (mag3d && nu.st === "plekken" && !nu.klaar && was.st !== "plekken") deelt();
+  if (mag3d && nu.st === "half" && !nu.klaar && !hoe && (was.st !== "half" || was.id !== nu.id)) geeft();
   const w = vloer.querySelector(".brandt"); if (w) { w.style.setProperty("--duur", `${V.duur}s`); w.firstChild.style.animationDelay = `${(kaarsTot - Date.now()) / 1000 - V.duur}s`; }
 };
 
@@ -112,7 +217,7 @@ const neem = (z) => {
 };
 const klaar = (r) => { bezig = false; net(r.error === "offline"); if (r.ok && r.zie) neem(r.zie); else if (r.error === "weg") weg(r.message); teken_alles(); };
 const kijk = async () => {
-  if (!tafel || scherm !== "spel" || bezig || document.hidden) return;
+  if (!tafel || scherm !== "spel" || bezig || H || document.hidden) return;
   const id = tafel.id, r = await api("kijk", { id, token: tafel.token, rev: V?.rev ?? null });
   if (tafel?.id === id && !bezig) klaar(r);
 };
@@ -130,7 +235,7 @@ const tik = async () => {
   const stilte = Date.now() - laatst;
   klok = setTimeout(tik, V && (V.st === "gestopt" || V.st === "donker" && !(V.gekozen && V.uitslag === undefined)) ? 30000 : stilte < 9e4 ? 1500 : stilte < 6e5 ? 4000 : 15000);
 };
-const wakker = () => { if (document.hidden) return; laatst = Date.now(); clearTimeout(klok); tik(); };
+const wakker = () => { if (document.hidden) { houd(false); return; } houdMeld(); laatst = Date.now(); clearTimeout(klok); tik(); };
 document.addEventListener("visibilitychange", wakker);
 
 /* ---------- Knoppen ---------- */
@@ -175,18 +280,24 @@ vloer.addEventListener("submit", async (e) => {
 /* De kaart is open zolang je hem vasthoudt. */
 const draai = (k, aan) => { k.classList.toggle("open", aan); if (aan) { const b = vloer.querySelector("[data-na-lezen]"); b.disabled = false; b.classList.replace("hout", "goud"); k.setAttribute("aria-label", k.querySelector(".papier").textContent); } };
 const dicht = () => vloer.querySelectorAll(".kaart.open").forEach((k) => draai(k, false));
-vloer.addEventListener("pointerdown", (e) => { const k = e.target.closest(".kaart"); if (k) draai(k, true); });
-for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, dicht);
-vloer.addEventListener("contextmenu", (e) => e.target.closest(".kaart") && e.preventDefault());
-vloer.addEventListener("keydown", (e) => { const k = e.target.closest(".kaart"); if (k && (e.key === " " || e.key === "Enter")) { e.preventDefault(); draai(k, true); } });
-vloer.addEventListener("keyup", dicht);
+vloer.addEventListener("pointerdown", (e) => { const k = e.target.closest(".kaart"); if (k) draai(k, true); if (e.target.closest(".samenkaart") && !e.button) houd(true); });
+/* Lang indrukken mag op een iPhone geen menu of vergrootglas openen. */
+vloer.addEventListener("touchstart", (e) => { if (e.target.closest(".samenkaart")) e.preventDefault(); }, { passive: false });
+/* Een schermlezer kan niet vasthouden: daar is tikken vasthouden, en nog eens tikken loslaten. */
+vloer.addEventListener("click", (e) => { if (e.detail === 0 && e.target.closest(".samenkaart")) houd(!H?.ik); });
+for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, () => { dicht(); houd(false); });
+vloer.addEventListener("contextmenu", (e) => e.target.closest(".kaart,.samenkaart") && e.preventDefault());
+vloer.addEventListener("keydown", (e) => { const k = e.target.closest(".kaart"); if (k && (e.key === " " || e.key === "Enter")) { e.preventDefault(); draai(k, true); }
+  if (e.target.closest(".samenkaart") && (e.key === " " || e.key === "Enter")) { e.preventDefault(); if (!e.repeat) houd(true); } });
+vloer.addEventListener("keyup", (e) => { dicht(); if (e.target.closest(".samenkaart") && (e.key === " " || e.key === "Enter")) { e.preventDefault(); houd(false); } });
+addEventListener("resize", () => H?.gl?.maat());
 
 /* Een nieuwe uitnodiging gaat voor een oude avond. */
 const start = () => { if (uitnodiging()) { scherm = "kom"; fout = ""; } else if (tafel) scherm = "spel"; teken_alles(); };
 addEventListener("hashchange", start);
 addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 /* Het voorbeeld op kaarten.html: dezelfde schermen, maar zonder server en met de kaart open. */
-if (location.hash === "#voorbeeld" && parent !== window) {
+if (voorbeeld) {
   document.body.classList.add("voorbeeld"); tel.inert = true;
   window.LAS_VOORBEELD = (v, uitleg) => { V = v; hoe = uitleg; scherm = "spel"; teken_alles(); vloer.querySelector(".kaart")?.classList.add("open"); };
   parent.postMessage("las-voorbeeld", location.origin);
