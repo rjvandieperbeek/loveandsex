@@ -68,6 +68,9 @@ check('cookie is afgeschermd', preg_match('/secure.*httponly.*samesite=lax/i', $
 check('link werkt maar een keer', $a->post('confirm', ['token' => $token])['status'] === 410);
 check('sessie werkt', $a->post('me')['ik']['mail'] === 'a@voorbeeld.nl');
 
+check('tellen: onbekende stap geweigerd', $a->post('tel', ['stap' => 'betaald', 'wat' => 'vonken'])['status'] === 400 && $a->post('tel', ['stap' => 'prijs', 'wat' => 'avond'])['ok']);
+check('cijfers alleen achter het slot', $a->post('cijfers')['status'] === 403);
+
 $c = new Browser($base);
 $again = $c->post('register', $new('a@voorbeeld.nl', ['naam' => 'Indringer', 'pass' => 'gestolen sleutel']));
 $m = mails();

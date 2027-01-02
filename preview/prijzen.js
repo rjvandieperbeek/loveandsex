@@ -30,6 +30,7 @@
   const sparksFor = (n) => Math.floor(n * (n >= 20 ? 25 : n >= 10 ? 20 : 15));
   /* Onthoudt de keuze in deze browser en gaat naar de kassa. Zonder sleutel maak je die eerst. */
   const toTill = ({ who, pack, own }) => {
+    window.LAS_TEL?.("gekozen");
     try { sessionStorage.setItem("las-kassa", JSON.stringify(own ? { wie: who, bedrag: own.price } : { wie: who, pakket: pack })); } catch { /* opslag uit */ }
     location.href = window.LAS.signedIn ? "kassa.html" : "account.html#registreren";
   };

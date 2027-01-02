@@ -149,6 +149,7 @@ window.BRIEF = (() => {
 
   const kies = () => {
     const { PACKS, euro } = window.LAS_PRICES, k = el("div", "keus"), h = kop(`Steek je vonken aan en ${o.hij} antwoordt`);
+    window.LAS_TEL?.("prijs");
     const naar = knop("goud", "", async () => { if (await o.akkoord()) o.kassa(pakket, o.zin); }), zet = () => { naar.textContent = `Steek ${PACKS[pakket].n} vonken aan`; };
     k.setAttribute("role", "radiogroup"); k.setAttribute("aria-label", "Hoeveel vonken wil je?");
     PACKS.forEach((p, i) => {

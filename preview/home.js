@@ -46,4 +46,5 @@ const zet=m=>{const l=PR.PACKS.map((p,i)=>({...p,i})).filter(p=>!!p.monthly===m)
   const k=$$('.plaat',platen),op=i=>k.forEach((e,q)=>{e.classList.toggle('op',q===i);$('.raam',e).setAttribute('aria-expanded',q===i)});k.forEach((e,i)=>{$('.raam',e).onclick=()=>op(i);$('.goud',e).onclick=b=>PR.toTill({pack:+b.currentTarget.dataset.i})});meet();op(m?0:1);
   $('.voetje').textContent=m?'Loopt elke maand door tot je opzegt. Dat kan altijd in je account.':'Je betaalt één keer. Er loopt niets door.';$$('.schakel button').forEach((b,i)=>b.setAttribute('aria-pressed',!!i===m))};
 $$('.schakel button').forEach((b,i)=>b.onclick=()=>zet(!!i));addEventListener('resize',meet);zet(false);
+new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();window.LAS_TEL?.('prijs')}},{threshold:.4}).observe(platen);
 }

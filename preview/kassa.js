@@ -83,7 +83,7 @@ window.LAS_KASSA = (() => {
           <div class="venster"></div>
           <label class="akkoord"><input type="checkbox" id="kassa-akkoord"><span>${o.avond ? "Zet onze avond meteen klaar. Ik weet dat ik hem daarna niet meer kan teruggeven." : "Zet mijn vonken meteen klaar. Ik weet dat ik ze daarna niet meer kan teruggeven."}${o.monthly ? ` Er gaat elke maand ${euro(o.price)} af tot ik opzeg, en dat kan altijd in mijn account.` : ""}</span></label>
           <div class="voet"><p class="melding" role="alert"></p><button class="btn gold betaal koud">Betaal ${euro(o.price)}${per}</button></div>
-          <p class="klein">${o.rest ? `${o.rest} ` : ""}Je betaling loopt via Stripe. Wij zien je kaart- en bankgegevens niet.</p>
+          <p class="klein">Je betaling loopt via Stripe. Wij zien je kaart- en bankgegevens niet. <span class="rest">${o.rest || ""}</span></p>
         </form>
         <div class="dank" hidden>
           ${o.avond ? "" : '<p class="teller" aria-hidden="true">0</p>'}

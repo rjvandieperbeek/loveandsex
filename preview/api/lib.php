@@ -12,6 +12,7 @@ const TERMS = '2026-12-24';
 const OPENING_WACHT = 7 * 86400; /* zo lang kun je een inschrijving bevestigen */
 const TABLE = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
 const WEET_TIJD = 365 * 86400; /* wat een personage van je weet, wissen we na een jaar vanzelf */
+const TEL_DAGEN = 400; /* zo lang bewaren we de tellingen van tellen.php */
 const WEKEN = 12; /* zo veel weken laten we zien; wat ouder is, verdwijnt */
 const COMPANIONS = ['sophie', 'romy', 'malik', 'amara', 'ravi', 'yuna', 'mateo', 'samira'];
 const MOODS = ['verras', 'rust', 'spanning', 'lachen'];
@@ -129,7 +130,7 @@ function db(): PDO
 function schema(PDO $db): void
 {
     if ($db->query("SHOW TABLES LIKE 'las_meta'")->fetch()) {
-        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 11) {
+        if ((int) $db->query('SELECT MAX(version) FROM las_meta')->fetchColumn() < 12) {
             upgrade($db);
         }
         return;
@@ -170,6 +171,7 @@ function schema(PDO $db): void
    Versie 7: Avond voor drie (samen.php): de lopende avonden, welke avond iemand heeft gekocht, en de knop voor ronde 4.
    Versie 8: de kaarten die de eigenaar zelf maakt (kaartenbeheer.php).
    Versie 11: wat een personage de volgende avond nog mag weten (weet.php). weet_uit: vraag er niet meer naar.
+   Versie 12: tellingen per stap naar de kassa (tellen.php), en of iemand het maximum per maand zelf koos (pay_max_at).
    Versie 9: berichten per week, voor de balkjes bij Ontmoetingen. weken_at is de toestemming daarvoor; wie alleen de oude telling aanzette, wordt niet per week geteld. */
 function upgrade(PDO $db): void
 {
@@ -235,7 +237,12 @@ function upgrade(PDO $db): void
         user_id INT UNSIGNED NOT NULL, companion VARCHAR(16) NOT NULL, groep VARCHAR(16) NOT NULL, zin VARCHAR(32) NOT NULL, consent VARCHAR(16) NOT NULL,
         at BIGINT NOT NULL, gezien TINYINT NOT NULL DEFAULT 0, PRIMARY KEY (user_id, companion, groep), INDEX (at),
         FOREIGN KEY (user_id) REFERENCES las_users(id) ON DELETE CASCADE)' . TABLE);
-    $db->exec('INSERT INTO las_meta (version) VALUES (11)');
+    $db->exec('CREATE TABLE IF NOT EXISTS las_tel (
+        dag DATE NOT NULL, test TINYINT NOT NULL, wat VARCHAR(8) NOT NULL, stap VARCHAR(12) NOT NULL, n INT UNSIGNED NOT NULL, PRIMARY KEY (dag, test, wat, stap))' . TABLE);
+    $columns('las_users', ['pay_max_at BIGINT NULL']);
+    /* Wie al iets anders dan de standaard had, koos dat zelf. */
+    $db->exec('UPDATE las_users SET pay_max_at = created_at WHERE pay_max <> 30 AND pay_max_at IS NULL');
+    $db->exec('INSERT INTO las_meta (version) VALUES (12)');
 }
 
 function run(string $sql, array $values = []): PDOStatement
@@ -350,7 +357,7 @@ function pass_hash(string $pass): string
 /* Even traag bij een onbekend adres, zodat het tempo niet verraadt of iemand een account heeft. */
 function pass_ok(string $pass, ?string $hash): bool
 {
-    if ($hash === null) {
+    if ($hash === null || $hash === '') { /* leeg: een account zonder wachtwoord, zie register() */
         pass_hash($pass);
         return false;
     }
@@ -397,6 +404,7 @@ function clean_up(): void
     run('DELETE FROM las_dozen WHERE op < ?', [$now - 365 * 86400]);
     run('DELETE FROM las_weken WHERE week < ?', [monday(WEKEN - 1)]);
     run('DELETE FROM las_weet WHERE at < ?', [$now - WEET_TIJD]);
+    run('DELETE FROM las_tel WHERE dag < ?', [gmdate('Y-m-d', $now - TEL_DAGEN * 86400)]);
     run('DELETE FROM las_opening WHERE confirmed_at IS NULL AND asked_at < ?', [$now - OPENING_WACHT]);
 }
 

@@ -62,6 +62,25 @@ preg_match_all('/name: "[^"]+", n: (\d+), price: ([\d.]+)(, tip: true)?(, monthl
 preg_match('/const PAKKETTEN = (.*);/', file_get_contents(__DIR__ . '/../../preview/api/betalen.php'), $p);
 check('pakketten gelijk', array_map(fn ($x) => [(int) $x[1], (int) round($x[2] * 100), ($x[4] ?? '') !== ''], $m) === json_decode($p[1]), $m);
 
+echo "\nKopen zonder naam en wachtwoord\n";
+member('vast@voorbeeld.nl');
+$last = function () { $m = mails(); return end($m)[2]; };
+$key = fn (string $kind) => preg_match("/#$kind=(\w+)/", $last(), $x) ? $x[1] : '';
+$k = new Browser($base); $buy = ['koper' => true, 'deur' => 'sophie', 'mail' => 'koper@voorbeeld.nl', 'geboren' => ['dag' => 3, 'maand' => 4, 'jaar' => 1990], 'akkoord' => true, 'koop' => 'p1'];
+check('koper: ook dan 18+ en akkoord', $k->post('register', ['akkoord' => false] + $buy)['field'] === 'akkoord' && $k->post('register', ['geboren' => null] + $buy)['field'] === 'geboren');
+check('koper: aangevraagd', $k->post('register', $buy) === ['status' => 200, 'ok' => true]);
+check('koper: aankoop in de link', preg_match('/#bevestig=\w+\.p1\b/', $last()) === 1);
+check('koper: zonder wachtwoord niet in te loggen', $k->post('login', ['mail' => 'koper@voorbeeld.nl', 'pass' => ''])['error'] === 'pass');
+$o = new Browser($base); $r = $o->post('confirm', ['token' => $key('bevestig'), 'koop' => 'p1']);
+check('koper: andere browser, zonder wachtwoord binnen', ($r['ok'] ?? false) && $r['ik']['naam'] === '' && $r['ik']['wachtwoord'] === false);
+check('koper: wachtwoord wijzigen kan niet zomaar', $o->post('password', ['pass' => '', 'nieuw' => 'avond aan zee'])['error'] === 'geen_pass');
+check('koper: nog een keer geeft hetzelfde antwoord', $k->post('register', $buy) === ['status' => 200, 'ok' => true]);
+check('koper: dan een inloglink met de aankoop', preg_match('/#inloglink=\w+\.p1\b/', $last()) === 1 && ($k->post('linklogin', ['token' => $key('inloglink')])['ok'] ?? false));
+check('koper: wissen met e-mailadres', $o->post('delete', ['mail' => 'ander@voorbeeld.nl'])['error'] === 'mail' && $o->post('delete', ['mail' => 'koper@voorbeeld.nl'])['ok'] && $k->post('me')['status'] === 401);
+check('koper: bestaand wachtwoord blijft werken', $k->post('register', ['mail' => 'vast@voorbeeld.nl'] + $buy)['ok'] && $o->post('login', ['mail' => 'vast@voorbeeld.nl', 'pass' => 'avond aan zee'])['ok']);
+$pdo->exec('DELETE FROM las_attempts');
+$pdo->exec('DELETE FROM las_tel');
+
 echo "\nZonder sleutels\n";
 $a = member('a@voorbeeld.nl');
 $r = $a->post('koop', ['pakket' => 1]);
@@ -104,14 +123,17 @@ check('uitgaven bijgehouden', $r['ik']['betalen']['uitgegeven'] === 999);
 check('overzicht toont het bedrag van de testbetaling', ($k = $r['ik']['overzicht'][0])['aantal'] === 200 && $k['betaald'] === ['centen' => 999, 'maand' => false, 'test' => true] && !isset($k['ref']), $k);
 
 echo "\nMaximum\n";
-check('boven het eigen maximum', $a->post('koop', ['bedrag' => 21])['error'] === 'maximum' && ($a->post('koop', ['bedrag' => 20])['ok'] ?? false));
-check('maximum aanpassen', $a->post('maximum', ['maximum' => 45])['status'] === 400 && $a->post('maximum', ['maximum' => 60])['ik']['betalen']['maximum'] === 60);
+check('boven onze standaardgrens: niet "zelf gekozen"', ($r = $a->post('koop', ['bedrag' => 21]))['error'] === 'maximum' && str_contains($r['message'], 'standaard') && $a->post('me')['ik']['betalen']['gekozen'] === false && ($a->post('koop', ['bedrag' => 20])['ok'] ?? false));
+check('maximum aanpassen', $a->post('maximum', ['maximum' => 45])['status'] === 400 && $a->post('maximum', ['maximum' => 60])['ik']['betalen'] === ['kassa' => 'test', 'maximum' => 60, 'gekozen' => true, 'uitgegeven' => 999, 'abo' => null]);
+check('boven het zelf gekozen maximum', str_contains($a->post('koop', ['bedrag' => 75])['message'], 'zelf koos'));
 $r1 = $a->post('koop', ['bedrag' => 50]); $r2 = $a->post('koop', ['bedrag' => 50]);
 check('eigen bedrag: 25 vonken per euro', (int) $one("SELECT credits FROM las_orders WHERE nr = '{$r1['nr']}'") === 1250);
 $a->post('akkoord', ['nr' => $r1['nr'], 'akkoord' => true]); $pay($r1['nr']);
 check('niet teruggekomen naar de site: vonken komen er toch bij', $a->post('me')['ik']['credits'] === 1450);
 check('tweede venster stopt bij het maximum', $a->post('akkoord', ['nr' => $r2['nr'], 'akkoord' => true])['error'] === 'maximum');
 
+$tel = $pdo->query("SELECT stap, n FROM las_tel WHERE wat = 'vonken' AND test = 1")->fetchAll(PDO::FETCH_KEY_PAIR);
+check('stappen geteld: betaald één keer per bestelling', $tel['betaald'] === 2 && $tel['betaalknop'] === 2 && $tel['grens'] === 3 && $tel['kassa'] >= 2, $tel);
 echo "\nPer maand\n";
 $r = $b->post('koop', ['pakket' => 3]); $other = $b->post('koop', ['pakket' => 3]);
 $b->post('akkoord', ['nr' => $r['nr'], 'akkoord' => true]); $pay($r['nr']);

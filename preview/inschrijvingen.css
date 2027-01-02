@@ -16,3 +16,8 @@
   .lijst td[data-kop]{color:var(--soft)}.lijst td[data-kop]::before{content:attr(data-kop) ": "}
 }
 .knop4{margin-top:64px;padding-top:28px;border-top:1px solid rgba(224,187,126,.22)}.knop4 h2{font-size:1.9rem}.knop4 p{display:flex;align-items:center;gap:18px;margin-top:14px}
+/* Cijfers: de stappen naar de kassa */
+.kies{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 14px}.kies button{min-height:44px;padding:0 17px;border:1px solid rgba(224,187,126,.35);border-radius:22px;background:none;color:inherit;font:inherit;cursor:pointer}.kies [aria-pressed=true]{border-color:#efc983;background:rgba(236,200,138,.13);color:#ffe2ad}
+#cijfers section{max-width:820px;margin:44px 0}#cijfers h2{font-size:1.9rem}.lek{margin:10px 0 0;font-size:1.1rem;color:#ffe2ad}
+.trap{list-style:none;margin:20px 0 0;padding:0}.trap li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:12px 0;border-top:1px solid rgba(224,187,126,.22)}.trap b{text-align:right;font-variant-numeric:tabular-nums}.trap small{color:var(--soft);font-size:.95rem}.trap small:last-of-type{text-align:right}
+.trap i{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(224,187,126,.14);overflow:hidden}.trap i::before{content:"";display:block;width:var(--b);height:100%;border-radius:3px;background:#efc983}

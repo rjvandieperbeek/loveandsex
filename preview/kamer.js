@@ -454,6 +454,7 @@ const brief = (betaald = live() && credits > 0) => {
     kassa: (pakket, zin) => {
       const { lijst, bezig, antw, ...avond } = s; BRIEF.bewaar({ wie: id, zin, avond });
       try { sessionStorage.setItem("las-kassa", JSON.stringify({ wie: id, pakket, brief: true })); } catch { /* opslag uit */ }
+      window.LAS_TEL?.("gekozen");
       location.href = "kassa.html";
     },
     geef: async (zin, voorbeeld) => {
