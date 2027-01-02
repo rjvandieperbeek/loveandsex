@@ -18,7 +18,7 @@ header('X-Robots-Tag: noindex');
 /* De code staat achter een #, zodat hij niet in serverlogboeken komt. */
 function list_link(string $what, string $code): string
 {
-    return (config()['public_url'] ?? 'https://loveandsex.nl/') . "inschrijven/#$what=$code";
+    return public_url("inschrijven/#$what=$code");
 }
 
 /* Het antwoord is altijd hetzelfde, ook als het adres al op de lijst staat. */
@@ -36,15 +36,9 @@ function sign_up(array $in): never
         [$mail, token(), TOESTEMMING, time()]
     );
     $row = run('SELECT code, confirmed_at FROM las_opening WHERE email = ?', [$mail])->fetch();
-    $leave = "Toch liever niet? Hier haal je je adres van de lijst:\n" . list_link('uitschrijven', $row['code']);
-    $text = $row['confirmed_at'] === null
-        ? "Hoi,\n\nJe hebt dit adres ingevuld op LoveAndSex.nl. Bevestig met deze link dat we je één keer mogen mailen, op de dag dat we opengaan:\n"
-            . list_link('bevestigen', $row['code']) . "\n\nDe link werkt zeven dagen. Bevestig je niet, dan wissen we je adres.\n\n"
-            . "Heb jij dit niet ingevuld? Dan hoef je niets te doen.\n\n$leave"
-        : "Hoi,\n\nJe hebt dit adres nog een keer ingevuld op LoveAndSex.nl. Je stond al op de lijst, dus je hoeft niets te doen. Je krijgt één mail als we opengaan.\n\n$leave";
-    $subject = $row['confirmed_at'] === null ? 'Je inschrijving bevestigen' : 'Je inschrijving staat al klaar';
+    $mailing = list_mail($row['confirmed_at'] !== null, list_link('bevestigen', $row['code']), list_link('uitschrijven', $row['code']));
     /* Hier versturen we eerst en antwoorden we daarna: lukt het niet, dan moet iemand dat weten. Elk adres krijgt een mail, dus het tempo verraadt niets. */
-    if (!send_mail($mail, $subject, "$text\n\nLoveAndSex.nl\ninfo@loveandsex.nl", 'LoveAndSex.nl')) {
+    if (!send_mail($mail, $mailing)) {
         throw new Refused(503, 'mail', 'De mail versturen lukt nu even niet. Probeer het later nog eens.');
     }
     answer(['ok' => true]);

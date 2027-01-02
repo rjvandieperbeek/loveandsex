@@ -1,0 +1,4 @@
+# Een mailprogramma laadt deze letters vanaf een ander adres. Zonder deze regel weigert het ze.
+<IfModule mod_headers.c>
+Header set Access-Control-Allow-Origin "*"
+</IfModule>

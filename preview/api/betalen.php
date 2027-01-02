@@ -154,12 +154,10 @@ function settle_order(array $order): string
         add_bought($user, (int) $order['credits'], "stripe:{$order['ref']}", (bool) $order['test']);
     }
     if (run("UPDATE las_orders SET state = 'betaald', paid_at = ? WHERE nr = ? AND state = 'open'", [time(), $order['nr']])->rowCount()) {
-        $email = run('SELECT email FROM las_users WHERE id = ?', [$user])->fetchColumn();
-        $euro = '€ ' . number_format($order['cents'] / 100, 2, ',', '.');
-        send_mail((string) $email, 'Je bestelling', "Hoi,\n\n" . ($order['test'] ? "DIT WAS EEN TEST. Er is geen echt geld afgeschreven.\n\n" : '')
-            . ($evening ? "Je kocht een avond voor $euro. Hij staat in je account, en jullie kunnen hem zo vaak spelen als je wilt.\n\n" : "Je kocht {$order['credits']} vonken voor $euro" . ($order['monthly'] ? ' per maand' : '') . ". Ze staan op je account.\n\n")
-            . ($order['monthly'] ? "Elke maand krijg je nieuwe vonken, tot je opzegt. Opzeggen doe je in je account, bij Vonken:\n" . page_url('dashboard.html#vonken') . "\n\n" : '')
-            . "Je vroeg ons om " . ($evening ? 'de avond meteen klaar te zetten en weet dat je hem' : 'de vonken meteen klaar te zetten en weet dat je ze') . " daarna niet meer kunt teruggeven.\n\nBestelnummer: {$order['nr']}\nVragen? Mail info@loveandsex.nl.\n");
+        $buyer = run('SELECT * FROM las_users WHERE id = ?', [$user])->fetch();
+        if ($buyer) {
+            send_mail($buyer['email'], order_mail($buyer, $order));
+        }
     }
     return 'betaald';
 }

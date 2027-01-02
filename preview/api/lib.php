@@ -2,6 +2,7 @@
 /* Gedeelde onderdelen van de accounts en de inschrijving (/inschrijven): antwoorden, instellingen, database, sessies, limieten en mail.
    De databasegegevens staan NIET hier, maar in private/loveandsex-config.php naast de openbare map. */
 declare(strict_types=1);
+require __DIR__ . '/mails.php';
 
 const COOKIE = 'las_sessie';
 const COOKIE_PENDING = 'las_wacht';
@@ -405,20 +406,27 @@ function link_to(string $hash): string
     return (config()['site_url'] ?? 'https://loveandsex.nl/preview/') . "account.html#$hash";
 }
 
-function send_mail(string $to, string $subject, string $text, string $name = 'LAS'): bool
+/* Een mail uit mails.php: [onderwerp, gewone tekst, HTML]. De gewone tekst gaat altijd mee, voor wie geen HTML wil of kan tonen. */
+function send_mail(string $to, array $mail, string $name = 'LAS'): bool
 {
+    [$subject, $text, $html] = $mail;
     $address = config()['mail_from'] ?? 'noreply@loveandsex.nl';
     /* De naam moet tussen aanhalingstekens: met een punt erin is de afzender anders ongeldig en weigeren mailbedrijven de mail. */
     $from = "\"$name\" <$address>";
     if (isset(config()['mail_file'])) {
-        file_put_contents(config()['mail_file'], json_encode([$to, $subject, $text, $from]) . "\n", FILE_APPEND);
+        file_put_contents(config()['mail_file'], json_encode([$to, $subject, $text, $from, $html]) . "\n", FILE_APPEND);
         return true;
     }
+    $edge = 'las-' . bin2hex(random_bytes(12));
     $headers = [
-        'From' => $from, 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding' => 'base64', 'Auto-Submitted' => 'auto-generated',
+        'From' => $from, 'MIME-Version' => '1.0', 'Content-Type' => "multipart/alternative; boundary=\"$edge\"", 'Auto-Submitted' => 'auto-generated',
     ];
-    if (!@mail($to, mb_encode_mimeheader($subject, 'UTF-8', 'B'), chunk_split(base64_encode($text)), $headers, "-f$address")) {
+    /* De mooiste versie staat achteraan: een mailprogramma kiest de laatste die het kent. */
+    $body = '';
+    foreach (['plain' => $text, 'html' => $html] as $kind => $part) {
+        $body .= "--$edge\r\nContent-Type: text/$kind; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($part)) . "\r\n";
+    }
+    if (!@mail($to, mb_encode_mimeheader($subject, 'UTF-8', 'B'), "$body--$edge--\r\n", $headers, "-f$address")) {
         error_log('LAS mail: versturen mislukt');
         return false;
     }

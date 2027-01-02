@@ -63,6 +63,7 @@ check('oude link vervalt', $a->post('confirm', ['token' => $token])['status'] ==
 $token = key_from('bevestig');
 $in = $a->post('confirm', ['token' => $token]);
 check('bevestigd en binnen', ($in['ik']['naam'] ?? '') === 'Robin' && $in['ik']['credits'] === 0);
+check('daarna één welkomstmail, met naam en knop', count(mails()) === count($m) + 1 && end($GLOBALS['m']) !== ($wm = mails()[count($m)]) && $wm[1] === 'Hij past' && str_contains($wm[2], 'Robin, deze is van jou') && str_contains($wm[4], 'kamer.html#yuna'));
 check('cookie is afgeschermd', preg_match('/secure.*httponly.*samesite=lax/i', $a->set['las_sessie'] ?? '') === 1);
 check('link werkt maar een keer', $a->post('confirm', ['token' => $token])['status'] === 410);
 check('sessie werkt', $a->post('me')['ik']['mail'] === 'a@voorbeeld.nl');

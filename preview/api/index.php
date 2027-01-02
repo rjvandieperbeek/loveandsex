@@ -110,8 +110,7 @@ function purchase(array $in): string
 
 function mail_confirm(string $email, string $token, string $purchase): void
 {
-    send_mail($email, 'Je sleutel ligt klaar', "Hoi,\n\nJe sleutel is klaar. Open deze link om je e-mailadres te bevestigen:\n\n" . link_to("bevestig=$token$purchase")
-        . "\n\nDe link werkt 24 uur. Heb jij dit niet aangevraagd? Dan hoef je niets te doen en verdwijnt de aanvraag vanzelf.\n");
+    send_mail($email, confirm_mail(find_user($email), link_to("bevestig=$token$purchase")));
 }
 
 function register(array $in): never
@@ -150,8 +149,7 @@ function register(array $in): never
     /* Zelfde antwoord bij een bestaand account: alleen de eigenaar van het adres hoort dat, per mail. */
     answer(['ok' => true], 200, fn () => $confirm
         ? mail_confirm($email, $confirm, $purchase)
-        : send_mail($email, 'Je hebt al een sleutel', "Hoi,\n\nMet dit e-mailadres is net geprobeerd een account te maken, maar je hebt er al een. Inloggen doe je hier:\n\n" . link_to("inloggen$purchase")
-            . "\n\nWachtwoord vergeten? Dat kun je daar opnieuw instellen. Was jij dit niet? Dan hoef je niets te doen.\n"));
+        : send_mail($email, known_mail($known, link_to("inloggen$purchase"))));
 }
 
 /* Wie de link opent in een andere browser dan waarin het account is gemaakt, vult ook het wachtwoord in.
@@ -170,12 +168,12 @@ function confirm(array $in): never
     }
     $db = db();
     $db->beginTransaction();
-    run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']]);
+    $first = run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']])->rowCount() === 1;
     run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
     $db->commit();
     cookie(COOKIE_PENDING, '', 1);
     start_session((int) $u['id'], false);
-    answer(['ok' => true, 'ik' => profile($u)]);
+    answer(['ok' => true, 'ik' => profile($u)], 200, $first ? fn () => send_mail($u['email'], welcome_mail($u)) : null);
 }
 
 function login(array $in): never
@@ -222,8 +220,7 @@ function forgot(array $in): never
     limit('mail', $email, 5, 3600);
     $u = find_user($email);
     $token = $u ? make_token((int) $u['id'], 'reset', 3600) : null;
-    answer(['ok' => true], 200, $token ? fn () => send_mail($email, 'Een nieuwe sleutel',
-        "Hoi,\n\nMet deze link kies je een nieuw wachtwoord:\n\n" . link_to("herstel=$token" . purchase($in)) . "\n\nDe link werkt een uur. Heb jij dit niet aangevraagd? Dan verandert er niets.\n") : null);
+    answer(['ok' => true], 200, $token ? fn () => send_mail($email, reset_mail($u, link_to("herstel=$token" . purchase($in)))) : null);
 }
 
 /* Inloggen zonder wachtwoord: een link per mail die een half uur en maar een keer werkt. Het antwoord is altijd hetzelfde, ook bij een onbekend adres. */
@@ -239,8 +236,7 @@ function mail_login(array $in): never
         answer(['ok' => true], 200, fn () => mail_confirm($email, $token, $purchase));
     }
     $token = $u ? make_token((int) $u['id'], 'login', 1800) : null;
-    answer(['ok' => true], 200, $token ? fn () => send_mail($email, 'Je sleutel voor vanavond',
-        "Hoi,\n\nMet deze link log je in zonder wachtwoord:\n\n" . link_to("inloglink=$token$purchase") . "\n\nDe link werkt een half uur en maar een keer. Heb jij dit niet aangevraagd? Dan hoef je niets te doen. Stuur de link niet door: wie hem heeft, kan in je account.\n") : null);
+    answer(['ok' => true], 200, $token ? fn () => send_mail($email, login_mail($u, link_to("inloglink=$token$purchase"))) : null);
 }
 
 /* De link logt pas in na een klik op de knop. Zo maakt een mailprogramma dat links alvast opent hem niet op. */
@@ -265,12 +261,12 @@ function reset_pass(array $in): never
     $db = db();
     $db->beginTransaction();
     run('UPDATE las_users SET pass_hash = ? WHERE id = ?', [$hash, $u['id']]);
-    run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']]);
+    $first = run('UPDATE las_users SET confirmed_at = ?, pending_hash = NULL WHERE id = ? AND confirmed_at IS NULL', [time(), $u['id']])->rowCount() === 1;
     run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
     run('DELETE FROM las_sessions WHERE user_id = ?', [$u['id']]);
     $db->commit();
     start_session((int) $u['id'], false);
-    answer(['ok' => true, 'ik' => profile($u)]);
+    answer(['ok' => true, 'ik' => profile($u)], 200, $first ? fn () => send_mail($u['email'], welcome_mail($u)) : null);
 }
 
 function me(): never
