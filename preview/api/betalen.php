@@ -5,10 +5,11 @@
    en leggen dus ook geen AI-geld in het potje. */
 declare(strict_types=1);
 require __DIR__ . '/stripe.php';
+require __DIR__ . '/tellen.php';
 
 /* Zelfde volgorde, aantallen en bedragen als PACKS in prijzen.js. De test controleert dat. Bedragen in centen. */
 const PAKKETTEN = [[75, 499, false], [200, 999, false], [500, 1999, false], [400, 1499, true], [800, 2999, true]];
-const MAXIMA = [15, 30, 60, 0]; /* euro per maand, door de klant gekozen; 0 = geen */
+const MAXIMA = [15, 30, 60, 100, 0]; /* euro per maand; 0 = geen. Iedereen begint op 30 (pay_max), tot de klant zelf kiest: dan is pay_max_at gevuld */
 
 function page_url(string $page): string
 {
@@ -32,16 +33,19 @@ function pay_info(array $u): array
 {
     $abo = subscription((int) $u['id']);
     return [
-        'kassa' => stripe_aan(), 'maximum' => (int) $u['pay_max'], 'uitgegeven' => spent((int) $u['id']),
+        'kassa' => stripe_aan(), 'maximum' => (int) $u['pay_max'], 'gekozen' => $u['pay_max_at'] !== null, 'uitgegeven' => spent((int) $u['id']),
         'abo' => $abo ? ['pakket' => (int) $abo['pack'], 'stopt' => $abo['ends_at'] === null ? null : (int) $abo['ends_at']] : null,
     ];
 }
 
-function check_max(array $u, int $cents): void
+function check_max(array $u, int $cents, string $what): void
 {
     $max = (int) $u['pay_max'] * 100;
     if ($max && spent((int) $u['id']) + $cents > $max) {
-        throw new Refused(409, 'maximum', 'Dit gaat over het maximum dat je zelf per maand hebt gekozen. Je kunt het aanpassen in je account, bij Vonken.');
+        tel('grens', $what);
+        throw new Refused(409, 'maximum', $u['pay_max_at'] === null
+            ? "Dit gaat over de € {$u['pay_max']} per maand die wij standaard instellen. Je kunt zelf een maximum kiezen in je account, bij Vonken."
+            : "Dit gaat over het maximum van € {$u['pay_max']} per maand dat je zelf koos. Je kunt het aanpassen in je account, bij Vonken.");
     }
 }
 
@@ -71,8 +75,9 @@ function buy(array $in): never
     if ($monthly && subscription((int) $u['id'])) {
         throw new Refused(409, 'abo', 'Je hebt al een maandpakket. Zeg dat eerst op, in je account bij Vonken.');
     }
-    check_max($u, $cents);
+    check_max($u, $cents, $what);
     if (!$mode) {
+        tel('kassa', $what);
         answer(['ok' => true, 'voorbeeld' => true, 'ik' => profile($u)]);
     }
     limit('koop', (string) $u['id'], 30, 3600);
@@ -80,6 +85,10 @@ function buy(array $in): never
     $start = stripe_start($order, $u['email']);
     if (!$start) {
         throw new Refused(502, 'kassa', 'De kassa is even niet bereikbaar. Er is niets afgeschreven. Probeer het zo nog eens.');
+    }
+    /* De kassa opnieuw laden telt niet nog een keer. */
+    if (!run("SELECT 1 FROM las_orders WHERE user_id = ? AND wat = ? AND state = 'open' AND created_at > ?", [$u['id'], $what, time() - 3600])->fetch()) {
+        tel('kassa', $what);
     }
     run("INSERT INTO las_orders (nr, user_id, pack, credits, cents, monthly, provider, ref, test, state, created_at, wat) VALUES (?, ?, ?, ?, ?, ?, 'stripe', ?, ?, 'open', ?, ?)",
         [$order['nr'], $u['id'], $pack, $credits, $cents, (int) $monthly, $start['ref'], (int) ($mode === 'test'), time(), $what]);
@@ -112,7 +121,10 @@ function agree_order(array $in): never
     if ($order['wat'] === 'avond' && owns_evening((int) $u['id'])) {
         throw new Refused(409, 'bezit', 'Deze avond is al van jullie. Je vindt hem in je account.');
     }
-    check_max($u, (int) $order['cents']);
+    check_max($u, (int) $order['cents'], $order['wat']);
+    if ($order['agreed_at'] === null) {
+        tel('betaalknop', $order['wat']);
+    }
     run('UPDATE las_orders SET agreed_at = ? WHERE nr = ?', [time(), $order['nr']]);
     answer(['ok' => true]);
 }
@@ -154,6 +166,7 @@ function settle_order(array $order): string
         add_bought($user, (int) $order['credits'], "stripe:{$order['ref']}", (bool) $order['test']);
     }
     if (run("UPDATE las_orders SET state = 'betaald', paid_at = ? WHERE nr = ? AND state = 'open'", [time(), $order['nr']])->rowCount()) {
+        tel('betaald', $order['wat']);
         $buyer = run('SELECT * FROM las_users WHERE id = ?', [$user])->fetch();
         if ($buyer) {
             send_mail($buyer['email'], order_mail($buyer, $order));
@@ -194,7 +207,7 @@ function set_max(array $in): never
     if (!in_array($in['maximum'] ?? null, MAXIMA, true)) {
         throw new Refused(400, 'input', 'Dit maximum kennen we niet.', 'maximum');
     }
-    run('UPDATE las_users SET pay_max = ? WHERE id = ?', [$in['maximum'], $u['id']]);
+    run('UPDATE las_users SET pay_max = ?, pay_max_at = ? WHERE id = ?', [$in['maximum'], time(), $u['id']]);
     answer(['ok' => true, 'ik' => profile(user())]);
 }
 

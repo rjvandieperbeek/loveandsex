@@ -118,6 +118,7 @@ body[data-v=vonken] .sluier{background:linear-gradient(180deg,rgba(8,2,3,.4),tra
 .vink a{color:var(--goud)}.vink label a{display:inline;min-height:0}.uitleg a{color:var(--goud);text-underline-offset:4px}
 .kop,.poort .paneel,#blad,.klop{transition:opacity .5s}.naar-binnen :is(.kop,.nav,.paneel,.gang,.klop){opacity:0;transition:opacity .4s}.naar-binnen .sluier{background:none!important}
 .goud[aria-busy]{filter:saturate(.7) brightness(.86)}
+@media(max-width:360px){.formulier .goud,form .goud{padding:0 12px;font-size:16px;line-height:1.2;text-align:center}}
 .smaller{max-width:940px}.gelijk{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.hand{margin-top:22px;border-top:1px solid var(--lijn)}.hand+.lijnknop{margin-top:28px}
 .chips#max{margin-top:20px}.abo{margin:16px 0 52px;display:grid;gap:10px;justify-items:start}.smaller h2{margin-top:56px}.smaller h2:first-child{margin-top:0}.smaller .zet{margin-top:48px;border-top:1px solid var(--lijn)}.smaller .lijnknop{margin-top:20px}.kieren{--t:1}.kieren.leeg .kier{flex:1 1 0}
 .kieren+.vlak{margin-top:56px}
@@ -152,3 +153,10 @@ body[data-v=vonken] .sluier{background:linear-gradient(180deg,rgba(8,2,3,.4),tra
 /* Wat Sophie van je weet */
 .weetlijst{list-style:none;margin:20px 0 0;padding:0}.weetlijst li{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;border-bottom:1px solid var(--lijn)}.weetlijst span{font:400 clamp(19px,2vw,24px)/1.3 "Playfair Display",Georgia,serif;color:var(--goud)}.smaller .weetlijst .lijnknop{margin:0;min-height:46px;padding:0 18px;flex:none}#weet .zet{margin-top:0;border-top:0}#weet{scroll-margin-top:80px}
 .weetwie{margin:34px 0 0;font:600 1.02rem/1.3 "DM Sans",system-ui,sans-serif;letter-spacing:0}.weetwie+.weetlijst{margin-top:0}
+
+/* Kopen op één scherm (data-v=koop, zie gang/poort.js) */
+.koopt{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;border-block:1px solid var(--lijn)}.koopt b{color:var(--goud);font-weight:600;white-space:nowrap}
+body[data-v=koop] .paneel h1{font-size:clamp(34px,3.5vw,52px)}body[data-v=koop] .vink{margin-top:-6px}
+@media(max-width:900px){body[data-v=koop] .paneel{gap:12px}body[data-v=koop] .paneel h1{font-size:30px}body[data-v=koop] .poort{padding-top:calc(33svh - 64px)}body[data-v=koop] .koopt{padding:9px 0}}
+@media(max-height:520px) and (min-width:560px) and (max-width:950px){body[data-v=koop] .poort{padding-top:0}}
+.groet a{color:var(--goud);text-underline-offset:4px;display:inline-block;padding:10px 0;pointer-events:auto}

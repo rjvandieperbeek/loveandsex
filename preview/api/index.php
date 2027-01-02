@@ -69,7 +69,7 @@ function overview(int $user): array
 function profile(array $u): array
 {
     return [
-        'naam' => $u['name'], 'mail' => $u['email'], 'avond' => $u['mood'], 'deur' => $u['door'], 'sinds' => (int) $u['created_at'],
+        'naam' => $u['name'], 'mail' => $u['email'], 'avond' => $u['mood'], 'deur' => $u['door'], 'wachtwoord' => $u['pass_hash'] !== '', 'sinds' => (int) $u['created_at'],
         'leeftijd' => $u['age_checked_at'] !== null, 'onthoud' => $u['remember_at'] !== null, 'credits' => balance((int) $u['id']), 'gratis' => balance((int) $u['id'], 'gratis'), 'ai' => ai_info($u), 'betalen' => pay_info($u), 'avonden' => evenings((int) $u['id']),
         'gesprekken' => run('SELECT companion AS id, messages AS berichten, last_at AS laatst FROM las_contacts WHERE user_id = ? ORDER BY last_at DESC', [$u['id']])->fetchAll(),
         'weken_aan' => $u['remember_at'] !== null && $u['weken_at'] !== null,
@@ -93,6 +93,9 @@ function opening_list(): never
 /* Controleert het huidige wachtwoord bij gevoelige acties. */
 function check_pass(array $u, array $in): void
 {
+    if ($u['pass_hash'] === '') {
+        throw new Refused(403, 'geen_pass', 'Je hebt nog geen wachtwoord. Vraag bij Gegevens eerst een link aan om er een te kiezen.', 'pass');
+    }
     $bucket = limit('pass', (string) $u['id'], 10, 900);
     if (!pass_ok(text($in, 'pass'), $u['pass_hash'])) {
         throw new Refused(403, 'pass', 'Dit wachtwoord klopt niet.', 'pass');
@@ -113,14 +116,17 @@ function mail_confirm(string $email, string $token, string $purchase): void
     send_mail($email, confirm_mail(find_user($email), link_to("bevestig=$token$purchase")));
 }
 
+/* Wie iets wil kopen ('koper'), geeft alleen e-mailadres, geboortedatum en akkoord. Een naam, een deur en een wachtwoord kunnen later, in het account.
+   Zo'n account heeft een lege pass_hash: inloggen kan dan alleen met een link per mail. */
 function register(array $in): never
 {
     limit('register', ip(), 10, 3600);
     $email = email($in);
-    $name = name($in);
-    $mood = choice($in, 'avond', MOODS);
+    $buyer = ($in['koper'] ?? false) === true;
+    $name = $buyer ? '' : name($in);
+    $mood = $buyer ? MOODS[0] : choice($in, 'avond', MOODS);
     $door = choice($in, 'deur', COMPANIONS);
-    $pass = new_pass($in, 'pass', $email);
+    $pass = $buyer ? null : new_pass($in, 'pass', $email);
     if (($in['akkoord'] ?? false) !== true) {
         throw new Refused(400, 'input', 'Ga akkoord met de voorwaarden om verder te gaan.', 'akkoord');
     }
@@ -129,7 +135,7 @@ function register(array $in): never
     clean_up();
 
     $purchase = purchase($in);
-    $hash = pass_hash($pass);
+    $hash = $buyer ? '' : pass_hash($pass);
     $pending = token();
     $confirm = null;
     $known = find_user($email);
@@ -146,6 +152,12 @@ function register(array $in): never
         }
     }
     cookie(COOKIE_PENDING, $pending, time() + 86400);
+    tel_koper('aangevraagd', $in);
+    /* Een koper met een account krijgt een inloglink, en staat na de klik ook bij de kassa. */
+    if ($buyer && !$confirm) {
+        $login = make_token((int) $known['id'], 'login', 1800);
+        answer(['ok' => true], 200, fn () => send_mail($email, login_mail($known, link_to("inloglink=$login$purchase"))));
+    }
     /* Zelfde antwoord bij een bestaand account: alleen de eigenaar van het adres hoort dat, per mail. */
     answer(['ok' => true], 200, fn () => $confirm
         ? mail_confirm($email, $confirm, $purchase)
@@ -153,14 +165,15 @@ function register(array $in): never
 }
 
 /* Wie de link opent in een andere browser dan waarin het account is gemaakt, vult ook het wachtwoord in.
-   Zo kan niemand een account op andermans adres laten bevestigen en er daarna zelf in. */
+   Zo kan niemand een account op andermans adres laten bevestigen en er daarna zelf in.
+   Zonder wachtwoord hoeft dat niet: dan kan alleen wie de mail heeft erin. */
 function confirm(array $in): never
 {
     limit('token', ip(), 30, 900);
     $token = text($in, 'token');
     $u = read_token($token, 'confirm');
     $cookie = $_COOKIE[COOKIE_PENDING] ?? '';
-    if (!is_string($cookie) || !$u['pending_hash'] || !hash_equals($u['pending_hash'], hashed($cookie))) {
+    if ($u['pass_hash'] !== '' && (!is_string($cookie) || !$u['pending_hash'] || !hash_equals($u['pending_hash'], hashed($cookie)))) {
         if (text($in, 'pass') === '') {
             answer(['ok' => false, 'error' => 'need_pass', 'message' => 'Vul het wachtwoord in dat je net hebt gekozen.', 'field' => 'pass'], 403);
         }
@@ -172,6 +185,7 @@ function confirm(array $in): never
     run('DELETE FROM las_tokens WHERE user_id = ?', [$u['id']]);
     $db->commit();
     cookie(COOKIE_PENDING, '', 1);
+    tel_koper('bevestigd', $in);
     start_session((int) $u['id'], false);
     answer(['ok' => true, 'ik' => profile($u)], 200, $first ? fn () => send_mail($u['email'], welcome_mail($u)) : null);
 }
@@ -194,6 +208,7 @@ function login(array $in): never
     }
     clean_up();
     start_session((int) $u['id'], ($in['blijf'] ?? false) === true);
+    tel_koper('ingelogd', $in);
     answer(['ok' => true, 'ik' => profile($u)]);
 }
 
@@ -250,6 +265,7 @@ function use_login(array $in): never
     }
     clean_up();
     start_session((int) $u['id'], ($in['blijf'] ?? false) === true);
+    tel_koper('bevestigd', $in);
     answer(['ok' => true, 'ik' => profile($u)]);
 }
 
@@ -266,7 +282,8 @@ function reset_pass(array $in): never
     run('DELETE FROM las_sessions WHERE user_id = ?', [$u['id']]);
     $db->commit();
     start_session((int) $u['id'], false);
-    answer(['ok' => true, 'ik' => profile($u)], 200, $first ? fn () => send_mail($u['email'], welcome_mail($u)) : null);
+    tel_koper('ingelogd', $in);
+    answer(['ok' => true, 'ik' => profile(['pass_hash' => $hash] + $u)], 200, $first ? fn () => send_mail($u['email'], welcome_mail($u)) : null);
 }
 
 function me(): never
@@ -346,7 +363,7 @@ function export(): never
         'vonken' => $p['credits'], 'waarvan_gratis' => $p['gratis'],
         'vonkenoverzicht' => array_map(fn ($c) => ['aantal' => $c['aantal'], 'wat' => $c['wat'], 'op' => $day($c['op'])], $p['overzicht']),
         'avonden_voor_drie' => array_map(fn ($a) => ['met' => $a['wie'], 'hoe' => $a['hoe'], 'sinds' => $day($a['sinds'])], $p['avonden']),
-        'eigen_maximum_per_maand' => (int) $u['pay_max'],
+        'maximum_per_maand' => (int) $u['pay_max'], 'maximum_zelf_gekozen' => $day($u['pay_max_at']),
         'bestellingen' => array_map(fn ($o) => ['nummer' => $o['nr'], 'wat' => $o['wat'], 'vonken' => $o['credits'], 'bedrag_in_centen' => $o['cents'], 'per_maand' => (bool) $o['monthly'], 'test' => (bool) $o['test'], 'betaald' => $day($o['paid_at'])],
             run("SELECT * FROM las_orders WHERE user_id = ? AND state = 'betaald' ORDER BY id", [$u['id']])->fetchAll()),
     ]]);
@@ -355,7 +372,11 @@ function export(): never
 function delete_account(array $in): never
 {
     $u = user(true);
-    check_pass($u, $in);
+    if ($u['pass_hash'] !== '') {
+        check_pass($u, $in);
+    } elseif (email($in) !== $u['email']) {
+        throw new Refused(403, 'mail', 'Dit is niet het e-mailadres van dit account.', 'mail');
+    }
     stop_paying((int) $u['id']);
     run('DELETE FROM las_users WHERE id = ?', [$u['id']]);
     cookie(COOKIE, '', 1);
@@ -382,6 +403,8 @@ try {
         'reset' => reset_pass($in),
         'logout' => logout(),
         'me' => me(),
+        'tel' => tel_pagina($in),
+        'cijfers' => tel_overzicht(),
         'seen' => seen($in),
         'weet' => memory($in),
         'ai' => ai_consent($in),

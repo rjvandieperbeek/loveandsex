@@ -12,7 +12,7 @@
   <meta name="description" content="Maak je eigen sleutel of log in bij LoveAndSex.nl.">
   <link rel="preload" as="font" type="font/woff2" href="fonts/playfair-display-latin-wght-normal.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/dm-sans-latin-wght-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="gang/gang.css?v=1">
+  <link rel="stylesheet" href="gang/gang.css?v=9">
   <link rel="icon" href="images/icoon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="images/icoon-180.png">
 </head>
@@ -25,7 +25,7 @@
   <p class="klop weg-" id="klop" aria-live="polite"></p>
   <button class="greep" id="greep" type="button" aria-label="Duw de deur een stukje open"></button>
   <form class="paneel" id="form" novalidate>
-    <div class="wissel" data-on="in s1 s2 s3"><a href="#inloggen" id="t-in">Inloggen</a><a href="#registreren" id="t-nieuw">Account maken</a></div>
+    <div class="wissel" data-on="in s1 s2 s3 koop"><a href="#inloggen" id="t-in">Inloggen</a><a href="#registreren" id="t-nieuw">Account maken</a></div>
     <p class="stap" id="stap" data-on="s1 s2 s3" hidden></p>
     <h1 id="titel" tabindex="-1">Daar ben je weer</h1>
     <p class="lood" id="lood">Jouw wereld wacht op je.</p>
@@ -33,22 +33,25 @@
     <fieldset class="wie" data-on="s1" hidden><legend>Wie doet er voor je open?</legend><div class="rij" id="wie"></div></fieldset>
     <p class="veld" data-on="s1" hidden><label for="naam">Jouw naam op de sleutel</label><input id="naam" maxlength="16" autocomplete="nickname" autocapitalize="words" placeholder="Een bijnaam mag ook" aria-describedby="f-naam"><span class="fout" id="f-naam"></span></p>
 
-    <fieldset class="cijfers" data-on="s2 leeftijd" hidden><legend class="weg">Je geboortedatum is de code van het slot</legend>
+    <p class="koopt" id="koopt" data-on="koop" hidden></p>
+
+    <fieldset class="cijfers" data-on="s2 leeftijd koop" hidden><legend class="weg">Je geboortedatum is de code van het slot</legend>
       <span><label for="dag">Dag</label><input id="dag" inputmode="numeric" maxlength="2" placeholder="dd" autocomplete="bday-day" aria-describedby="f-geboren"></span>
       <span><label for="maand">Maand</label><input id="maand" inputmode="numeric" maxlength="2" placeholder="mm" autocomplete="bday-month" aria-describedby="f-geboren"></span>
       <span><label for="jaar">Jaar</label><input id="jaar" inputmode="numeric" maxlength="4" placeholder="jjjj" autocomplete="bday-year" aria-describedby="f-geboren"></span>
     </fieldset>
-    <p class="fout" id="f-geboren" role="alert" data-on="s2 leeftijd" hidden></p>
+    <p class="fout" id="f-geboren" role="alert" data-on="s2 leeftijd koop" hidden></p>
 
-    <p class="veld" data-on="in s3 kwijt link"><label for="mail">E-mailadres</label><input id="mail" name="username" type="email" inputmode="email" autocomplete="username" maxlength="190" aria-describedby="f-mail"><span class="fout" id="f-mail"></span></p>
+    <p class="veld" data-on="in s3 kwijt link koop"><label for="mail">E-mailadres</label><input id="mail" name="username" type="email" inputmode="email" autocomplete="username" maxlength="190" aria-describedby="f-mail"><span class="fout" id="f-mail"></span></p>
     <p class="veld" id="v-pass" data-on="in s3 herstel"><label for="pass" id="l-pass">Wachtwoord</label><span class="oog"><input id="pass" name="password" type="password" autocomplete="current-password" maxlength="200" aria-describedby="h-pass f-pass"><button type="button" id="toon" aria-pressed="false" aria-label="Wachtwoord tonen">Toon</button></span><span class="hulp" id="h-pass" data-on="s3 herstel" hidden>Minstens 10 tekens. Een korte zin werkt goed.</span><span class="fout" id="f-pass"></span></p>
     <p class="vink" data-on="in linkin"><label><input type="checkbox" id="blijf"><span>Houd me 30 dagen ingelogd</span></label><a href="#kwijt" data-on="in">Wachtwoord vergeten?</a></p>
-    <p class="vink" data-on="s3" hidden><label><input type="checkbox" id="akkoord" aria-describedby="f-akkoord"><span>Ik ga akkoord met de <a href="voorwaarden.html" target="_blank">voorwaarden</a>. In de <a href="privacy.html" target="_blank">privacyverklaring</a> staat wat we bewaren.</span></label></p>
-    <p class="fout" id="f-akkoord" data-on="s3" hidden></p>
+    <p class="vink" data-on="s3 koop" hidden><label><input type="checkbox" id="akkoord" aria-describedby="f-akkoord"><span>Ik ga akkoord met de <a href="voorwaarden.html" target="_blank">voorwaarden</a>. In de <a href="privacy.html" target="_blank">privacyverklaring</a> staat wat we bewaren.</span></label></p>
+    <p class="fout" id="f-akkoord" data-on="s3 koop" hidden></p>
     <p class="fout" id="f-form" role="alert"></p>
 
     <div class="knoppen" id="knoppen"><button class="goud" id="ga">Naar binnen</button><a class="stil" id="terug" href="#registreren" data-on="s2 s3" hidden>Terug</a></div>
     <p class="onder" data-on="in"><a href="#link">Liever zonder wachtwoord? Stuur me een inloglink</a></p>
+    <p class="onder" data-on="koop" hidden><a href="#registreren" id="eerst-kijken">Toch eerst gratis rondkijken</a></p>
     <p class="onder" data-on="kwijt link verstuurd mail confirm linkin herstel" hidden><a href="#inloggen">Terug naar inloggen</a></p>
     <p class="onder" data-on="jong" hidden><a href="18plus.html">Lees meer over 18+</a></p>
     <dl class="eerlijk" data-on="s1" hidden><div><dt>Gratis</dt><dd>Je account, alle acht avonden en de spellen</dd></div><div><dt>Betaald</dt><dd>Alleen live praten, met vonken die je vooraf koopt</dd></div></dl>
@@ -60,7 +63,9 @@
 <script src="companions-data.js?v=20261225a"></script>
 <script src="app.js?v=20261231a"></script>
 <script src="sleutel.js?v=20261225b"></script>
+<script src="prijzen.js?v=20270102a"></script>
+<script src="tel.js?v=1"></script>
 <script src="gang/basis.js?v=1"></script>
-<script src="gang/poort.js?v=1"></script>
+<script src="gang/poort.js?v=2"></script>
 </body>
 </html>

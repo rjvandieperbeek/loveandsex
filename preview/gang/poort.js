@@ -10,6 +10,7 @@
     s1: { t: "Maak je eigen sleutel", ga: "Graveer mijn sleutel", stap: 1 },
     s2: { t: "Je geboortedatum is de code", l: "Draai aan de ringen of typ je datum. We onthouden alleen dat je 18 of ouder bent, niet je datum.", ga: "Open het slot", bezig: "Het slot luistert", stap: 2 },
     s3: { t: "Het slot is open", l: "Nog een e-mailadres en een wachtwoord, dan is de sleutel van jou.", ga: "Maak mijn sleutel", bezig: "Je sleutel wordt gemaakt", stap: 2 },
+    koop: { t: "Bijna bij de kassa", l: "Je geboortedatum opent het slot. We bewaren alleen dat je 18 of ouder bent.", ga: "Stuur mijn link naar de kassa", bezig: "Het slot luistert" },
     mail: { t: "Je sleutel ligt in je mail" },
     confirm: { t: "Je sleutel ligt klaar", l: "Nog één draai en je bent binnen.", ga: "Draai de sleutel om", bezig: "De sleutel draait" },
     linkin: { t: "Je sleutel ligt klaar", l: "Nog één draai en je bent binnen.", ga: "Draai de sleutel om", bezig: "De sleutel draait" },
@@ -20,7 +21,7 @@
     leeftijd: { t: "Zet eenmalig je slot", l: "Nieuw: we vragen iedereen een keer naar de geboortedatum. We onthouden alleen dat je 18 of ouder bent. Liever niet? Mail dan info@loveandsex.nl, dan wissen we je account.", ga: "Open het slot", bezig: "Het slot luistert" },
     jong: { t: "Je kunt nog niet naar binnen", l: "LoveAndSex.nl is alleen voor mensen van 18 jaar en ouder. We bewaren je geboortedatum niet. Heb je je vergist? Probeer het morgen opnieuw of mail info@loveandsex.nl." }
   };
-  let v = "in", bezig = false, wie = 0, Z = null, token = "", slotOpen = false;
+  let v = "in", q = VIEWS.in, bezig = false, wie = 0, Z = null, token = "", slotOpen = false;
   const opslag = (waar, wat, w) => { try { const s = waar === "l" ? localStorage : sessionStorage; if (w === undefined) return s.getItem(wat); if (w === null) s.removeItem(wat); else s.setItem(wat, w); } catch { /* opslag uit */ } return null; };
   const lees = (waar, wat) => { try { return JSON.parse(opslag(waar, wat)); } catch { return null; } };
 
@@ -28,6 +29,12 @@
   const hoofdstuk = () => { const h = lees("s", "las-hoofdstuk"); return W.some((w) => w.id === h?.wie) ? h : null; };
   /* Wie bij de prijzen iets koos, gaat na het inloggen door naar de kassa. */
   const kassa = () => !!opslag("s", "las-kassa");
+  /* Wie iets koopt, geeft op één scherm alleen geboortedatum, e-mailadres en akkoord. De naam op de sleutel en een wachtwoord kunnen later, in het account. */
+  const KOOPT = { confirm: 1, linkin: 1 };
+  const watKoopt = () => {
+    const k = lees("s", "las-kassa"), { PACKS, euro, sparksFor } = window.LAS_PRICES, p = PACKS[k?.pakket];
+    return k?.avond ? ["Avond voor drie", euro(7.99)] : Number.isInteger(k?.bedrag) ? [`${sparksFor(k.bedrag).toLocaleString("nl-NL")} vonken`, euro(k.bedrag)] : p ? [`${p.name}, ${p.n} vonken`, `${euro(p.price)}${p.monthly ? " per maand" : ""}`] : ["Je aankoop", ""];
+  };
   const straks = () => kassa() ? "kassa.html" : hoofdstuk() ? `kamer.html#${hoofdstuk().wie}` : "dashboard.html";
   /* De aankoop als korte code voor in de link van de mail: p1 is een pakket, b20 een eigen bedrag, a een Avond voor drie. */
   const koop = () => { const k = lees("s", "las-kassa"); return !k ? "" : k.avond ? "a" : Number.isInteger(k.bedrag) ? `b${k.bedrag}` : `p${k.pakket}`; };
@@ -40,7 +47,7 @@
   const nieuw = { naam: "", deur: nr(hoofdstuk()?.wie), avond: "verras" };
 
   /* Zolang de leeftijd niet klopt of nog gevraagd wordt, wordt er niet geflirt. */
-  const rustig = () => v === "s2" || v === "s3" || v === "leeftijd" || v === "jong";
+  const rustig = () => v === "s2" || v === "s3" || v === "koop" || v === "leeftijd" || v === "jong";
   const zeg = (t) => {
     if (rustig()) t = "";
     const k = $("#klop"); if (k.dataset.t === t) return;
@@ -57,19 +64,19 @@
   /* Waar de deur, de sleutel en het slot staan: naast het formulier, of op een telefoon erboven. */
   const plaatsen = () => {
     if (!Z) return;
-    const s = smal() && !liggend(), laag = innerHeight < 620, slot = v === "s2" || v === "leeftijd";
+    const s = smal() && !liggend(), laag = innerHeight < 620, koper = v === "koop", slot = v === "s2" || v === "leeftijd" || koper;
     Z.vrij(liggend() ? { x: .27, y: 0, b: .42, h: .96 } : s ? { x: 0, y: laag ? .29 : .255, b: 1, h: laag ? .42 : .46 } : { x: .21, y: -.01, b: .5, h: .96 });
     Z.stand(slot ? "slot" : "voor");
     const sleutel = /^(s1|s3|mail|confirm|linkin|herstel)$/.test(v);
     Z.sleutel(!sleutel ? { zicht: 0 } : s ? { zicht: 1, x: .02, y: laag ? .225 : .165, b: laag ? .54 : .62 } : { zicht: 1, x: .2, y: -.25, b: liggend() ? .36 : .32 });
-    Z.slotZicht(slot ? (s ? { x: 0, y: laag ? .225 : .245, h: laag ? .31 : .37 } : { x: liggend() ? .28 : .21, y: -.02, h: liggend() ? .8 : .62 }) : null);
+    Z.slotZicht(slot ? (s ? koper ? { x: 0, y: laag ? .3 : .315, h: laag ? .2 : .235 } : { x: 0, y: laag ? .225 : .245, h: laag ? .31 : .37 } : { x: liggend() ? .28 : .21, y: -.02, h: liggend() ? .8 : .62 }) : null);
     Z.licht(slot ? .55 : v === "jong" ? .35 : 1);
     Z.maat();
   };
   /* Elk goed ingevuld veld zet de deur verder open. */
   const open = () => {
     if (!Z) return;
-    Z.voorOpen({ in: 1.02 + .1 * (!!$("#mail").value + !!$("#pass").value), s1: nieuw.naam ? 1.1 : .95, s2: .07, leeftijd: .07, s3: .92, mail: 1.02, verstuurd: .5, confirm: .16, linkin: .16, herstel: .16, kwijt: .12, link: .2, jong: 0 }[v]);
+    Z.voorOpen({ in: 1.02 + .1 * (!!$("#mail").value + !!$("#pass").value), s1: nieuw.naam ? 1.1 : .95, s2: .07, koop: .07, leeftijd: .07, s3: .92, mail: 1.02, verstuurd: .5, confirm: .16, linkin: .16, herstel: .16, kwijt: .12, link: .2, jong: 0 }[v]);
   };
   let keer = 0;
   const kies = async (i, meteen) => {
@@ -85,8 +92,10 @@
   const toonScherm = (n, focus = true) => {
     v = n; B.dataset.v = n; schoon();
     $$("#form [data-on]").forEach((e) => { e.hidden = !e.dataset.on.split(" ").includes(n); });
-    const q = VIEWS[n], maken = /^s\d$/.test(n);
-    $("#titel").textContent = q.t; $("#lood").textContent = q.l || "";
+    const maken = /^(s\d|koop)$/.test(n), koper = kassa() && KOOPT[n];
+    q = koper ? { ...VIEWS[n], t: "Nog één klik", l: "Daarna sta je bij de kassa.", ga: "Naar de kassa" } : VIEWS[n];
+    $("#titel").textContent = q.t; $("#lood").textContent = n === "in" && kassa() ? "Log in, dan ga je meteen door naar de kassa." : q.l || "";
+    if (n === "koop") { $("#koopt").replaceChildren(...watKoopt().map((t, i) => Object.assign(document.createElement(i ? "b" : "span"), { textContent: t }))); window.LAS_TEL("formulier", koop() === "a" ? "avond" : "vonken"); }
     $("#ga").textContent = q.ga || ""; $("#knoppen").hidden = !q.ga;
     $("#terug").hash = n === "s3" ? "#slot" : "#registreren";
     $("#stap").innerHTML = q.stap ? `<i class="aan"></i><i class="${q.stap > 1 ? "aan" : ""}"></i><span>Stap ${q.stap} van 2</span>` : "";
@@ -145,6 +154,7 @@
       x.value = x.value.replace(/\D/g, ""); toonRing(i); fout("geboren", "");
       /* Vol, of een cijfer dat niet anders kan (dag 4 t/m 9, maand 2 t/m 9)? Dan door naar de volgende ring. */
       if (e.isTrusted && i < 2 && (x.value.length === 2 || Number(x.value) > (i ? 1 : 3)) && !e.inputType?.startsWith("delete")) RINGEN[i + 1].focus();
+      if (e.isTrusted && v === "koop" && i === 2 && geboren() && !$("#mail").value) $("#mail").focus();
     });
     x.addEventListener("focus", () => x.select());
     x.addEventListener("blur", () => { if (i < 2 && Number(x.value)) x.value = x.value.padStart(2, "0"); });
@@ -158,7 +168,7 @@
   {
     const g = $("#greep"); let s = null;
     const pt = (e) => { const r = doek.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    const slot = () => v === "s2" || v === "leeftijd";
+    const slot = () => v === "s2" || v === "leeftijd" || v === "koop";
     g.addEventListener("touchstart", (e) => { if (slot() && Z?.raakRing(...pt(e.touches[0])) != null) e.preventDefault(); }, { passive: false });
     g.addEventListener("pointerdown", (e) => {
       if (!Z || bezig) return;
@@ -186,11 +196,11 @@
 
   /* Vraagt iets aan de server. Tijdens het wachten zegt de knop wat er gebeurt; fouten komen bij het juiste veld. */
   const vraag = async (wat, data) => {
-    const ga = $("#ga"), q = VIEWS[v];
+    const ga = $("#ga"), nu = q;
     bezig = true; ga.disabled = true; ga.setAttribute("aria-busy", "true");
-    const t = setTimeout(() => { ga.textContent = q.bezig; }, 350);
+    const t = setTimeout(() => { ga.textContent = nu.bezig; }, 350);
     const r = await api(wat, data);
-    clearTimeout(t); bezig = false; ga.disabled = false; ga.removeAttribute("aria-busy"); ga.textContent = q.ga;
+    clearTimeout(t); bezig = false; ga.disabled = false; ga.removeAttribute("aria-busy"); ga.textContent = nu.ga;
     if (r.ok) return r;
     if (r.error === "young") {
       signedIn(false); opslag("s", "las-adult-confirmed", null); opslag("l", "las-wacht", null);
@@ -209,7 +219,7 @@
     if (!ik.leeftijd) { $("#pass").value = ""; nieuw.naam = ik.naam; toonScherm("leeftijd"); return; }
     signedIn(true); opslag("l", "las-wacht", null);
     if (!hoofdstuk() && !kassa()) opslag("s", "las-binnen", isNieuw ? "nieuw" : "terug");
-    if (stil || !Z) { location.href = straks(); return; }
+    if (stil || !Z || kassa()) { location.href = straks(); return; } /* een koper wacht niet op de deur */
     bezig = true; zeg("");
     nieuw.naam = ik.naam; Z.naam(ik.naam); Z.steen(W[nr(ik.deur)].steen);
     const deur = nr(hoofdstuk()?.wie || ik.deur);
@@ -263,11 +273,26 @@
       toonScherm("mail"); zeg("Je sleutel is onderweg.");
       $("#lood").textContent = `We hebben een mail gestuurd naar ${mail()}. Open de link daarin en je bent binnen. Niets gekregen? Kijk ook bij ongewenste mail.`;
     },
-    confirm: async () => { const r = await vraag("confirm", { token, pass: $("#v-pass").hidden ? "" : $("#pass").value }); if (r.ok) binnen(r.ik, true); },
-    linkin: async () => { const r = await vraag("linklogin", { token, blijf: $("#blijf").checked }); if (r.ok) binnen(r.ik, false); },
+    koop: async () => {
+      if (!$("#akkoord").checked) fout("akkoord", "Ga akkoord met de voorwaarden om verder te gaan.");
+      if (!mailGoed()) fout("mail", GEEN_MAIL);
+      if (!geboren()) { fout("geboren", "Vul een geldige datum in: dag, maand en jaar."); Z?.schud(); (RINGEN.find((x) => !x.value) || RINGEN[0]).focus(); return; }
+      if (eerste()) return;
+      const k = lees("s", "las-kassa"), deur = W.some((w) => w.id === k?.wie) ? k.wie : "sophie";
+      const r = await vraag("register", { koper: true, deur: k?.avond ? "romy" : "sophie", mail: mail(), geboren: geboren(), akkoord: true, koop: koop() });
+      if (!r.ok) return;
+      /* Met wie iemand praat blijft in deze browser. */
+      opslag("l", "las-wacht", JSON.stringify({ deur, wie: k?.wie, hoofdstuk: hoofdstuk() }));
+      bezig = true; Z?.slotOpen(1); if (Z) await wacht(900); bezig = false; wisDatum();
+      history.replaceState(null, "", location.pathname);
+      toonScherm("mail"); $("#titel").textContent = "Kijk in je mail";
+      $("#lood").textContent = `We hebben een link gestuurd naar ${mail()}. Open hem en je staat bij de kassa. Niets gekregen? Kijk ook bij ongewenste mail.`;
+    },
+    confirm: async () => { const r = await vraag("confirm", { token, koop: koop(), pass: $("#v-pass").hidden ? "" : $("#pass").value }); if (r.ok) binnen(r.ik, true); },
+    linkin: async () => { const r = await vraag("linklogin", { token, koop: koop(), blijf: $("#blijf").checked }); if (r.ok) binnen(r.ik, false); },
     kwijt: () => perMail("forgot", "De link werkt een uur."),
     link: () => perMail("inloglink", "De link werkt een half uur en maar één keer."),
-    herstel: async () => { const r = await vraag("reset", { token, pass: $("#pass").value }); if (r.ok) binnen(r.ik, false); }
+    herstel: async () => { const r = await vraag("reset", { token, koop: koop(), pass: $("#pass").value }); if (r.ok) binnen(r.ik, false); }
   };
   $("#form").addEventListener("submit", (e) => { e.preventDefault(); if (bezig) return; schoon(); DOE[v]?.(); });
 
@@ -281,16 +306,19 @@
       const klaar = lees("l", "las-wacht");
       if (klaar && wat === "bevestig") {
         nieuw.naam = String(klaar.naam || ""); nieuw.deur = nr(klaar.deur); nieuw.avond = MOODS.some((m) => m.id === klaar.avond) ? klaar.avond : "verras";
+        const k = lees("s", "las-kassa"); if (k && !k.wie && klaar.wie) opslag("s", "las-kassa", JSON.stringify({ ...k, wie: klaar.wie }));
         if (klaar.hoofdstuk) opslag("s", "las-hoofdstuk", JSON.stringify(klaar.hoofdstuk));
       }
       toonScherm({ bevestig: "confirm", herstel: "herstel", inloglink: "linkin" }[wat], focus); return;
     }
     let n = { registreren: "s1", slot: "s2", laatste: "s3", kwijt: "kwijt", link: "link" }[h] || "in";
     if (n === "s2" && !nieuw.naam || n === "s3" && !(slotOpen && geboren())) n = "s1";
+    if (n === "s1" && kassa()) n = "koop";
     if (n === "s1") $("#naam").value = nieuw.naam;
     toonScherm(n, focus);
   };
   addEventListener("hashchange", () => { if (!bezig && location.hash) route(); });
+  $("#eerst-kijken").addEventListener("click", (e) => { e.preventDefault(); opslag("s", "las-kassa", null); if (location.hash === "#registreren") route(); else location.hash = "registreren"; });
   let rk; addEventListener("resize", () => { clearTimeout(rk); rk = setTimeout(plaatsen, 60); });
   /* Met de terugknop komt een oud, half open scherm terug: dan opnieuw beginnen. */
   addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });

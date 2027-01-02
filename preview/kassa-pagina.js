@@ -50,8 +50,24 @@
     };
   };
 
+  /* Het maximum per maand. Iedereen begint op een grens van ons; pas als iemand zelf kiest, noemen we het "je eigen maximum". */
+  const GRENZEN = [15, 30, 60, 100, 0];
+  const maxChips = (b, cents, onPick) => {
+    const box = document.createElement("div"), ruimte = (m) => !m || m * 100 >= b.uitgegeven + cents;
+    box.className = "grens";
+    box.innerHTML = `<fieldset><legend>Hoogstens per maand</legend>${GRENZEN.filter(ruimte).map((m) => `<label><input type="radio" name="grens" value="${m}"${m === b.maximum ? " checked" : ""}><span>${m ? euro(m) : "Geen grens"}</span></label>`).join("")}</fieldset><p role="status"></p>`;
+    box.addEventListener("change", async (e) => {
+      const out = box.querySelector("p"), set = box.querySelector("fieldset");
+      set.disabled = true;
+      const r = await api("maximum", { maximum: +e.target.value });
+      set.disabled = false;
+      if (r.ok) onPick(r.ik.betalen, out); else { out.textContent = r.message; box.querySelectorAll("input").forEach((x) => { x.checked = +x.value === b.maximum; }); }
+    });
+    return box;
+  };
   const restLine = (b, cents) => {
-    if (!b.maximum) return "";
+    if (!b.maximum) return b.gekozen ? "Je koos zelf voor geen maximum per maand." : "";
+    if (!b.gekozen) return `Wij zetten de grens standaard op ${euro(b.maximum)} per maand. Kies hieronder zelf wat bij je past, of laat het zo.`;
     const rest = b.maximum * 100 - b.uitgegeven - cents;
     return rest >= PACKS[0].price * 100 ? `Van je eigen maximum van ${euro(b.maximum)} per maand blijft ${euro(rest / 100)} over.` : `Daarmee zit je deze maand aan je eigen maximum van ${euro(b.maximum)}.`;
   };
@@ -87,6 +103,16 @@
     }
     if (r.error === "age") { location.replace("account.html#leeftijd"); return; }
     if (r.error === "bezit") { go("samen.html"); return; }
+    if (r.error === "maximum") {
+      /* Hield onze eigen standaardgrens dit tegen, dan kiest de klant hier zelf. Koos iemand de grens zelf, dan blijft die staan: aanpassen kan in het account. */
+      const me = await api("me"), b = me.ik?.betalen;
+      if (b && !b.gekozen) {
+        const euros = evening ? 7.99 : own ? pick.bedrag : PACKS[pick.pakket].price;
+        stop(`${euro(euros)} past niet meer binnen de ${euro(b.maximum)} per maand die wij standaard instellen. Kies zelf hoeveel je hoogstens per maand wilt uitgeven, dan ga je verder.`);
+        document.getElementById("wait-acts").before(maxChips({ ...b, maximum: null }, Math.round(euros * 100), () => location.reload()));
+        return;
+      }
+    }
     if (!r.ok) { forget(); stop(r.message); return; }
 
     const p = evening ? { avond: true, name: "Eén avond met Romy", n: 200, price: 7.99 } : own ? { name: "Jouw eigen bedrag", n: sparksFor(pick.bedrag), price: pick.bedrag } : PACKS[pick.pakket];
@@ -115,6 +141,10 @@
       },
       back: () => go(letter || evening ? room : profile), sparks: () => go(profile), talk: () => go(room)
     });
+    const b = r.ik.betalen;
+    if (!paid && !b.gekozen) {
+      root.querySelector(".klein").after(maxChips(b, cents, (nu, out) => { root.querySelector(".klein .rest").textContent = ""; out.textContent = restLine(nu, cents); }));
+    }
     if (letter) {
       root.querySelector(".terug").textContent = "Terug naar je brief";
       root.querySelector(".praat").textContent = `Geef ${c.name} je brief`;

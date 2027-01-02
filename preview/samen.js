@@ -332,6 +332,7 @@ const speel = async (actie, x) => { if (bezig) return; bezig = true; klaar(await
 const opendeur = async (wat) => {
   const r = await api(wat, { id: tafel.id, token: tafel.token });
   if (r.ok && !r.open) aanbod = r; else if (!r.ok) { aanbod = aanbod || { ingelogd: false }; fout = r.message; }
+  if (wat === "open" && r.ok && !r.open && !r.cadeau) window.LAS_TEL?.("prijs", "avond");
   klaar(r);
 };
 /* Vaak kijken zolang er iets gebeurt, rustiger als het lang stil is. */
@@ -364,7 +365,7 @@ const eigen = {
   ja() { tafel.sleutel = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join(""); tafel.naam = V.namen[V.ik]; zet("las-samen-tafel", tafel); return speel("ja", tafel.sleutel); },
   async nieuw() { if (V && ["wacht", "klopt"].includes(V.st) && V.ik === "n") await api("doe", { id: tafel.id, token: tafel.token, sid: V.sid, actie: "stop" }); aanbod = null; weg(); },
   deel, cadeau() { return opendeur("cadeau"); },
-  betaal() { try { sessionStorage.setItem("las-kassa", JSON.stringify({ wie: "romy", avond: true })); } catch { /* opslag uit */ } location.href = aanbod.ingelogd ? "kassa.html" : "account.html#registreren"; }
+  betaal() { window.LAS_TEL?.("gekozen", "avond"); try { sessionStorage.setItem("las-kassa", JSON.stringify({ wie: "romy", avond: true })); } catch { /* opslag uit */ } location.href = aanbod.ingelogd ? "kassa.html" : "account.html#registreren"; }
 };
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return;
